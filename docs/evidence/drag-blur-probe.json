@@ -1,0 +1,2838 @@
+{
+  "started": "2026-10-01T02:47:59.842Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-drag-blur-profile",
+  "buildJsSha256": {
+    "newtab-BiIxnO9u.js": "4294bead1a6369cc3130ed041ad25a8f2aba128b66c85a79f4570886c7759a3c"
+  },
+  "cases": [
+    {
+      "name": "Control: actual tab focus change without drag",
+      "drag": false,
+      "prepared": false,
+      "armed": false,
+      "realFocus": false,
+      "status": "observed",
+      "fixture": {
+        "a": "24",
+        "b": "25",
+        "link": "26"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822880042,
+          "dateGroupModified": 1790822880042,
+          "id": "24",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822880043,
+          "dateGroupModified": 1790822880043,
+          "id": "25",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822880044,
+          "id": "26",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": false
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": false
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822880042,
+          "dateGroupModified": 1790822880042,
+          "id": "24",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822880043,
+          "dateGroupModified": 1790822880043,
+          "id": "25",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822880044,
+          "id": "26",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822880044,
+        "id": "26",
+        "index": 2,
+        "parentId": "2",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 43.100000001490116,
+          "epoch": 1790822880091,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 45.5,
+          "epoch": 1790822880093,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterNewPage",
+          "at": 73.20000000298023,
+          "epoch": 1790822880121,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterOtherGoto",
+          "at": 80.5,
+          "epoch": 1790822880128,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 84,
+          "epoch": 1790822880131,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 243.39999999850988,
+          "epoch": 1790822880291,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 244,
+          "epoch": 1790822880291,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 397.80000000447035,
+          "epoch": 1790822880445,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 716.2000000029802,
+          "epoch": 1790822880764,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "settled",
+          "at": 1271.3999999985099,
+          "epoch": 1790822881319,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 0,
+        "activeDragBlurCount": 0,
+        "blurWhileDragging": 0,
+        "trustedDragstart": false,
+        "rootMutated": false,
+        "parentChanged": false,
+        "moveEvents": 0
+      }
+    },
+    {
+      "name": "Original newPage/goto/bringToFront sequence 1",
+      "drag": true,
+      "prepared": false,
+      "armed": false,
+      "realFocus": false,
+      "status": "observed",
+      "fixture": {
+        "a": "27",
+        "b": "28",
+        "link": "29"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822881398,
+          "dateGroupModified": 1790822881398,
+          "id": "27",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822881399,
+          "dateGroupModified": 1790822881399,
+          "id": "28",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822881399,
+          "id": "29",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": true,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822881398,
+          "dateGroupModified": 1790822881398,
+          "id": "27",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822881399,
+          "dateGroupModified": 1790822881799,
+          "id": "28",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822881399,
+        "id": "29",
+        "index": 0,
+        "parentId": "28",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 52.600000001490116,
+          "epoch": 1790822881454,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "dragstart",
+          "at": 133.70000000298023,
+          "epoch": 1790822881535,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "29",
+          "dropEffect": "none"
+        },
+        {
+          "type": "hoverComplete",
+          "at": 184.10000000149012,
+          "epoch": 1790822881585,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 185,
+          "epoch": 1790822881586,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterNewPage",
+          "at": 212.10000000149012,
+          "epoch": 1790822881614,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherGoto",
+          "at": 224,
+          "epoch": 1790822881625,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 232.30000000447035,
+          "epoch": 1790822881634,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 393.1000000014901,
+          "epoch": 1790822881794,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "drop",
+          "at": 394.90000000596046,
+          "epoch": 1790822881796,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "28",
+          "dropEffect": "move"
+        },
+        {
+          "type": "dragend",
+          "at": 397.40000000596046,
+          "epoch": 1790822881799,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "29",
+          "dropEffect": "move"
+        },
+        {
+          "type": "bookmarkMoved",
+          "at": 398.20000000298023,
+          "epoch": 1790822881800,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "id": "29",
+          "info": {
+            "index": 0,
+            "oldIndex": 2,
+            "oldParentId": "2",
+            "parentId": "28"
+          }
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 403.90000000596046,
+          "epoch": 1790822881805,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 558.6000000014901,
+          "epoch": 1790822881960,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 582.6000000014901,
+          "epoch": 1790822881984,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "mouseup",
+          "at": 589,
+          "epoch": 1790822881990,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "28"
+        },
+        {
+          "type": "settled",
+          "at": 1141.6000000014901,
+          "epoch": 1790822882543,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 0,
+        "activeDragBlurCount": 0,
+        "blurWhileDragging": 0,
+        "trustedDragstart": true,
+        "rootMutated": true,
+        "parentChanged": true,
+        "moveEvents": 1
+      }
+    },
+    {
+      "name": "Original newPage/goto/bringToFront sequence 2",
+      "drag": true,
+      "prepared": false,
+      "armed": false,
+      "realFocus": false,
+      "status": "observed",
+      "fixture": {
+        "a": "30",
+        "b": "31",
+        "link": "32"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822882590,
+          "dateGroupModified": 1790822882590,
+          "id": "30",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822882591,
+          "dateGroupModified": 1790822882591,
+          "id": "31",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822882592,
+          "id": "32",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": true,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822882590,
+          "dateGroupModified": 1790822882590,
+          "id": "30",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822882591,
+          "dateGroupModified": 1790822882932,
+          "id": "31",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822882592,
+        "id": "32",
+        "index": 0,
+        "parentId": "31",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 43.19999999552965,
+          "epoch": 1790822882638,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "dragstart",
+          "at": 106.89999999850988,
+          "epoch": 1790822882702,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "32",
+          "dropEffect": "none"
+        },
+        {
+          "type": "hoverComplete",
+          "at": 133.5,
+          "epoch": 1790822882728,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 134.10000000149012,
+          "epoch": 1790822882729,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterNewPage",
+          "at": 166.60000000149012,
+          "epoch": 1790822882761,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherGoto",
+          "at": 176.39999999850988,
+          "epoch": 1790822882771,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 179.19999999552965,
+          "epoch": 1790822882774,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 335.69999999552965,
+          "epoch": 1790822882930,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "drop",
+          "at": 336.5,
+          "epoch": 1790822882931,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "31",
+          "dropEffect": "move"
+        },
+        {
+          "type": "dragend",
+          "at": 337.6000000014901,
+          "epoch": 1790822882932,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "32",
+          "dropEffect": "move"
+        },
+        {
+          "type": "bookmarkMoved",
+          "at": 337.79999999701977,
+          "epoch": 1790822882932,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "id": "32",
+          "info": {
+            "index": 0,
+            "oldIndex": 2,
+            "oldParentId": "2",
+            "parentId": "31"
+          }
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 338.5,
+          "epoch": 1790822882933,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 496.3999999985099,
+          "epoch": 1790822883091,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 529.1999999955297,
+          "epoch": 1790822883124,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "mouseup",
+          "at": 532.3999999985099,
+          "epoch": 1790822883127,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "31"
+        },
+        {
+          "type": "settled",
+          "at": 1085,
+          "epoch": 1790822883680,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 0,
+        "activeDragBlurCount": 0,
+        "blurWhileDragging": 0,
+        "trustedDragstart": true,
+        "rootMutated": true,
+        "parentChanged": true,
+        "moveEvents": 1
+      }
+    },
+    {
+      "name": "Original newPage/goto/bringToFront sequence 3",
+      "drag": true,
+      "prepared": false,
+      "armed": false,
+      "realFocus": false,
+      "status": "observed",
+      "fixture": {
+        "a": "33",
+        "b": "34",
+        "link": "35"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822883720,
+          "dateGroupModified": 1790822883720,
+          "id": "33",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822883720,
+          "dateGroupModified": 1790822883720,
+          "id": "34",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822883722,
+          "id": "35",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": true,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822883720,
+          "dateGroupModified": 1790822883720,
+          "id": "33",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822883720,
+          "dateGroupModified": 1790822884038,
+          "id": "34",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822883722,
+        "id": "35",
+        "index": 0,
+        "parentId": "34",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 62.399999998509884,
+          "epoch": 1790822883787,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "dragstart",
+          "at": 93.69999999552965,
+          "epoch": 1790822883818,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "35",
+          "dropEffect": "none"
+        },
+        {
+          "type": "hoverComplete",
+          "at": 112.69999999552965,
+          "epoch": 1790822883837,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 113.39999999850988,
+          "epoch": 1790822883838,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterNewPage",
+          "at": 145.39999999850988,
+          "epoch": 1790822883870,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherGoto",
+          "at": 153.89999999850988,
+          "epoch": 1790822883879,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 156.59999999403954,
+          "epoch": 1790822883881,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 311.3999999985099,
+          "epoch": 1790822884036,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "drop",
+          "at": 312.09999999403954,
+          "epoch": 1790822884037,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "34",
+          "dropEffect": "move"
+        },
+        {
+          "type": "dragend",
+          "at": 313.09999999403954,
+          "epoch": 1790822884038,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "35",
+          "dropEffect": "move"
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 313.69999999552965,
+          "epoch": 1790822884038,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "bookmarkMoved",
+          "at": 313.79999999701977,
+          "epoch": 1790822884039,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "id": "35",
+          "info": {
+            "index": 0,
+            "oldIndex": 2,
+            "oldParentId": "2",
+            "parentId": "34"
+          }
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 466.19999999552965,
+          "epoch": 1790822884191,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 483.09999999403954,
+          "epoch": 1790822884208,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "mouseup",
+          "at": 488.29999999701977,
+          "epoch": 1790822884213,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "34"
+        },
+        {
+          "type": "settled",
+          "at": 1040.5999999940395,
+          "epoch": 1790822884765,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 0,
+        "activeDragBlurCount": 0,
+        "blurWhileDragging": 0,
+        "trustedDragstart": true,
+        "rootMutated": true,
+        "parentChanged": true,
+        "moveEvents": 1
+      }
+    },
+    {
+      "name": "Original sequence with folder target explicitly armed",
+      "drag": true,
+      "prepared": false,
+      "armed": true,
+      "realFocus": false,
+      "status": "observed",
+      "fixture": {
+        "a": "36",
+        "b": "37",
+        "link": "38"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822884801,
+          "dateGroupModified": 1790822884801,
+          "id": "36",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822884801,
+          "dateGroupModified": 1790822884801,
+          "id": "37",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822884803,
+          "id": "38",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": true,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822884801,
+          "dateGroupModified": 1790822884801,
+          "id": "36",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822884801,
+          "dateGroupModified": 1790822885098,
+          "id": "37",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822884803,
+        "id": "38",
+        "index": 0,
+        "parentId": "37",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 31.899999998509884,
+          "epoch": 1790822884837,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "dragstart",
+          "at": 63.79999999701977,
+          "epoch": 1790822884869,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "38",
+          "dropEffect": "none"
+        },
+        {
+          "type": "hoverComplete",
+          "at": 86.20000000298023,
+          "epoch": 1790822884892,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "targetArmed",
+          "at": 88.20000000298023,
+          "epoch": 1790822884894,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 88.60000000149012,
+          "epoch": 1790822884894,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterNewPage",
+          "at": 117.89999999850988,
+          "epoch": 1790822884923,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherGoto",
+          "at": 125.60000000149012,
+          "epoch": 1790822884931,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 134.29999999701977,
+          "epoch": 1790822884940,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 289.3999999985099,
+          "epoch": 1790822885095,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "drop",
+          "at": 290.29999999701977,
+          "epoch": 1790822885096,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "37",
+          "dropEffect": "move"
+        },
+        {
+          "type": "dragend",
+          "at": 291.5,
+          "epoch": 1790822885097,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "38",
+          "dropEffect": "move"
+        },
+        {
+          "type": "bookmarkMoved",
+          "at": 292.1000000014901,
+          "epoch": 1790822885098,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "id": "38",
+          "info": {
+            "index": 0,
+            "oldIndex": 2,
+            "oldParentId": "2",
+            "parentId": "37"
+          }
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 292.5,
+          "epoch": 1790822885098,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 445.3999999985099,
+          "epoch": 1790822885251,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 460.20000000298023,
+          "epoch": 1790822885266,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "mouseup",
+          "at": 463.1000000014901,
+          "epoch": 1790822885269,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "37"
+        },
+        {
+          "type": "settled",
+          "at": 1015.3999999985099,
+          "epoch": 1790822885821,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 0,
+        "activeDragBlurCount": 0,
+        "blurWhileDragging": 0,
+        "trustedDragstart": true,
+        "rootMutated": true,
+        "parentChanged": true,
+        "moveEvents": 1
+      }
+    },
+    {
+      "name": "Preexisting tab bringToFront with armed target",
+      "drag": true,
+      "prepared": true,
+      "armed": true,
+      "realFocus": false,
+      "status": "observed",
+      "fixture": {
+        "a": "39",
+        "b": "40",
+        "link": "41"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822885857,
+          "dateGroupModified": 1790822885857,
+          "id": "39",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822885857,
+          "dateGroupModified": 1790822885857,
+          "id": "40",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822885858,
+          "id": "41",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": true,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": true,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822885857,
+          "dateGroupModified": 1790822885857,
+          "id": "39",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822885857,
+          "dateGroupModified": 1790822886212,
+          "id": "40",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822885858,
+        "id": "41",
+        "index": 0,
+        "parentId": "40",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 33.5,
+          "epoch": 1790822885893,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "preparedTabSourceRefocused",
+          "at": 116.29999999701977,
+          "epoch": 1790822885976,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "dragstart",
+          "at": 158.69999999552965,
+          "epoch": 1790822886018,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "41",
+          "dropEffect": "none"
+        },
+        {
+          "type": "hoverComplete",
+          "at": 178.39999999850988,
+          "epoch": 1790822886038,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "targetArmed",
+          "at": 180.19999999552965,
+          "epoch": 1790822886040,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 180.59999999403954,
+          "epoch": 1790822886040,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 193,
+          "epoch": 1790822886053,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 350.29999999701977,
+          "epoch": 1790822886210,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "drop",
+          "at": 351.09999999403954,
+          "epoch": 1790822886211,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "40",
+          "dropEffect": "move"
+        },
+        {
+          "type": "dragend",
+          "at": 352.19999999552965,
+          "epoch": 1790822886212,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "41",
+          "dropEffect": "move"
+        },
+        {
+          "type": "bookmarkMoved",
+          "at": 353.19999999552965,
+          "epoch": 1790822886213,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "id": "41",
+          "info": {
+            "index": 0,
+            "oldIndex": 2,
+            "oldParentId": "2",
+            "parentId": "40"
+          }
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 353.3999999985099,
+          "epoch": 1790822886213,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 508.79999999701977,
+          "epoch": 1790822886368,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 526.7999999970198,
+          "epoch": 1790822886387,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "mouseup",
+          "at": 529.5999999940395,
+          "epoch": 1790822886389,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "40"
+        },
+        {
+          "type": "settled",
+          "at": 1084.5999999940395,
+          "epoch": 1790822886944,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 0,
+        "activeDragBlurCount": 0,
+        "blurWhileDragging": 0,
+        "trustedDragstart": true,
+        "rootMutated": true,
+        "parentChanged": true,
+        "moveEvents": 1
+      }
+    },
+    {
+      "name": "Native focus control: tab change without drag",
+      "drag": false,
+      "prepared": false,
+      "armed": false,
+      "realFocus": true,
+      "status": "observed",
+      "fixture": {
+        "a": "42",
+        "b": "43",
+        "link": "44"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822886983,
+          "dateGroupModified": 1790822886983,
+          "id": "42",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822886983,
+          "dateGroupModified": 1790822886983,
+          "id": "43",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822886984,
+          "id": "44",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": false,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": false
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": false,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": false
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822886983,
+          "dateGroupModified": 1790822886983,
+          "id": "42",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822886983,
+          "dateGroupModified": 1790822886983,
+          "id": "43",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822886984,
+          "id": "44",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822886984,
+        "id": "44",
+        "index": 2,
+        "parentId": "2",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 36.70000000298023,
+          "epoch": 1790822887023,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 38.20000000298023,
+          "epoch": 1790822887024,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "blur",
+          "at": 47.80000000447035,
+          "epoch": 1790822887034,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true
+        },
+        {
+          "type": "blur:afterHandlers",
+          "at": 47.900000005960464,
+          "epoch": 1790822887034,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 48,
+          "epoch": 1790822887034,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterNewPage",
+          "at": 61.900000005960464,
+          "epoch": 1790822887048,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterOtherGoto",
+          "at": 71.30000000447035,
+          "epoch": 1790822887057,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 73.90000000596046,
+          "epoch": 1790822887060,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 228.90000000596046,
+          "epoch": 1790822887215,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 229.5,
+          "epoch": 1790822887215,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 383,
+          "epoch": 1790822887369,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "focus",
+          "at": 391,
+          "epoch": 1790822887377,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true
+        },
+        {
+          "type": "focus:afterHandlers",
+          "at": 391,
+          "epoch": 1790822887377,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 398.1000000014901,
+          "epoch": 1790822887384,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 399.80000000447035,
+          "epoch": 1790822887386,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "settled",
+          "at": 953.5,
+          "epoch": 1790822887939,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 1,
+        "activeDragBlurCount": 1,
+        "blurWhileDragging": 0,
+        "trustedDragstart": false,
+        "rootMutated": false,
+        "parentChanged": false,
+        "moveEvents": 0
+      }
+    },
+    {
+      "name": "Native focus: original newPage sequence with armed target",
+      "drag": true,
+      "prepared": false,
+      "armed": true,
+      "realFocus": true,
+      "status": "observed",
+      "fixture": {
+        "a": "45",
+        "b": "46",
+        "link": "47"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822887974,
+          "dateGroupModified": 1790822887974,
+          "id": "45",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822887975,
+          "dateGroupModified": 1790822887975,
+          "id": "46",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822887975,
+          "id": "47",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": false,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": false,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822887974,
+          "dateGroupModified": 1790822887974,
+          "id": "45",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822887975,
+          "dateGroupModified": 1790822887975,
+          "id": "46",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822887975,
+          "id": "47",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822887975,
+        "id": "47",
+        "index": 2,
+        "parentId": "2",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 37,
+          "epoch": 1790822888015,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "dragstart",
+          "at": 75.10000000149012,
+          "epoch": 1790822888053,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "47",
+          "dropEffect": "none"
+        },
+        {
+          "type": "hoverComplete",
+          "at": 92.70000000298023,
+          "epoch": 1790822888071,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "targetArmed",
+          "at": 94.70000000298023,
+          "epoch": 1790822888073,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 95,
+          "epoch": 1790822888073,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "blur",
+          "at": 104,
+          "epoch": 1790822888082,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true,
+          "trusted": true
+        },
+        {
+          "type": "blur:afterHandlers",
+          "at": 104,
+          "epoch": 1790822888082,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 107.70000000298023,
+          "epoch": 1790822888086,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterNewPage",
+          "at": 122,
+          "epoch": 1790822888100,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherGoto",
+          "at": 133,
+          "epoch": 1790822888111,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 138.5,
+          "epoch": 1790822888116,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 295.1000000014901,
+          "epoch": 1790822888273,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "dragend",
+          "at": 296,
+          "epoch": 1790822888274,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "47",
+          "dropEffect": "none"
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 296.6000000014901,
+          "epoch": 1790822888274,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 451.3999999985099,
+          "epoch": 1790822888429,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "focus",
+          "at": 460.6000000014901,
+          "epoch": 1790822888439,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true
+        },
+        {
+          "type": "focus:afterHandlers",
+          "at": 460.6000000014901,
+          "epoch": 1790822888439,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 468.70000000298023,
+          "epoch": 1790822888447,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 476.5,
+          "epoch": 1790822888455,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "mouseup",
+          "at": 485.5,
+          "epoch": 1790822888463,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "46"
+        },
+        {
+          "type": "settled",
+          "at": 1038.3000000044703,
+          "epoch": 1790822889016,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 1,
+        "activeDragBlurCount": 1,
+        "blurWhileDragging": 1,
+        "trustedDragstart": true,
+        "rootMutated": false,
+        "parentChanged": false,
+        "moveEvents": 0
+      }
+    },
+    {
+      "name": "Native focus: preexisting tab switch during armed drag",
+      "drag": true,
+      "prepared": true,
+      "armed": true,
+      "realFocus": true,
+      "status": "observed",
+      "fixture": {
+        "a": "48",
+        "b": "49",
+        "link": "50"
+      },
+      "before": [
+        {
+          "dateAdded": 1790822889057,
+          "dateGroupModified": 1790822889057,
+          "id": "48",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822889058,
+          "dateGroupModified": 1790822889058,
+          "id": "49",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822889058,
+          "id": "50",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "focusImmediately": {
+        "source": {
+          "hasFocus": false,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "focusAfterMouseUp": {
+        "source": {
+          "hasFocus": false,
+          "visibility": "visible",
+          "root": null,
+          "dragging": false,
+          "preview": true
+        },
+        "target": {
+          "hasFocus": true,
+          "visibility": "visible"
+        }
+      },
+      "after": [
+        {
+          "dateAdded": 1790822889057,
+          "dateGroupModified": 1790822889057,
+          "id": "48",
+          "index": 0,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Alpha"
+        },
+        {
+          "dateAdded": 1790822889058,
+          "dateGroupModified": 1790822889058,
+          "id": "49",
+          "index": 1,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Beta"
+        },
+        {
+          "dateAdded": 1790822889058,
+          "id": "50",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Link",
+          "url": "https://drag-blur.test/fixture"
+        }
+      ],
+      "link": {
+        "dateAdded": 1790822889058,
+        "id": "50",
+        "index": 2,
+        "parentId": "2",
+        "syncing": false,
+        "title": "Link",
+        "url": "https://drag-blur.test/fixture"
+      },
+      "events": [
+        {
+          "type": "ready",
+          "at": 43.5,
+          "epoch": 1790822889104,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "blur",
+          "at": 54.100000001490116,
+          "epoch": 1790822889114,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true
+        },
+        {
+          "type": "blur:afterHandlers",
+          "at": 54.19999999552965,
+          "epoch": 1790822889114,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 54.19999999552965,
+          "epoch": 1790822889114,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "focus",
+          "at": 85.19999999552965,
+          "epoch": 1790822889145,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true
+        },
+        {
+          "type": "focus:afterHandlers",
+          "at": 85.19999999552965,
+          "epoch": 1790822889145,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 94,
+          "epoch": 1790822889154,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "preparedTabSourceRefocused",
+          "at": 95.89999999850988,
+          "epoch": 1790822889156,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "dragstart",
+          "at": 141.79999999701977,
+          "epoch": 1790822889202,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "50",
+          "dropEffect": "none"
+        },
+        {
+          "type": "hoverComplete",
+          "at": 160.89999999850988,
+          "epoch": 1790822889221,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "targetArmed",
+          "at": 162.89999999850988,
+          "epoch": 1790822889223,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeOtherPage",
+          "at": 163.29999999701977,
+          "epoch": 1790822889223,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "blur",
+          "at": 163.89999999850988,
+          "epoch": 1790822889224,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true,
+          "trusted": true
+        },
+        {
+          "type": "blur:afterHandlers",
+          "at": 163.89999999850988,
+          "epoch": 1790822889224,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": true,
+          "settling": false,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 164.89999999850988,
+          "epoch": 1790822889225,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "afterOtherBringToFront",
+          "at": 175.5,
+          "epoch": 1790822889236,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceMouseUp",
+          "at": 333.1000000014901,
+          "epoch": 1790822889393,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "dragend",
+          "at": 333.8999999985099,
+          "epoch": 1790822889394,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true,
+          "trusted": true,
+          "target": "50",
+          "dropEffect": "none"
+        },
+        {
+          "type": "afterSourceMouseUp",
+          "at": 334.6000000014901,
+          "epoch": 1790822889395,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": true,
+          "preview": true,
+          "armed": true
+        },
+        {
+          "type": "beforeSourceBringToFront",
+          "at": 488,
+          "epoch": 1790822889548,
+          "hasFocus": false,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "focus",
+          "at": 496.19999999552965,
+          "epoch": 1790822889556,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true
+        },
+        {
+          "type": "focus:afterHandlers",
+          "at": 496.19999999552965,
+          "epoch": 1790822889556,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "hasFocusChanged",
+          "at": 504.29999999701977,
+          "epoch": 1790822889564,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "afterSourceBringToFront",
+          "at": 510.8999999985099,
+          "epoch": 1790822889571,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        },
+        {
+          "type": "mouseup",
+          "at": 526.3999999985099,
+          "epoch": 1790822889587,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false,
+          "trusted": true,
+          "target": "49"
+        },
+        {
+          "type": "settled",
+          "at": 1080.1000000014901,
+          "epoch": 1790822890140,
+          "hasFocus": true,
+          "visibility": "visible",
+          "dragging": false,
+          "settling": false,
+          "preview": false,
+          "armed": false
+        }
+      ],
+      "summary": {
+        "windowBlurCount": 2,
+        "activeDragBlurCount": 1,
+        "blurWhileDragging": 1,
+        "trustedDragstart": true,
+        "rootMutated": false,
+        "parentChanged": false,
+        "moveEvents": 0
+      }
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Trusted browser mouse through Playwright; no physical trackpad or OS application switch.",
+    "bringToFront is a browser target command. Actual focus loss is established only by trusted window blur and document.hasFocus observations.",
+    "Page-scoped mouse.up is sent to the extension page, matching verify-drag-edges.mjs; its effect can differ from releasing a physical mouse over another visible tab."
+  ],
+  "focusEmulation": {
+    "default": true,
+    "source": "node_modules/playwright-core/lib/coreBundle.js: Emulation.setFocusEmulationEnabled enabled:true",
+    "nativeFocusControl": "CDP Emulation.setFocusEmulationEnabled enabled:false; no synthetic DOM events"
+  },
+  "finished": "2026-10-01T02:48:10.151Z"
+}

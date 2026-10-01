@@ -1,0 +1,286 @@
+{
+  "buildScriptSha256": {
+    ".output/chrome-mv3/background.js": "97b5568c280b0b622b93b6f99966aca2def6d001974a1c40908e2655aa546301",
+    ".output/chrome-mv3/chunks/newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "buildHtmlSha256": "6af59d1b875237fd305ec4e1eea4ba1b0d9fa117630666bb62242f1dc9999be3",
+  "browser": "154.0.8037.57",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "legacyId": "mckhkibnljeppfhoeldcdgncnlpafcah",
+  "input": "Trusted browser mouse/keyboard input through Playwright/CDP in headed Helium; no synthetic DOM drag events",
+  "errors": [],
+  "limitations": [
+    "Toolbar action and browser page context menu require native browser-chrome controls; not covered by page automation.",
+    "Measured comparisons, failure injection, all 15 theme colors, self/descendant drag and OS cancellation need separate evidence.",
+    "Browser input is trusted Playwright/CDP mouse/keyboard automation; physical trackpad and OS-level input are outside this page-automation report. No DOM dispatch drag used.",
+    "Screenshots recorded, but automated assertions alone do not establish pixel-by-pixel equivalence with legacy.",
+    "Checklist IDs identify the covered subset of each scenario; one passing row in this report does not close every subcondition of the larger checklist ID."
+  ],
+  "savedIconProbe": {
+    "catRequests": 1,
+    "catalogRequests": 0,
+    "firstVisibleMs": 238.69999999552965
+  },
+  "faviconRecoveryProbe": {
+    "offlineRequests": 1,
+    "recoveryRequests": 1
+  },
+  "sources": [
+    "results-additional-core.json",
+    "results-additional-roundtrip.json",
+    "results-additional-selected-export.json"
+  ],
+  "tests": [
+    {
+      "name": "Root scope, sections, count and empty nested folder",
+      "ids": [
+        "N02",
+        "N03",
+        "N05"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Create bookmark through blank-space menu and Undo",
+      "ids": [
+        "C01",
+        "C02",
+        "U01"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Create folder cancel/commit and inline rename Undo",
+      "ids": [
+        "C03",
+        "C05",
+        "U01"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Bookmark edit Name focus, Tab cycle, Escape and Undo",
+      "ids": [
+        "C04",
+        "C06",
+        "K14",
+        "U01"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Delete link and populated folder confirmation with Undo",
+      "ids": [
+        "C10",
+        "C11",
+        "C13",
+        "U02"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Shift selection, range contraction, keyboard reorder and Undo",
+      "ids": [
+        "M01",
+        "M02",
+        "K07",
+        "K08",
+        "U04"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Selected links create folder, inline rename and single Undo",
+      "ids": [
+        "M11",
+        "U04"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "More reverses, closes outside/Escape, search hides import/export",
+      "ids": [
+        "A01",
+        "A02",
+        "A03",
+        "S17"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Theme hover rollback, keyboard commit and light/dark screenshots",
+      "ids": [
+        "A04",
+        "A05",
+        "A06",
+        "V01"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Folder icon search, hover rollback, commit and reload",
+      "ids": [
+        "A08",
+        "A09",
+        "A10",
+        "A12"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "External bookmark change updates current list and search",
+      "ids": [
+        "P02",
+        "S18"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "History pagination and explicit history deletion",
+      "ids": [
+        "S07",
+        "S08",
+        "S16"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Reduced motion reverses More without transition",
+      "ids": [
+        "V06",
+        "A02"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Native blank-space box selection",
+      "ids": [
+        "M04",
+        "M05"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Search cancellation reuses exact row objects across re-entry",
+      "ids": [
+        "S09",
+        "P10"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "External title update preserves row, selection and keyboard focus",
+      "ids": [
+        "P02",
+        "P10"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "External update preserves inline draft node, focus and text selection",
+      "ids": [
+        "C06",
+        "P02"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Injected bookmark create/update refusal retains draft and supports one retry",
+      "ids": [
+        "C02",
+        "C04",
+        "C06"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Search keeps row identity through ranking, membership, highlights and folder metadata/icons",
+      "ids": [
+        "S18",
+        "P02",
+        "P10",
+        "A12"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Back resolves moved folder ancestry and normalizes a deleted history target",
+      "ids": [
+        "N07",
+        "N09",
+        "P02"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Saved custom cat icon has inline SVG on first visible frame without catalog preload",
+      "ids": [
+        "A12",
+        "P01"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Offline favicon shows SVG and recovery updates the same existing domain row",
+      "ids": [
+        "P03",
+        "P04",
+        "P02"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Folder navigation, Back/Forward, deep hash and missing-folder recovery",
+      "ids": [
+        "N06",
+        "N07",
+        "N09"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Malformed HTML import preserves existing bookmarks and reports failure",
+      "ids": [
+        "I01",
+        "I03"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Theme and custom folder icon survive full profile restart",
+      "ids": [
+        "A06",
+        "A12"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Open all creates group of direct links only",
+      "ids": [
+        "M13",
+        "M15"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Real export download then import file chooser roundtrip",
+      "ids": [
+        "I01",
+        "I02",
+        "I05",
+        "I07"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Selected export downloads only chosen folder tree and links",
+      "ids": [
+        "I06",
+        "I05",
+        "M01"
+      ],
+      "status": "pass"
+    }
+  ],
+  "method": "26 safe scenarios plus root roundtrip and mixed selected export, each download scenario in its own isolated Helium profile; every report has identical exact production hashes."
+}

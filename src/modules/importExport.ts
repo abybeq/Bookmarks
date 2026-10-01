@@ -4,8 +4,7 @@
 
 import { currentFolderId, ROOT_FOLDER_ID, selectedItemIds } from './state';
 import { escapeHtml, showExportNotification, showImportNotification, showNotification } from './utils';
-import { getBookmarks, getBookmarkById, createBookmark, createFolder } from './storage';
-import { getFolderById } from './navigation';
+import { getBookmarksStrict, createBookmark, createFolder } from './storage';
 
 // Callbacks
 let renderItemsCallback: (() => void | Promise<void>) | null = null;
@@ -24,7 +23,8 @@ export async function exportBookmarks() {
   const timestamp = Math.floor(Date.now() / 1000);
 
   const isInRoot = folderId === ROOT_FOLDER_ID;
-  const currentFolder = isInRoot ? null : await getFolderById(folderId);
+  const currentFolder = isInRoot ? null : (await chrome.bookmarks.get(folderId))[0];
+  if (!isInRoot && (!currentFolder || currentFolder.url)) throw new Error('Export folder is unavailable');
   const folderName = currentFolder ? currentFolder.title : 'Bookmarks Bar';
 
   let html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
@@ -64,7 +64,7 @@ export async function exportBookmarks() {
 
 // Export folder contents recursively
 export async function exportFolderContents(folderId: string, indentLevel: number) {
-  const folderItems = await getBookmarks(folderId);
+  const folderItems = await getBookmarksStrict(folderId);
   const indent = '    '.repeat(indentLevel);
   let html = '';
 
@@ -94,10 +94,9 @@ export async function exportSelectedItems() {
 
   const selectedItems = [];
   for (const id of selectedIds) {
-    const item = await getBookmarkById(id);
-    if (item) {
-      selectedItems.push(item);
-    }
+    const item = (await chrome.bookmarks.get(id))[0];
+    if (!item) throw new Error('Selected export item is unavailable');
+    selectedItems.push(item);
   }
 
   const selectedLinks = selectedItems.filter(item => item.url);

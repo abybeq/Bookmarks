@@ -1,0 +1,68 @@
+{
+  "started": "2026-10-01T02:58:57.855Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-drag-edges-profile",
+  "buildJsSha256": {
+    "newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "cases": [
+    {
+      "name": "Disjoint selection preview, ghost and compact folder target geometry",
+      "ids": [
+        "D01",
+        "D11"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Group nesting move 2 failure leaves safe prefix and Undo restores order",
+      "ids": [
+        "D14",
+        "U03"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Group nesting move 3 failure leaves safe prefix and Undo restores order",
+      "ids": [
+        "D14",
+        "U03"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Self drop and selected group source position are no-op with cleanup",
+      "ids": [
+        "D04",
+        "D12"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Target deleted during gesture does not lose dragged item",
+      "ids": [
+        "D16"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Actual trusted browser tab blur cancels active drag without mutation",
+      "ids": [
+        "D10"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Folder breadcrumb target waits before activation and moves safely",
+      "ids": [
+        "D07"
+      ],
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Trusted native browser drag via Playwright mouse, not physical trackpad or OS external file drag. Tab focus change tests document/window blur; OS application switch remains separate. Timers/geometry checked at stable states, not every animation frame."
+  ],
+  "finished": "2026-10-01T02:59:02.622Z"
+}

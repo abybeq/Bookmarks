@@ -1,0 +1,261 @@
+{
+  "started": "2026-10-01T02:55:25.992Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-transfer-edges-profile-1790823325130",
+  "buildJsSha256": {
+    "newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "cases": [
+    {
+      "name": "Empty chooser selection is safe and the exact same filename can be imported twice",
+      "proves": [
+        "Empty selection writes nothing",
+        "Input resets to empty after each successful import",
+        "Second selection of identical filename triggers exactly one further import"
+      ],
+      "status": "pass",
+      "evidence": {
+        "filename": "same-file.html",
+        "imports": [
+          "11",
+          "12"
+        ],
+        "inputValue": ""
+      }
+    },
+    {
+      "name": "Ordinary wrapper is preserved inside the alternate current folder",
+      "proves": [
+        "Ordinary wrapper creates a folder rather than flattening",
+        "Nested links retain special characters",
+        "Only current alternate destination receives new nodes"
+      ],
+      "status": "pass",
+      "evidence": {
+        "destination": "14",
+        "wrapper": "19",
+        "children": [
+          {
+            "dateAdded": 1790823327646,
+            "id": "20",
+            "index": 0,
+            "parentId": "19",
+            "syncing": false,
+            "title": "Wrapped & <link>",
+            "url": "https://wrapper.test/?x=1&y=2"
+          }
+        ],
+        "notifications": [
+          "Imported 2 items"
+        ]
+      }
+    },
+    {
+      "name": "Refused nested export read must not download partial HTML as successful",
+      "proves": [
+        "Nested getChildren refusal should fail the export rather than silently omit children"
+      ],
+      "status": "pass",
+      "evidence": {
+        "readAttempts": [
+          {
+            "id": "2",
+            "refused": false
+          },
+          {
+            "id": "2",
+            "refused": false
+          },
+          {
+            "id": "21",
+            "refused": false
+          },
+          {
+            "id": "21",
+            "refused": false
+          },
+          {
+            "id": "21",
+            "refused": false
+          },
+          {
+            "id": "21",
+            "refused": false
+          },
+          {
+            "id": "21",
+            "refused": false
+          },
+          {
+            "id": "24",
+            "refused": true
+          }
+        ],
+        "notifications": [
+          "Export failed"
+        ],
+        "files": [],
+        "nativeTreeUnchanged": true
+      }
+    },
+    {
+      "name": "Selected item read refusal aborts export without silently skipping the item",
+      "proves": [
+        "Selected get(id) refusal shows Export failed",
+        "No download or false export success",
+        "Native bookmark tree is unchanged"
+      ],
+      "status": "pass",
+      "evidence": {
+        "refusedItem": "29",
+        "readAttempts": [
+          "29"
+        ],
+        "notifications": [
+          "Export failed"
+        ],
+        "downloads": 0
+      }
+    },
+    {
+      "name": "Current folder title read refusal aborts export without substituting a root title",
+      "proves": [
+        "Current folder native get(id) refusal shows Export failed",
+        "No download, no false success, no native bookmark changes"
+      ],
+      "status": "pass",
+      "evidence": {
+        "refusedFolder": "33",
+        "readAttempts": [
+          "33"
+        ],
+        "notifications": [
+          "Export failed"
+        ],
+        "downloads": 0
+      }
+    },
+    {
+      "name": "Nested current-folder export has scoped filename and escaped special characters",
+      "proves": [
+        "Real downloaded HTML uses current-folder filename",
+        "Recursive links/folders preserve decoded title and URL",
+        "Other root folder is excluded",
+        "Export writes no native bookmarks"
+      ],
+      "status": "pass",
+      "evidence": {
+        "filename": "bookmarks_alpha-beta-caf-_9_30_26.html",
+        "savedFile": "output/transfer-nested-special-characters.html",
+        "parsed": {
+          "folders": [
+            "Alpha & \"<Beta>\" / café",
+            "Nested & <Folder>"
+          ],
+          "links": [
+            {
+              "title": "A & \"<direct>\"",
+              "url": "https://transfer.test/path?one=1&two=2"
+            },
+            {
+              "title": "Inner \"<&>\"",
+              "url": "https://inside.test/?x=1&y=2"
+            }
+          ],
+          "toolbar": false
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Only synthetic native bookmarks; actual browser chooser and downloaded HTML are used.",
+    "Empty filechooser.setFiles([]) is an empty selection, not proof of clicking Cancel in a native OS dialog.",
+    "Refused-read case injects page API failures and disables tree snapshot reads to exercise native nested getChildren; not an actual permission revocation.",
+    "No repetition of previously proven full import/export roundtrip or captured-destination delay cases."
+  ],
+  "previousRuns": [
+    {
+      "started": "2026-10-01T02:52:10.515Z",
+      "browser": "154.0.8037.57",
+      "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-transfer-edges-profile",
+      "buildJsSha256": {
+        "newtab-BiIxnO9u.js": "4294bead1a6369cc3130ed041ad25a8f2aba128b66c85a79f4570886c7759a3c"
+      },
+      "cases": [
+        {
+          "name": "Empty chooser selection is safe and the exact same filename can be imported twice",
+          "proves": [
+            "Empty selection writes nothing",
+            "Input resets to empty after each successful import",
+            "Second selection of identical filename triggers exactly one further import"
+          ],
+          "status": "pass",
+          "evidence": {
+            "filename": "same-file.html",
+            "imports": [
+              "40",
+              "41"
+            ],
+            "inputValue": ""
+          }
+        },
+        {
+          "name": "Ordinary wrapper is preserved inside the alternate current folder",
+          "proves": [
+            "Ordinary wrapper creates a folder rather than flattening",
+            "Nested links retain special characters",
+            "Only current alternate destination receives new nodes"
+          ],
+          "status": "pass",
+          "evidence": {
+            "destination": "43",
+            "wrapper": "48",
+            "children": [
+              {
+                "dateAdded": 1790823132185,
+                "id": "49",
+                "index": 0,
+                "parentId": "48",
+                "syncing": false,
+                "title": "Wrapped & <link>",
+                "url": "https://wrapper.test/?x=1&y=2"
+              }
+            ],
+            "notifications": [
+              "Imported 2 items"
+            ]
+          }
+        },
+        {
+          "name": "Nested current-folder export has scoped filename and escaped special characters",
+          "proves": [
+            "Real downloaded HTML uses current-folder filename",
+            "Recursive links/folders preserve decoded title and URL",
+            "Other root folder is excluded",
+            "Export writes no native bookmarks"
+          ],
+          "status": "fail",
+          "error": "Error: download.saveAs: Target page, context or browser has been closed"
+        },
+        {
+          "name": "Refused nested export read must not download partial HTML as successful",
+          "proves": [
+            "Nested getChildren refusal should fail the export rather than silently omit children"
+          ],
+          "status": "fail",
+          "error": "Error: worker.evaluate: Target page, context or browser has been closed"
+        }
+      ],
+      "errors": [],
+      "limitations": [
+        "Only synthetic native bookmarks; actual browser chooser and downloaded HTML are used.",
+        "Empty filechooser.setFiles([]) is an empty selection, not proof of clicking Cancel in a native OS dialog.",
+        "Refused-read case injects page API failures and disables tree snapshot reads to exercise native nested getChildren; not an actual permission revocation.",
+        "No repetition of previously proven full import/export roundtrip or captured-destination delay cases."
+      ],
+      "finished": "2026-10-01T02:52:13.012Z"
+    }
+  ],
+  "finished": "2026-10-01T02:55:30.777Z"
+}

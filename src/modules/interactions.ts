@@ -458,7 +458,7 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
     document.addEventListener('keydown', redirectFolderIconTypingToSearch, true);
 
     folderIconMenu!.addEventListener('input', (e) => {
-      if (!targetElement(e.target)!.classList.contains('folder-icon-search')) return;
+      if (!targetElement(e.target)?.classList.contains('folder-icon-search')) return;
       renderFolderIconOptions((e.target as HTMLInputElement).value);
       if (folderIconMenuAnchorRect) positionFolderIconMenu(folderIconMenuAnchorRect);
     });
@@ -526,9 +526,9 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
   // Body context menu trigger
   document.body.addEventListener('contextmenu', (e) => {
     if (e.target === document.body ||
-        targetElement(e.target)!.classList.contains('container') ||
-        targetElement(e.target)!.classList.contains('list-view') ||
-        targetElement(e.target)!.classList.contains('breadcrumb')) {
+        targetElement(e.target)?.classList.contains('container') ||
+        targetElement(e.target)?.classList.contains('list-view') ||
+        targetElement(e.target)?.classList.contains('breadcrumb')) {
       e.preventDefault();
       showBodyContextMenu(e.clientX, e.clientY);
     }
@@ -882,12 +882,18 @@ function positionFolderIconMenu(anchorRect:DOMRect) {
 }
 
 let folderIconMenuVersion=0;
+let folderIconMenuPending=false;
 async function showFolderIconMenu(anchorRect:DOMRect, folderId:string) {
   const version=++folderIconMenuVersion;
+  folderIconMenuPending=true;
   try { await loadFolderIconCatalog(); } catch(error) {
-    console.error('Could not load folder icons:',error);
-    showNotification('Could not load folder icons. Please try again.');
+    if(version===folderIconMenuVersion) {
+      console.error('Could not load folder icons:',error);
+      showNotification('Could not load folder icons. Please try again.');
+    }
     return;
+  } finally {
+    if(version===folderIconMenuVersion) folderIconMenuPending=false;
   }
   if(version!==folderIconMenuVersion || isSearchMode) return;
   if (!folderIconMenu) return;
@@ -1046,6 +1052,7 @@ export async function showBodyContextMenu(x:number, y:number) {
 
 export function hideContextMenu() {
   folderIconMenuVersion++;
+  folderIconMenuPending=false;
   const focusedMenuItem = closest(document.activeElement, '.context-menu-item');
   if (focusedMenuItem) focusedMenuItem.blur();
 
@@ -1080,6 +1087,7 @@ export function hideContextMenu() {
 
 export function isContextMenuActive() {
   return Boolean(
+    folderIconMenuPending ||
     contextMenu?.classList.contains('active') ||
     bodyContextMenu?.classList.contains('active') ||
     folderIconMenu?.classList.contains('active')

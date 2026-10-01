@@ -3,10 +3,10 @@ import { resolve } from 'node:path';
 import { mkdir,writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 export const extensionId = path => createHash('sha256').update(resolve(path)).digest('hex').slice(0,32).replace(/[0-9a-f]/g,c=>String.fromCharCode(97+parseInt(c,16)));
-export async function launch(profile='output/helium-profile',extensions=['.output/chrome-mv3','reference/legacy']) {
+export async function launch(profile='output/helium-profile',extensions=['.output/chrome-mv3','reference/legacy'],executablePath='/Applications/Helium.app/Contents/MacOS/Helium') {
  const absolute=resolve(profile);if(!absolute.includes('/extension v3/output/')) throw Error('Test profile must be inside v3/output');
  await mkdir(absolute,{recursive:true});
- const context=await chromium.launchPersistentContext(absolute,{executablePath:'/Applications/Helium.app/Contents/MacOS/Helium',headless:false,viewport:{width:1280,height:900},args:['--no-first-run','--no-default-browser-check',`--disable-extensions-except=${extensions.map(p=>resolve(p)).join(',')}`,`--load-extension=${extensions.map(p=>resolve(p)).join(',')}`]});
+ const context=await chromium.launchPersistentContext(absolute,{executablePath,headless:false,viewport:{width:1280,height:900},args:['--no-first-run','--no-default-browser-check',`--disable-extensions-except=${extensions.map(p=>resolve(p)).join(',')}`,`--load-extension=${extensions.map(p=>resolve(p)).join(',')}`]});
  let workers=context.serviceWorkers();
  if(workers.length<extensions.length) {await context.waitForEvent('serviceworker',{timeout:15000}).catch(()=>{});workers=context.serviceWorkers();}
  const ids={};

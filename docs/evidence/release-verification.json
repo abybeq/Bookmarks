@@ -1,6 +1,6 @@
 {
   "archive": "releases/better-bookmarks-3.0.0-local.zip",
-  "sha256": "c6592104a5ba41854e833679f811e5e83a8560d81c347b07849bace961e94088",
+  "sha256": "3f6c408b20866c14ea8e6eee5365be2d52662925c6f7854c813474f1f6580468",
   "permissions": [
     "storage",
     "tabGroups",

@@ -1,0 +1,49 @@
+{
+  "started": "2026-10-01T02:55:11.733Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-clipboard-profile",
+  "buildJsSha256": {
+    "newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "cases": [
+    {
+      "name": "Actual clipboard single URL paste with 404 title fallback and Undo",
+      "ids": [
+        "C08",
+        "C09",
+        "U01"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Actual multiline/plain text clipboard paste creates no bookmarks",
+      "ids": [
+        "C08",
+        "M10"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Actual clipboard paste in inline input and delete modal does not create bookmarks",
+      "ids": [
+        "C08",
+        "K14"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Focused Copy then Cut→Paste uses actual clipboard and preserves Undo data",
+      "ids": [
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Actual OS clipboard via Clipboard API, trusted browser keyboard Cmd+V/X/Z; no synthetic ClipboardEvent. This is browser automation, separate from CUA native controls. Only synthetic test URLs are written/read."
+  ],
+  "finished": "2026-10-01T02:55:13.725Z"
+}

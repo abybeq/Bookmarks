@@ -93,8 +93,13 @@ async function getBookmarkSnapshot(): Promise<BookmarkSnapshot> {
   return snapshot;
 }
 function withoutChildren(node: Bookmark): Bookmark { const { children: _children, ...item } = node; return item; }
+// Export must distinguish an unreadable folder from an empty one.
+export async function getBookmarksStrict(folderId = ROOT_FOLDER_ID): Promise<Bookmark[]> {
+  const node = readyBookmarkSnapshot?.nodes.get(folderId);
+  return node ? (node.children || []).map(withoutChildren) : await chrome.bookmarks.getChildren(folderId);
+}
 export async function getBookmarks(folderId = ROOT_FOLDER_ID): Promise<Bookmark[]> {
-  try { const node = readyBookmarkSnapshot?.nodes.get(folderId); return node ? (node.children || []).map(withoutChildren) : await chrome.bookmarks.getChildren(folderId); }
+  try { return await getBookmarksStrict(folderId); }
   catch (error) { console.error('Error getting bookmarks:', error); return []; }
 }
 export async function getBookmarkById(id: string): Promise<Bookmark | null> {

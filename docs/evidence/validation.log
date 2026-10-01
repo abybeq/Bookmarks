@@ -20,8 +20,8 @@ svelte-check found 0 errors and 0 warnings
 
  Test Files  6 passed (6)
       Tests  62 passed (62)
-   Start at  18:06:33
-   Duration  622ms (tests 54%, transform 39%, import 6%, worker 1%)
+   Start at  19:53:50
+   Duration  625ms (tests 53%, transform 38%, import 8%, worker 1%)
 
 
 > better-bookmarks-v3@3.0.0 package
@@ -39,11 +39,11 @@ WXT 0.21.4
 - compare-dom
 - compare-svelte
 
-[?25l⠋ Preparing...[K⠋ [1/2] background[K⠋ [2/2] newtab[K⠙ [2/2] newtab[K⠹ [2/2] newtab[K⠸ [2/2] newtab[K⠼ [2/2] newtab[K[K[?25h[K[?25h✔ Built extension in 527 ms
+[?25l⠋ Preparing...[K⠋ [1/2] background[K⠋ [2/2] newtab[K⠙ [2/2] newtab[K⠹ [2/2] newtab[K⠸ [2/2] newtab[K⠼ [2/2] newtab[K⠴ [2/2] newtab[K[K[?25h[K[?25h✔ Built extension in 573 ms
   ├─ .output/chrome-mv3/manifest.json                                            665 B    
   ├─ .output/chrome-mv3/newtab.html                                              8.72 kB  
   ├─ .output/chrome-mv3/background.js                                            850 B    
-  ├─ .output/chrome-mv3/chunks/newtab-p20jcwzp.js                                168.48 kB
+  ├─ .output/chrome-mv3/chunks/newtab-BdIF9uBJ.js                                168.75 kB
   ├─ .output/chrome-mv3/styles.css                                               42.26 kB 
   ├─ .output/chrome-mv3/folder-icon-catalog.json                                 141.80 kB
   ├─ .output/chrome-mv3/folder-icons/0.svg                                       324 B    
@@ -1466,8 +1466,8 @@ WXT 0.21.4
   ├─ .output/chrome-mv3/icons/legacy/note.svg                                    160 B    
   └─ .output/chrome-mv3/icons/note.svg                                           589 B    
 Σ Total size: 1.41 MB                                                          
-✔ Finished in 769 ms
+✔ Finished in 827 ms
 {
   zip: 'releases/better-bookmarks-3.0.0-local.zip',
-  sha256: 'c6592104a5ba41854e833679f811e5e83a8560d81c347b07849bace961e94088'
+  sha256: '3f6c408b20866c14ea8e6eee5365be2d52662925c6f7854c813474f1f6580468'
 }

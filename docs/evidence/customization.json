@@ -1,0 +1,2830 @@
+{
+  "started": "2026-10-01T02:56:19.260Z",
+  "buildJsSha256": {
+    "newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "tests": [
+    {
+      "name": "All 15 theme keys: native clicks, persisted state, active accessibility and 30 rendered palettes",
+      "ids": [
+        "A04",
+        "A05",
+        "A06",
+        "A07"
+      ],
+      "status": "pass",
+      "observations": {
+        "palettes": [
+          {
+            "name": "frost",
+            "mode": "light",
+            "attribute": "frost",
+            "primary": "#FFFFFF",
+            "secondary": "#EDF2FA",
+            "background": "rgb(255, 255, 255)"
+          },
+          {
+            "name": "default",
+            "mode": "light",
+            "attribute": null,
+            "primary": "#FFFFFF",
+            "secondary": "#EFEDED",
+            "background": "rgb(255, 255, 255)"
+          },
+          {
+            "name": "blue",
+            "mode": "light",
+            "attribute": "blue",
+            "primary": "#F9F9FF",
+            "secondary": "#E7E9F3",
+            "background": "rgb(249, 249, 255)"
+          },
+          {
+            "name": "lavender",
+            "mode": "light",
+            "attribute": "lavender",
+            "primary": "#FDF8FA",
+            "secondary": "#EAE9ED",
+            "background": "rgb(253, 248, 250)"
+          },
+          {
+            "name": "slate",
+            "mode": "light",
+            "attribute": "slate",
+            "primary": "#FAF9F9",
+            "secondary": "#E9EAEA",
+            "background": "rgb(250, 249, 249)"
+          },
+          {
+            "name": "mint",
+            "mode": "light",
+            "attribute": "mint",
+            "primary": "#F5FBF8",
+            "secondary": "#DAEEE9",
+            "background": "rgb(245, 251, 248)"
+          },
+          {
+            "name": "sage",
+            "mode": "light",
+            "attribute": "sage",
+            "primary": "#F9FBF1",
+            "secondary": "#E5ECDD",
+            "background": "rgb(249, 251, 241)"
+          },
+          {
+            "name": "sand",
+            "mode": "light",
+            "attribute": "sand",
+            "primary": "#FBF9F7",
+            "secondary": "#EAEAE6",
+            "background": "rgb(251, 249, 247)"
+          },
+          {
+            "name": "amber",
+            "mode": "light",
+            "attribute": "amber",
+            "primary": "#FFF9EE",
+            "secondary": "#EEE8E1",
+            "background": "rgb(255, 249, 238)"
+          },
+          {
+            "name": "terra",
+            "mode": "light",
+            "attribute": "terra",
+            "primary": "#FFF8F6",
+            "secondary": "#F2E8E5",
+            "background": "rgb(255, 248, 246)"
+          },
+          {
+            "name": "mocha",
+            "mode": "light",
+            "attribute": "mocha",
+            "primary": "#FFF8F6",
+            "secondary": "#EEE8EA",
+            "background": "rgb(255, 248, 246)"
+          },
+          {
+            "name": "rose",
+            "mode": "light",
+            "attribute": "rose",
+            "primary": "#FFF8F7",
+            "secondary": "#F2E7EB",
+            "background": "rgb(255, 248, 247)"
+          },
+          {
+            "name": "blush",
+            "mode": "light",
+            "attribute": "blush",
+            "primary": "#FFF8F7",
+            "secondary": "#EEE8EC",
+            "background": "rgb(255, 248, 247)"
+          },
+          {
+            "name": "orchid",
+            "mode": "light",
+            "attribute": "orchid",
+            "primary": "#FFF7F9",
+            "secondary": "#F1E7F0",
+            "background": "rgb(255, 247, 249)"
+          },
+          {
+            "name": "violet",
+            "mode": "light",
+            "attribute": "violet",
+            "primary": "#FEF7FF",
+            "secondary": "#EDE7F2",
+            "background": "rgb(254, 247, 255)"
+          },
+          {
+            "name": "frost",
+            "mode": "dark",
+            "attribute": "frost",
+            "primary": "#3C3C3C",
+            "secondary": "#282828",
+            "background": "rgb(60, 60, 60)"
+          },
+          {
+            "name": "default",
+            "mode": "dark",
+            "attribute": null,
+            "primary": "#3C3C3C",
+            "secondary": "#282828",
+            "background": "rgb(60, 60, 60)"
+          },
+          {
+            "name": "blue",
+            "mode": "dark",
+            "attribute": "blue",
+            "primary": "#333C4D",
+            "secondary": "#1D2636",
+            "background": "rgb(51, 60, 77)"
+          },
+          {
+            "name": "lavender",
+            "mode": "dark",
+            "attribute": "lavender",
+            "primary": "#393B43",
+            "secondary": "#24262E",
+            "background": "rgb(57, 59, 67)"
+          },
+          {
+            "name": "slate",
+            "mode": "dark",
+            "attribute": "slate",
+            "primary": "#343D3F",
+            "secondary": "#1E2729",
+            "background": "rgb(52, 61, 63)"
+          },
+          {
+            "name": "mint",
+            "mode": "dark",
+            "attribute": "mint",
+            "primary": "#27413C",
+            "secondary": "#102B27",
+            "background": "rgb(39, 65, 60)"
+          },
+          {
+            "name": "sage",
+            "mode": "dark",
+            "attribute": "sage",
+            "primary": "#313F2C",
+            "secondary": "#1C2918",
+            "background": "rgb(49, 63, 44)"
+          },
+          {
+            "name": "sand",
+            "mode": "dark",
+            "attribute": "sand",
+            "primary": "#373D35",
+            "secondary": "#212720",
+            "background": "rgb(55, 61, 53)"
+          },
+          {
+            "name": "amber",
+            "mode": "dark",
+            "attribute": "amber",
+            "primary": "#423B21",
+            "secondary": "#2C250C",
+            "background": "rgb(66, 59, 33)"
+          },
+          {
+            "name": "terra",
+            "mode": "dark",
+            "attribute": "terra",
+            "primary": "#4F3625",
+            "secondary": "#362111",
+            "background": "rgb(79, 54, 37)"
+          },
+          {
+            "name": "mocha",
+            "mode": "dark",
+            "attribute": "mocha",
+            "primary": "#463A31",
+            "secondary": "#2F241C",
+            "background": "rgb(70, 58, 49)"
+          },
+          {
+            "name": "rose",
+            "mode": "dark",
+            "attribute": "rose",
+            "primary": "#4F3439",
+            "secondary": "#371F24",
+            "background": "rgb(79, 52, 57)"
+          },
+          {
+            "name": "blush",
+            "mode": "dark",
+            "attribute": "blush",
+            "primary": "#46383A",
+            "secondary": "#2F2425",
+            "background": "rgb(70, 56, 58)"
+          },
+          {
+            "name": "orchid",
+            "mode": "dark",
+            "attribute": "orchid",
+            "primary": "#493545",
+            "secondary": "#32202F",
+            "background": "rgb(73, 53, 69)"
+          },
+          {
+            "name": "violet",
+            "mode": "dark",
+            "attribute": "violet",
+            "primary": "#3F384D",
+            "secondary": "#292335",
+            "background": "rgb(63, 56, 77)"
+          }
+        ]
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-customize",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Theme keyboard Home/End, wrap, +/-1, scroll and Enter/Escape/outside isolation",
+      "ids": [
+        "A04",
+        "A05",
+        "A07",
+        "K13"
+      ],
+      "status": "pass",
+      "observations": {
+        "scrollLeft": 432
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-customize",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BUTTON",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-customize",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BODY",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-customize",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "MAIN",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "More inert/aria, explicit visible action Tab order, Escape and hidden search actions without Feedback activation",
+      "ids": [
+        "A01",
+        "A02",
+        "A03",
+        "S17"
+      ],
+      "status": "partial",
+      "observations": {
+        "automaticOpenFocus": {
+          "tag": "BODY",
+          "id": ""
+        },
+        "automaticCloseFocus": {
+          "tag": "BODY",
+          "id": ""
+        },
+        "folderContextClosesMore": false,
+        "folderContextCloseStatus": "known legacy limitation"
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-customize",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-import",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-export",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-feedback",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BODY",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "search-input",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-customize",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-feedback",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 0
+        }
+      ]
+    },
+    {
+      "name": "Saved theme at first visible frame after delayed read, and denied read fallback retains storage",
+      "ids": [
+        "A06",
+        "P01"
+      ],
+      "status": "pass",
+      "observations": {
+        "firstVisible": {
+          "theme": "rose",
+          "time": 220.5
+        }
+      },
+      "input": []
+    },
+    {
+      "name": "Live theme write refusal restores saved state; legacy silent error is recorded",
+      "ids": [
+        "A06"
+      ],
+      "status": "pass",
+      "observations": {
+        "rollback": true,
+        "notifications": [],
+        "visibleError": false
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-toggle",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "more-customize",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "SPAN",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Icon picker catalog 1402 exact ordered names, 6 columns and prefix/punctuation/synonym/no-results search",
+      "ids": [
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "status": "pass",
+      "observations": {
+        "catalogCount": 1402,
+        "queries": [
+          {
+            "query": "rOck",
+            "count": 5,
+            "first": [
+              "guitar",
+              "hand-back-fist",
+              "hill-rockslide",
+              "rocket",
+              "shuttle-space"
+            ]
+          },
+          {
+            "query": "book-open",
+            "count": 2,
+            "first": [
+              "book-open",
+              "book-open-reader"
+            ]
+          },
+          {
+            "query": "book open",
+            "count": 2,
+            "first": [
+              "book-open",
+              "book-open-reader"
+            ]
+          },
+          {
+            "query": "space",
+            "count": 6,
+            "first": [
+              "meteor",
+              "rocket",
+              "satellite",
+              "satellite-dish",
+              "shuttle-space",
+              "user-astronaut"
+            ]
+          },
+          {
+            "query": "zzzz-not-a-real-icon",
+            "count": 0,
+            "first": []
+          },
+          {
+            "query": "!!!",
+            "count": 1402,
+            "first": [
+              "folder-closed",
+              "folder",
+              "folder-plus",
+              "inbox",
+              "box-archive",
+              "bookmark",
+              "paperclip",
+              "tag"
+            ]
+          }
+        ]
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Icon keyboard +/-1 +/-6, clamps, scroll, option typing and Backspace redirect",
+      "ids": [
+        "A11",
+        "K13"
+      ],
+      "status": "pass",
+      "observations": {
+        "scrollTop": 8248
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "folder",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "tag",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "paperclip",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "folder-closed",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "folder-closed",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "folder-closed",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "rocket",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "xmarks-lines",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "paperclip",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "clock",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "laptop",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "comment",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "plane",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "1",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "7",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "align-center",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "anchor-circle-exclamation",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "angle-up",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "apple-whole",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrow-down-long",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrow-left",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrow-right-long",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrow-trend-up",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrow-up-a-z",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrow-up-right-from-square",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrows-left-right",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrows-to-dot",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "arrows-up-to-line",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "award",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "backward-step",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "baht-sign",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "bars",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "basketball",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "battery-three-quarters",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "bell-slash",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "blender",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "bomb",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "book-journal-whills",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "book-tanakh",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "bottle-water",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "box-tissue",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "bread-slice",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "bridge-water",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "bug",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "building-circle-exclamation",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "building-shield",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "burst",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "cake-candles",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "calendar-plus",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "candy-cane",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "car-on",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "caret-left",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "cart-flatbed-suitcase",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "certificate",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "chart-area",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "chart-pie",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "chess",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "chess-queen",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "child",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "circle",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "circle-chevron-down",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "circle-down",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "circle-minus",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "circle-question",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "circle-xmark",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "clipboard-question",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "cloud-arrow-down",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "cloud-rain",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "code-branch",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "coins",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "comment-slash",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "compass-drafting",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "copy",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "crop-simple",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "cruzeiro-sign",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "delete-left",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "diagram-project",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "dice-d6",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "dice-two",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "dollar-sign",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "down-left-and-up-right-to-center",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "droplet-slash",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "dumpster-fire",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "earth-americas",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "elevator",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "envelopes-bulk",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "expand",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "f",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "face-grimace",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "face-grin-squint-tears",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "face-grin-wide",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "face-laugh-beam",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "face-sad-cry",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "face-tired",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "feather-pointed",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "file-circle-check",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "file-code",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "file-half-dashed",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "file-pdf",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "file-video",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "film",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "fire-burner",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "flag",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "florin-sign",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "football",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "futbol",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "gauge-simple-high",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "ghost",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "globe",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "grip-lines",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "gun",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hand-dots",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hand-holding-heart",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hand-point-left",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hand-spock",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hands-clapping",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "handshake-angle",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hashtag",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "head-side-mask",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "heart-circle-check",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "heart-pulse",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hexagon-nodes-bolt",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "holly-berry",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hotdog",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "house-chimney",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "house-circle-exclamation",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "house-flood-water-circle-arrow-right",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "house-medical-circle-xmark",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "hurricane",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "id-badge",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "images",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "italic",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "jet-fighter-up",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "keyboard",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "l",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "laptop-code",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "left-right",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "lines-leaning",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "list-ul",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "location-pin-lock",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "m",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "magnifying-glass-location",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "map-pin",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "mars-stroke",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "mask",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "medal",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "microchip",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "mill-sign",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "mobile-retro",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "money-bill-transfer",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "money-check-dollar",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "mosquito-net",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "mug-hot",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "newspaper",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "object-group",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "outdent",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "panorama",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "pause",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "pen-ruler",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "people-line",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person-burst",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person-circle-plus",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person-dress-burst",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person-hiking",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person-rays",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person-skiing-nordic",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "person-walking-arrow-right",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "phone",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "pills",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "plane-circle-xmark",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "plate-wheat",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "plug-circle-minus",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "poo",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "prescription-bottle-medical",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "qrcode",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "radio",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "rectangle-list",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "reply-all",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "right-left",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "road-bridge",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "robot",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "rss",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "ruler-vertical",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "sailboat",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "school",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "scissors",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "section",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "share-nodes",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "shield-halved",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "shop",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "shuttle-space",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "sink",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "sliders",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "soap",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "spa",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "spoon",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "square-caret-down",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "square-full",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "square-person-confined",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "square-root-variable",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "staff-snake",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "star-half-stroke",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "stopwatch",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "stroopwafel",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "sun-plant-wilt",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "table",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "table-columns",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "tablets",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "taxi",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "temperature-full",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "tenge-sign",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "tents",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "thumbs-down",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "toggle-off",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "toilets-portable",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "tower-cell",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "train",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "trash-can",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "trowel",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "truck-field",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "truck-pickup",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "turn-up",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "universal-access",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "up-right-and-down-left-from-center",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "user-clock",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "user-large",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "user-pen",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "user-tie",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "users-rectangle",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "vault",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "vest-patches",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "video-slash",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "viruses",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "volume-off",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "wand-magic",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "wave-square",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "wheelchair",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "window-minimize",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "worm",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "y",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "z",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "z",
+          "detail": 0
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "z",
+          "detail": 0
+        }
+      ]
+    },
+    {
+      "name": "Icon hover preview, Escape/outside rollback, default removes stored mapping",
+      "ids": [
+        "A10",
+        "A12"
+      ],
+      "status": "pass",
+      "observations": {
+        "beforeDefault": {
+          "folderIcons": {
+            "176": "rocket"
+          }
+        },
+        "defaultRemoved": true
+      },
+      "input": []
+    },
+    {
+      "name": "Live icon write refusal restores original rendered icon/storage and visible notification",
+      "ids": [
+        "A12",
+        "A13"
+      ],
+      "status": "pass",
+      "observations": {
+        "rollback": true
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "cat",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Picker viewport clamps above/below at 360x480 and last folder after scroll",
+      "ids": [
+        "A08",
+        "V04"
+      ],
+      "status": "pass",
+      "observations": {
+        "positions": [
+          {
+            "id": "182",
+            "rect": {
+              "x": 10,
+              "y": 226,
+              "width": 228,
+              "height": 228
+            },
+            "direction": "context-menu folder-icon-menu active below"
+          },
+          {
+            "id": "219",
+            "rect": {
+              "x": 10,
+              "y": 12,
+              "width": 228,
+              "height": 228
+            },
+            "direction": "context-menu folder-icon-menu active above"
+          }
+        ]
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        }
+      ]
+    },
+    {
+      "name": "Dismissed slow catalog picker never reopens after outside",
+      "ids": [
+        "A08",
+        "A12"
+      ],
+      "status": "pass",
+      "observations": {
+        "requests": 1,
+        "dismiss": "outside"
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "BODY",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "INPUT",
+          "detail": 0
+        }
+      ]
+    },
+    {
+      "name": "Dismissed slow catalog picker never reopens after Escape",
+      "ids": [
+        "A08",
+        "A12"
+      ],
+      "status": "pass",
+      "observations": {
+        "requests": 1,
+        "dismiss": "Escape"
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BODY",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Trusted SVG/path folder navigation and context menu, plus default picker path click",
+      "ids": [
+        "N02",
+        "C01",
+        "A12"
+      ],
+      "status": "pass",
+      "observations": {
+        "targets": [
+          {
+            "type": "path",
+            "trusted": true
+          },
+          {
+            "type": "path",
+            "trusted": true
+          },
+          {
+            "type": "BUTTON",
+            "trusted": true
+          },
+          {
+            "type": "SPAN",
+            "trusted": true
+          },
+          {
+            "type": "SPAN",
+            "trusted": true
+          },
+          {
+            "type": "BUTTON",
+            "trusted": true
+          },
+          {
+            "type": "path",
+            "trusted": true
+          }
+        ]
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "path",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BODY",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "rocket",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "folder-closed",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Dismissed failed catalog after outside is silent and next attempt retries",
+      "ids": [
+        "A08",
+        "A12"
+      ],
+      "status": "pass",
+      "observations": {
+        "requests": 2,
+        "dismiss": "outside"
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "BODY",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Dismissed failed catalog after Escape is silent and next attempt retries",
+      "ids": [
+        "A08",
+        "A12"
+      ],
+      "status": "pass",
+      "observations": {
+        "requests": 2,
+        "dismiss": "Escape"
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "keydown",
+          "trusted": true,
+          "target": "BODY",
+          "detail": 0
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        }
+      ]
+    },
+    {
+      "name": "Catalog refusal is visible, no empty picker opens, next native attempt retries",
+      "ids": [
+        "A08",
+        "A12"
+      ],
+      "status": "pass",
+      "observations": {
+        "requests": 2
+      },
+      "input": [
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        },
+        {
+          "kind": "click",
+          "trusted": true,
+          "target": "context-change-icon",
+          "detail": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "method": "Headed Helium with only v3 enabled, isolated synthetic bookmarks. Trusted browser mouse/keyboard actions; real persisted Chrome API state and rendered DOM are asserted. Storage/network refusals and delays are explicitly injected.",
+  "limitations": [
+    "Native OS IME/composition, physical touch/trackpad and accessibility screen reader output are not exercised.",
+    "All 15 themes are checked for rendered primary/secondary backgrounds in light/dark; this does not prove every shadow, glyph, asset or intermediate animation pixel.",
+    "Feedback href/visibility are inspected; the link is never activated and no message is sent.",
+    "A failed theme save rolls back persisted/rendered state but has no visible error notification, matching the legacy limitation; this is recorded rather than counted as a new regression.",
+    "Controlled storage/catalog failures cover named single failures, not every concurrent ordering or browser-level storage outage.",
+    "More opening/closing may lose initial focus during its visibility transition, matching shared legacy source. The suite records automatic focus separately and explicitly focuses a visible action before testing Tab order.",
+    "Opening a folder context menu while More is open does not close More: both versions stop propagation in their item contextmenu handler, preventing the document More listener. This observed source-shared limitation is recorded separately from passed More subsets."
+  ],
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-customization-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "finished": "2026-10-01T03:02:16.075Z",
+  "buildJsSha256After": {
+    "newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "buildUnchanged": true,
+  "knownFindings": [
+    {
+      "test": "More inert/aria, explicit visible action Tab order, Escape and hidden search actions without Feedback activation",
+      "condition": "Opening the folder context menu leaves More open",
+      "status": "observed legacy limitation",
+      "reference": [
+        "reference/legacy/main.js:380",
+        "reference/legacy/modules/moreMenu.js:55"
+      ],
+      "observations": {
+        "automaticOpenFocus": {
+          "tag": "BODY",
+          "id": ""
+        },
+        "automaticCloseFocus": {
+          "tag": "BODY",
+          "id": ""
+        },
+        "folderContextClosesMore": false,
+        "folderContextCloseStatus": "known legacy limitation"
+      }
+    },
+    {
+      "test": "More inert/aria, explicit visible action Tab order, Escape and hidden search actions without Feedback activation",
+      "condition": "Escape closes More but focus remains BODY after the visibility transition",
+      "status": "observed legacy limitation",
+      "reference": [
+        "reference/legacy/modules/moreMenu.js:13"
+      ],
+      "observations": {
+        "automaticCloseFocus": {
+          "tag": "BODY",
+          "id": ""
+        },
+        "note": "The panel was initially opened with a trusted mouse click; lack of automatic focus on that mouse opening is not counted as a failure. Keyboard entry initial focus remains bounded by the separately preserved earlier report."
+      }
+    }
+  ],
+  "runs": [
+    {
+      "evidence": "output/helium-customization-profile/checks/final-full-report.json",
+      "kind": "full suite",
+      "note": "Preserves failed shared legacy More context-close assertion and icon visibility timeout during native window pause."
+    },
+    {
+      "evidence": "output/helium-customization-profile/checks/final-rerun-first.json",
+      "kind": "targeted repeat",
+      "note": "Icon refused-write case passed. More reached hidden search actions but immediate visibility assertion ran during CSS transition."
+    },
+    {
+      "evidence": "output/helium-customization-profile/checks/final-more-report.json",
+      "kind": "More repeat after transition wait",
+      "note": "More verified subsets passed; opening folder context menu still leaves More open, preserved as partial and knownFinding."
+    }
+  ],
+  "summary": {
+    "pass": 15,
+    "partial": 1,
+    "fail": 0,
+    "blocked": 0,
+    "pageErrors": 0
+  }
+}

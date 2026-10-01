@@ -1,0 +1,85 @@
+{
+  "started": "2026-10-01T02:34:36.531Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-native-desktop-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "buildJsSha256": {
+    "newtab-p20jcwzp.js": "d96567e63f49c240ed333e5912b0dd544a31026f3678568d56047b93a042f503"
+  },
+  "cases": [
+    {
+      "name": "Native extension toolbar action opens manager",
+      "ids": [
+        "N01"
+      ],
+      "status": "pass",
+      "input": "CUA native Extensions button \u2192 better bookmarks v3 (local); isolated test profile only",
+      "evidence": "Native AX showed added New Tab with exact v3 extension URL and both synthetic bookmarks."
+    },
+    {
+      "name": "Native page context menu opens manager",
+      "ids": [
+        "N01"
+      ],
+      "status": "pass",
+      "input": "CUA native right click on isolated witness page \u2192 Open better bookmarks",
+      "evidence": "Native AX showed system menu entry and added exact v3 manager URL with synthetic fixture."
+    },
+    {
+      "name": "Native toolbar action wakes stopped worker",
+      "ids": [
+        "N01"
+      ],
+      "status": "pass",
+      "input": "CDP ServiceWorker.stopAllWorkers followed by CUA native Extensions action",
+      "evidence": "Added manager tab rendered actual v3 URL and native fixture."
+    },
+    {
+      "name": "Context Copy link writes actual OS clipboard",
+      "ids": [
+        "M08"
+      ],
+      "status": "pass",
+      "input": "CUA native context Copy link, then OS Cmd+V into isolated witness textarea",
+      "expected": "https://native-alpha.test/path?q=one&two=2",
+      "evidence": "Exact URL including query and ampersand visible in native textarea; no ClipboardEvent simulation."
+    },
+    {
+      "name": "Selected links copy actual OS clipboard with newline and folders excluded",
+      "ids": [
+        "M08"
+      ],
+      "status": "pass",
+      "input": "CUA Cmd+A/C in manager followed by Cmd+V in witness textarea",
+      "expected": "https://native-alpha.test/path?q=one&two=2\nhttps://native-beta.test/path",
+      "evidence": "Native AX displayed exactly both URLs with newline, no folder title."
+    },
+    {
+      "name": "Native selected cut removes links and Undo restores both",
+      "ids": [
+        "M09",
+        "U03"
+      ],
+      "status": "pass",
+      "input": "CUA Cmd+X followed by native Cmd+Z",
+      "evidence": "Persisted Chrome tree after cut contained only Native destination folder; native AX after Undo showed Restored 2 items and both original URLs."
+    },
+    {
+      "name": "Native multiline paste respects single URL contract",
+      "ids": [
+        "C08",
+        "M10"
+      ],
+      "status": "partial",
+      "evidence": "No visible rows appeared after native multiline Cmd+V. Single URL paste could not be established: copied app loses keyboard activation and CUA paste reports timeout waiting for clipboard read. This is not evidence that v3 rejected a valid single URL."
+    }
+  ],
+  "errors": [],
+  "finished": "2026-10-01T02:40:51.050Z",
+  "method": "CUA native controls in disposable copy of installed Helium. Copy bundle identity and code signatures changed to distinguish it from the personal application; browser version and application code are retained. No performance measurements use this copy. Clipboard probes contain only synthetic URLs.",
+  "limitations": [
+    "CUA single URL paste was inconclusive due copied-app keyboard activation. Full real OS clipboard paste/cut/paste/Undo is subsequently proven in clipboard.json using the official installed Helium executable.",
+    "Native tests recorded before the pending icon catalog Escape fix; background entrypoints and clipboard code are unchanged by that fix.",
+    "Physical trackpad and OS external file drag are not exercised."
+  ]
+}

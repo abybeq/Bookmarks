@@ -1,0 +1,629 @@
+{
+  "started": "2026-10-01T02:41:09.864Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-mutations-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "buildScriptSha256": {
+    "background.js": "97b5568c280b0b622b93b6f99966aca2def6d001974a1c40908e2655aa546301",
+    "chunks/newtab-p20jcwzp.js": "d96567e63f49c240ed333e5912b0dd544a31026f3678568d56047b93a042f503"
+  },
+  "input": "Headed Helium trusted mouse/keyboard and actual file chooser; browser API, local IndexedDB and network responses are explicitly controlled in failure cases. Real Chrome bookmark trees and persisted records checked. Only synthetic isolated-profile data.",
+  "cases": [
+    {
+      "name": "Empty folder Delete is immediate and Undo restores exactly one folder",
+      "ids": [
+        "C12",
+        "U02"
+      ],
+      "proves": [
+        "No delete modal for an empty folder",
+        "Native empty-folder removal and one restored folder"
+      ],
+      "status": "pass",
+      "evidence": {
+        "restored": {
+          "dateAdded": 1790822273505,
+          "dateGroupModified": 1790822273505,
+          "id": "16",
+          "index": 2,
+          "parentId": "2",
+          "syncing": false,
+          "title": "Empty"
+        }
+      }
+    },
+    {
+      "name": "Grouped create move rejection at first member and Undo",
+      "ids": [
+        "M11",
+        "M12",
+        "U04"
+      ],
+      "proves": [
+        "Actual partial successful prefix only",
+        "Existing bookmark IDs remain intact",
+        "Undo returns exact original root order and removes only empty group"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 0,
+        "successfulPrefix": 0,
+        "originalIds": [
+          "17",
+          "18",
+          "19",
+          "24",
+          "25",
+          "26",
+          "27"
+        ],
+        "undoIds": [
+          "17",
+          "18",
+          "19",
+          "24",
+          "25",
+          "26",
+          "27"
+        ]
+      }
+    },
+    {
+      "name": "Grouped create move rejection at middle member and Undo",
+      "ids": [
+        "M11",
+        "M12",
+        "U04"
+      ],
+      "proves": [
+        "Actual partial successful prefix only",
+        "Existing bookmark IDs remain intact",
+        "Undo returns exact original root order and removes only empty group"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 1,
+        "successfulPrefix": 1,
+        "originalIds": [
+          "29",
+          "30",
+          "31",
+          "36",
+          "37",
+          "38",
+          "39"
+        ],
+        "undoIds": [
+          "29",
+          "30",
+          "31",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      }
+    },
+    {
+      "name": "Grouped create move rejection at last member and Undo",
+      "ids": [
+        "M11",
+        "M12",
+        "U04"
+      ],
+      "proves": [
+        "Actual partial successful prefix only",
+        "Existing bookmark IDs remain intact",
+        "Undo returns exact original root order and removes only empty group"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 2,
+        "successfulPrefix": 2,
+        "originalIds": [
+          "41",
+          "42",
+          "43",
+          "48",
+          "49",
+          "50",
+          "51"
+        ],
+        "undoIds": [
+          "41",
+          "42",
+          "43",
+          "48",
+          "49",
+          "50",
+          "51"
+        ]
+      }
+    },
+    {
+      "name": "Grouped Undo refuses middle inverse safely then retries exact original order",
+      "ids": [
+        "M12",
+        "U04",
+        "U09"
+      ],
+      "proves": [
+        "Unreturned children retain their folder",
+        "No recursive removeTree during Undo",
+        "Successful prefix remains; retry restores remaining ordered children"
+      ],
+      "status": "pass",
+      "evidence": {
+        "originalIds": [
+          "53",
+          "54",
+          "55",
+          "60",
+          "61",
+          "62",
+          "63"
+        ],
+        "undoIds": [
+          "53",
+          "54",
+          "55",
+          "60",
+          "61",
+          "62",
+          "63"
+        ]
+      }
+    },
+    {
+      "name": "Deleted batch Undo create rejection at first member and retry",
+      "ids": [
+        "U02",
+        "U03",
+        "U09"
+      ],
+      "proves": [
+        "No late sibling restored beyond an earlier failure",
+        "Preserves unaffected native IDs",
+        "Retry recreates each deleted member once in exact original title order"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 0,
+        "restoredTitles": [
+          "Alpha",
+          "Beta",
+          "Empty",
+          "Root 0",
+          "Root 1",
+          "Root 2",
+          "Root 3"
+        ],
+        "unaffectedId": "75"
+      }
+    },
+    {
+      "name": "Deleted batch Undo create rejection at middle member and retry",
+      "ids": [
+        "U02",
+        "U03",
+        "U09"
+      ],
+      "proves": [
+        "No late sibling restored beyond an earlier failure",
+        "Preserves unaffected native IDs",
+        "Retry recreates each deleted member once in exact original title order"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 1,
+        "restoredTitles": [
+          "Alpha",
+          "Beta",
+          "Empty",
+          "Root 0",
+          "Root 1",
+          "Root 2",
+          "Root 3"
+        ],
+        "unaffectedId": "89"
+      }
+    },
+    {
+      "name": "Deleted batch Undo create rejection at last member and retry",
+      "ids": [
+        "U02",
+        "U03",
+        "U09"
+      ],
+      "proves": [
+        "No late sibling restored beyond an earlier failure",
+        "Preserves unaffected native IDs",
+        "Retry recreates each deleted member once in exact original title order"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 2,
+        "restoredTitles": [
+          "Alpha",
+          "Beta",
+          "Empty",
+          "Root 0",
+          "Root 1",
+          "Root 2",
+          "Root 3"
+        ],
+        "unaffectedId": "103"
+      }
+    },
+    {
+      "name": "Deletion read-tree refusal prevents any recursive destructive write",
+      "ids": [
+        "C15",
+        "U09"
+      ],
+      "proves": [
+        "Failed snapshot preparation reports error",
+        "No removeTree starts",
+        "All original subtree/native IDs retained"
+      ],
+      "status": "pass",
+      "evidence": {
+        "destructiveWrites": 0
+      }
+    },
+    {
+      "name": "Missing restore parent reports failed Undo without reparenting surviving data",
+      "ids": [
+        "U09"
+      ],
+      "proves": [
+        "Original parent deletion is respected",
+        "Failed Undo performs no fallback-root creation",
+        "Error shown and unaffected root IDs preserved"
+      ],
+      "status": "pass",
+      "evidence": {
+        "unaffectedIds": [
+          "135",
+          "136",
+          "141",
+          "142",
+          "143",
+          "144"
+        ]
+      }
+    },
+    {
+      "name": "Import native create rejection at first member retains prefix",
+      "ids": [
+        "I01",
+        "I02",
+        "I03"
+      ],
+      "proves": [
+        "Actual chooser import stops at refused write",
+        "Only successful prefix retained; old IDs untouched",
+        "Generic Import failed feedback, no false total success count"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 0,
+        "retainedPrefix": [],
+        "destination": "145"
+      }
+    },
+    {
+      "name": "Import native create rejection at middle member retains prefix",
+      "ids": [
+        "I01",
+        "I02",
+        "I03"
+      ],
+      "proves": [
+        "Actual chooser import stops at refused write",
+        "Only successful prefix retained; old IDs untouched",
+        "Generic Import failed feedback, no false total success count"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 1,
+        "retainedPrefix": [
+          "Import 0"
+        ],
+        "destination": "156"
+      }
+    },
+    {
+      "name": "Import native create rejection at last member retains prefix",
+      "ids": [
+        "I01",
+        "I02",
+        "I03"
+      ],
+      "proves": [
+        "Actual chooser import stops at refused write",
+        "Only successful prefix retained; old IDs untouched",
+        "Generic Import failed feedback, no false total success count"
+      ],
+      "status": "pass",
+      "evidence": {
+        "failurePosition": 2,
+        "retainedPrefix": [
+          "Import 0",
+          "Import 1"
+        ],
+        "destination": "168"
+      }
+    },
+    {
+      "name": "Delayed file read captures import destination before native navigation",
+      "ids": [
+        "I02",
+        "I03"
+      ],
+      "proves": [
+        "Alternate folder import uses captured original parent",
+        "File input clears value before read",
+        "Three successful items counted; new destination unchanged"
+      ],
+      "status": "pass",
+      "evidence": {
+        "capturedParent": "181",
+        "currentParent": "182"
+      }
+    },
+    {
+      "name": "Delayed IndexedDB open serves persisted warm favicon without network",
+      "ids": [
+        "P03",
+        "P04"
+      ],
+      "proves": [
+        "Row initially has visible SVG while database pending",
+        "Waits delayed DB initialization rather than duplicate fetch",
+        "Existing row receives valid cached PNG after open"
+      ],
+      "status": "pass",
+      "evidence": {
+        "delayMs": 350,
+        "hostnameRequests": 0
+      }
+    },
+    {
+      "name": "Live favicon TTL and corrupt record validation trigger only necessary requests",
+      "ids": [
+        "P03",
+        "P04"
+      ],
+      "proves": [
+        "Seven-day expired record refetched",
+        "Malformed timestamp/data record refetched",
+        "Fresh persisted record reused without request",
+        "All resulting images decoded"
+      ],
+      "status": "pass",
+      "evidence": {
+        "requests": [
+          "expired-ttl.test",
+          "corrupt-ttl.test"
+        ],
+        "recordVersions": [
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "Same-origin favicon schema v1 upgrades safely to v2",
+      "ids": [
+        "P03"
+      ],
+      "proves": [
+        "Version1 cache migrated in same extension origin",
+        "Stale v1 record cleared during upgrade",
+        "Fresh replacement fetched and persisted"
+      ],
+      "status": "pass",
+      "evidence": {
+        "requests": 1,
+        "version": 2
+      }
+    },
+    {
+      "name": "Nonimage favicon response retains SVG and sends hostname-only without referrer",
+      "ids": [
+        "P04",
+        "P06"
+      ],
+      "proves": [
+        "Nonimage200 produces themed inline fallback and no persisted record",
+        "Favicon request contains hostname only, not bookmark path/query/hash",
+        "No Referer header in real captured request"
+      ],
+      "status": "pass",
+      "evidence": {
+        "requestUrl": "https://a.favicon.im/privacy-fixture.test?larger=true&throw-error-on-404=true",
+        "refererPresent": false,
+        "persistedRecord": false
+      }
+    },
+    {
+      "name": "Empty URL does not write or add Undo; Chrome URL with empty Name uses its title fallback",
+      "ids": [
+        "C01",
+        "C02",
+        "U01"
+      ],
+      "proves": [
+        "Blank URL Enter does not create or prepare false Undo",
+        "Empty bookmark Name gets Chrome page title",
+        "Chrome URL saved unchanged and its creation Undo removes only that item"
+      ],
+      "status": "pass",
+      "started": "2026-10-01T02:41:09.899Z",
+      "evidence": {
+        "savedTitle": "History",
+        "savedUrl": "chrome://history/",
+        "createCalls": 1
+      }
+    },
+    {
+      "name": "Mixed and all-folder selection excludes Add folder without writes",
+      "ids": [
+        "M12"
+      ],
+      "proves": [
+        "Mixed group and folder-only group menus hide Add folder",
+        "Opening and dismissing these menus preserves the complete tree"
+      ],
+      "status": "pass",
+      "started": "2026-10-01T02:41:10.202Z",
+      "evidence": {
+        "mixedAddFolderVisible": false,
+        "allFolderAddFolderVisible": false
+      }
+    },
+    {
+      "name": "Populated subtree deletion Undo restores saved icons on new native IDs",
+      "ids": [
+        "U02",
+        "A12"
+      ],
+      "proves": [
+        "Actual nested children titles/order restore",
+        "Root and descendant custom icon mappings remap to recreated IDs",
+        "Restored UI uses exact bundled SVG path"
+      ],
+      "status": "pass",
+      "started": "2026-10-01T02:41:10.504Z",
+      "evidence": {
+        "oldIds": [
+          "269",
+          "272"
+        ],
+        "newIds": [
+          "280",
+          "281"
+        ],
+        "mappings": {
+          "269": "cat",
+          "272": "rocket",
+          "280": "cat",
+          "281": "rocket"
+        }
+      }
+    },
+    {
+      "name": "Blocked v1 favicon database falls back immediately and finishes upgrade after release",
+      "ids": [
+        "P03",
+        "P04"
+      ],
+      "proves": [
+        "An older held connection does not block visible bookmarks or icon fetch",
+        "Blocked cache uses memory fallback",
+        "Version2 opens after the older connection closes"
+      ],
+      "status": "pass",
+      "started": "2026-10-01T02:41:11.301Z",
+      "evidence": {
+        "hostnameRequestsWhileBlocked": 1,
+        "versionAfterRelease": 2
+      }
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Failure injection changes page-scoped browser API methods; it proves refusal handling, not an actual browser permission revocation.",
+    "File chooser supplied a memory HTML file through Playwright; no OS clipboard or external file download tested.",
+    "Favicon responses are controlled PNG/nonimage/404 fixtures; no live external service contacted.",
+    "Exact Undo TTL boundary, stack exhaustion/reload, OS clipboard cut and all cache/event combinations remain outside this suite.",
+    "A filtered follow-up run retains prior cases only when every production JavaScript hash matches; previousRuns records those runs."
+  ],
+  "previousRuns": [
+    {
+      "started": "2026-10-01T02:37:52.783Z",
+      "finished": "2026-10-01T02:38:01.990Z",
+      "cases": [
+        {
+          "name": "Empty folder Delete is immediate and Undo restores exactly one folder",
+          "status": "pass"
+        },
+        {
+          "name": "Grouped create move rejection at first member and Undo",
+          "status": "pass"
+        },
+        {
+          "name": "Grouped create move rejection at middle member and Undo",
+          "status": "pass"
+        },
+        {
+          "name": "Grouped create move rejection at last member and Undo",
+          "status": "pass"
+        },
+        {
+          "name": "Grouped Undo refuses middle inverse safely then retries exact original order",
+          "status": "pass"
+        },
+        {
+          "name": "Deleted batch Undo create rejection at first member and retry",
+          "status": "pass"
+        },
+        {
+          "name": "Deleted batch Undo create rejection at middle member and retry",
+          "status": "pass"
+        },
+        {
+          "name": "Deleted batch Undo create rejection at last member and retry",
+          "status": "pass"
+        },
+        {
+          "name": "Populated subtree deletion Undo restores saved icons on new native IDs",
+          "status": "fail"
+        },
+        {
+          "name": "Deletion read-tree refusal prevents any recursive destructive write",
+          "status": "pass"
+        },
+        {
+          "name": "Missing restore parent reports failed Undo without reparenting surviving data",
+          "status": "pass"
+        },
+        {
+          "name": "Import native create rejection at first member retains prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Import native create rejection at middle member retains prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Import native create rejection at last member retains prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Delayed file read captures import destination before native navigation",
+          "status": "pass"
+        },
+        {
+          "name": "Delayed IndexedDB open serves persisted warm favicon without network",
+          "status": "pass"
+        },
+        {
+          "name": "Live favicon TTL and corrupt record validation trigger only necessary requests",
+          "status": "pass"
+        },
+        {
+          "name": "Same-origin favicon schema v1 upgrades safely to v2",
+          "status": "pass"
+        },
+        {
+          "name": "Nonimage favicon response retains SVG and sends hostname-only without referrer",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "finished": "2026-10-01T02:41:11.525Z"
+}

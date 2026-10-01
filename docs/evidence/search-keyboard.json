@@ -1,0 +1,214 @@
+{
+  "svgTargetProbe": {
+    "chromeInternal": true,
+    "customFolder": true,
+    "bookmarkLink": true
+  },
+  "started": "2026-10-01T02:55:55.844Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-search-keyboard-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "input": "Trusted Playwright/CDP mouse/keyboard in headed Helium; synthetic fixtures in isolated profile only",
+  "buildScriptSha256": {
+    "background.js": "97b5568c280b0b622b93b6f99966aca2def6d001974a1c40908e2655aa546301",
+    "chunks/newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "cases": [
+    {
+      "name": "Independent Bookmarks Bar excluded from root count and search",
+      "ids": [
+        "N02"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Reversed Unicode AND ranking, exact word set and stable ties",
+      "ids": [
+        "S03"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Overlapping marks and literal special query are safe; folder parent label",
+      "ids": [
+        "S04"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Search grouping/count Open Folders Bookmarks History and Ask Chrome pages",
+      "ids": [
+        "S05"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "URL classifier Open normalization across localhost IP protocol Chrome and hostname",
+      "ids": [
+        "S12"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "All 30 Chrome definitions and keyword aliases; native modifier activation",
+      "ids": [
+        "S13"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Ask Search original query/current-new disposition and locally fulfilled ChatGPT encoded no submit",
+      "ids": [
+        "S11"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Search Up/Down Ask journey restores original query/caret/icon/type",
+      "ids": [
+        "K05"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Deep search folder Enter canonical path/first child; Show in folder focus and menu visibility",
+      "ids": [
+        "S14",
+        "S15",
+        "N07"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Same-origin bookmark Enter current tab and Cmd Enter/click new tabs; root Escape focus only",
+      "ids": [
+        "K02",
+        "K04"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Bookmark keyboard activation available before slow history; stale reply never overrides navigation",
+      "ids": [
+        "S06",
+        "S09"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Native history minimum2, title URL fallback, today formatting and saved exclusion",
+      "ids": [
+        "S07"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "History Enter Show more moves focus to first added row, dedup and query limit reset",
+      "ids": [
+        "S08"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "History narrowing keeps only matches during delayed query and saved mutation removes duplicate",
+      "ids": [
+        "S10"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Delayed history old query/clear/Escape re-entry respects focus and current query",
+      "ids": [
+        "S09"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "History older date formatting, explicit refused Delete and menu only Copy/Delete",
+      "ids": [
+        "S07",
+        "S16"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Selection Cmd+A, text input and modal guard; Escape layering leaves folder",
+      "ids": [
+        "M03",
+        "K14",
+        "C13"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Selection disjoint pills and cross-section boundary; rightclick-other/body clear",
+      "ids": [
+        "M01",
+        "M06",
+        "M07",
+        "M12"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Native reverse box across sections plus Shift adds disjoint selection",
+      "ids": [
+        "M04",
+        "M05"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Keyboard Cmd section jump, menu wrap/Space and search/selection/context Escape layers",
+      "ids": [
+        "K03",
+        "K06",
+        "K09",
+        "K10",
+        "K11",
+        "K14"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Keyboard bounded list scroll preserves 140px/48px gaps and last/first clamp",
+      "ids": [
+        "K01"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Delayed lazy icon catalog Escape cancels pending menu without parent navigation; ready menu reopens",
+      "ids": [
+        "K03",
+        "A10",
+        "A12"
+      ],
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "OS clipboard and physical input are assigned separately; this suite does not exercise them.",
+    "Default search activation captures chrome.search.query arguments without executing external search. ChatGPT navigation is fulfilled locally without sending.",
+    "Controlled delay/refusal wrappers retain original native history API on successful calls. Older timestamp formatting uses explicitly controlled history response; current-day visits are native.",
+    "Each checklist ID names a tested subset, not every condition in that checklist row.",
+    "Cmd-click background HTTPS navigation in headed Helium bypassed the context route and reached a synthetic .test DNS error; same-origin bundled PNG verifies native modifier behavior without network. External Cmd-click remains a separate proof gap."
+  ],
+  "internalDefinitionProbe": {
+    "pages": 30,
+    "keywords": 107,
+    "activationUrl": "chrome://version/"
+  },
+  "bookmarkActivationProbe": {
+    "stage": "complete"
+  },
+  "pendingIconProbe": {
+    "catalogRequests": 1,
+    "delayMs": 300,
+    "escapePreservedFolder": true,
+    "reopenAfterReady": true
+  },
+  "finished": "2026-10-01T02:56:16.867Z",
+  "contextClosed": true
+}

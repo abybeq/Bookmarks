@@ -1,0 +1,23 @@
+{
+  "started": "2026-10-01T02:55:27.674Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-native-desktop-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "buildJsSha256": {
+    "newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+  },
+  "cases": [
+    {
+      "name": "Final native page menu wakes stopped worker and opens manager",
+      "ids": [
+        "N01"
+      ],
+      "status": "pass",
+      "input": "ServiceWorker.stopAllWorkers; CUA native page context menu Open better bookmarks",
+      "evidence": "New manager tab exact extension URL, native destination and both links rendered."
+    }
+  ],
+  "errors": [],
+  "finished": "2026-10-01T02:57:49.430Z",
+  "method": "CUA native controls in disposable copy of installed Helium. Copy bundle identity and code signatures changed to distinguish it from the personal application; browser version and application code are retained. No performance measurements use this copy. Clipboard probes contain only synthetic URLs."
+}

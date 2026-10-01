@@ -440,7 +440,7 @@ try {
   });
   report.limitations.push('Toolbar action and browser page context menu require native browser-chrome controls; not covered by page automation.',
     'Measured comparisons, failure injection, all 15 theme colors, self/descendant drag and OS cancellation need separate evidence.',
-    'Browser input is trusted Playwright/CDP mouse/keyboard automation; physical trackpad and OS-level input remain unverified because the Mac is locked. No DOM dispatch drag used.',
+    'Browser input is trusted Playwright/CDP mouse/keyboard automation; physical trackpad and OS-level input are outside this page-automation report. No DOM dispatch drag used.',
     'Screenshots recorded, but automated assertions alone do not establish pixel-by-pixel equivalence with legacy.',
     'Checklist IDs identify the covered subset of each scenario; one passing row in this report does not close every subcondition of the larger checklist ID.');
   report.finished=new Date().toISOString();
@@ -452,5 +452,5 @@ const lines=['# Независимые проверки Helium','',`Дата: ${
   ...report.tests.map(t=>`| ${t.name} | ${t.ids.join(', ')} | ${t.status}${t.error?`: ${t.error.replace(/\u001b\[[0-9;]*m/g,'').replaceAll('|','/').replaceAll('\n',' ')}`:''} |`),
   '', 'Подробные результаты: `output/browser-agent/results.json`, снимки и скачанные HTML в той же папке.', '', '## Непроверенное', '', ...report.limitations.map(item=>`- ${item}`),
   '', `Page errors: ${report.errors.length}${report.errors.length?` (${report.errors.join('; ')})`:''}.`,''];
-await writeFile(legacyRun?`${out}/report.md`:'docs/browser-findings.md',lines.join('\n'));
+await writeFile(legacyRun?`${out}/report.md`:(process.env.BB_BROWSER_REPORT ?? 'docs/browser-findings.md'),lines.join('\n'));
 if(report.tests.some(test=>test.status==='fail'||test.status==='blocked'))process.exitCode=1;

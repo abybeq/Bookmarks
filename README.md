@@ -29,6 +29,12 @@ npm run test:visual
 npm run test:supplemental
 npm run test:edges
 npm run test:release
+node scripts/verify-search-keyboard.mjs
+node scripts/verify-customization.mjs
+node scripts/verify-mutations.mjs
+node scripts/verify-transfer-edges.mjs
+node scripts/verify-clipboard.mjs
+node scripts/verify-drag-edges.mjs
 npm run measure
 npm run measure:drag
 npm run measure:cold
@@ -60,4 +66,4 @@ npm run build
 - `public` — исходный CSS, Geist Mono, локальные SVG. Полный каталог picker загружается при открытии; обычный запуск использует небольшую коллекцию иконок.
 - `tests` — проверки операций, отказов, Undo, кеша, настроек, поиска и клавиатуры.
 
-Обоснования и результаты: [архитектура](docs/architecture.md), [производительность](docs/performance.md), [проверки и ограничения](docs/verification.md), [140 сценариев UX](docs/parity-checklist.md), [карта покрытия](docs/coverage-map.md). Подготовлен локальный пакет; публикация и обновление личной установленной версии не выполнялись.
+Обоснования и результаты: [архитектура](docs/architecture.md), [производительность](docs/performance.md), [проверки и ограничения](docs/verification.md), [140 сценариев UX](docs/parity-checklist.md), [карта покрытия](docs/coverage-map.md), [дополнительные проверки и исправления](docs/additional-verification.md). Подготовлен локальный пакет; публикация и обновление личной установленной версии не выполнялись.
