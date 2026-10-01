@@ -1,0 +1,42 @@
+{
+  "buildScriptSha256": {
+    ".output/chrome-mv3/background.js": "97b5568c280b0b622b93b6f99966aca2def6d001974a1c40908e2655aa546301",
+    ".output/chrome-mv3/chunks/newtab-Df3P6Rz8.js": "3519ae21465b2c878a28932268bb3425ecc35af1c0632775632009ca5d912a2f"
+  },
+  "buildHtmlSha256": "e501759bef3dc5a790eb12393cc42ef3a235feee47d4feaf30c4ab688c33c8ad",
+  "started": "2026-09-30T23:57:23.303Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-agent-group-export-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "legacyId": "mckhkibnljeppfhoeldcdgncnlpafcah",
+  "input": "Trusted browser mouse/keyboard input through Playwright/CDP in headed Helium; no synthetic DOM drag events",
+  "tests": [
+    {
+      "name": "Open all creates group of direct links only",
+      "ids": [
+        "M13",
+        "M15"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Real export download then import file chooser roundtrip",
+      "ids": [
+        "I01",
+        "I02",
+        "I05",
+        "I07"
+      ],
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Toolbar action and browser page context menu require native browser-chrome controls; not covered by page automation.",
+    "Measured comparisons, failure injection, all 15 theme colors, self/descendant drag and OS cancellation need separate evidence.",
+    "Browser input is trusted Playwright/CDP mouse/keyboard automation; physical trackpad and OS-level input remain unverified because the Mac is locked. No DOM dispatch drag used.",
+    "Screenshots recorded, but automated assertions alone do not establish pixel-by-pixel equivalence with legacy.",
+    "Checklist IDs identify the covered subset of each scenario; one passing row in this report does not close every subcondition of the larger checklist ID."
+  ],
+  "finished": "2026-09-30T23:57:24.387Z"
+}

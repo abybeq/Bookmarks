@@ -1,0 +1,2186 @@
+{
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-drag-performance-1790815802949",
+  "device": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1 Pro"
+  },
+  "repetitions": 12,
+  "method": "Headed isolated Helium, paired production extension pages, alternating version order each repetition. Single root link and selected adjacent pair move after the fourth root link using native mouse input. The page capture listener timestamps the trusted native drop, then its rAF observer waits for drag classes, preview, placeholder and group expansion to clear and adds two more animation frames. Host mouse command/IPC latency and data restoration are outside the measured interval. Complete native order and trusted dragstart/drop are required before accepting a sample. Same fixture and original order restored before every gesture; fresh page and all three keyboard listeners ready before input. Favicons consistently return 404; reduced motion disabled.",
+  "datasets": [
+    {
+      "count": 50,
+      "shape": "flat",
+      "visibleRows": 53,
+      "versions": {
+        "legacy": {
+          "single": [
+            {
+              "iteration": 0,
+              "duration": 257.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 245.20000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 262.5,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 245.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 248.20000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 247.10000000149012,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 249,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 247.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 246.19999999552965,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 249.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 247.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 249.10000000149012,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "pair": [
+            {
+              "iteration": 0,
+              "duration": 493.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 497.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 497.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 497.5,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 499.19999999552965,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 496.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 496.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 499.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 498.29999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 516.2000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 498.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 515.5999999940395,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "single": {
+              "n": 12,
+              "median": 248.20000000298023,
+              "p95": 262.5,
+              "min": 245.20000000298023,
+              "max": 262.5
+            },
+            "pair": {
+              "n": 12,
+              "median": 498.29999999701977,
+              "p95": 516.2000000029802,
+              "min": 493.79999999701977,
+              "max": 516.2000000029802
+            }
+          }
+        },
+        "v3": {
+          "single": [
+            {
+              "iteration": 0,
+              "duration": 262.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 263.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 263.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 246.29999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 262.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 246.90000000596046,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 264.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 249,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 247.59999999403954,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 263.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 262.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 246,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "pair": [
+            {
+              "iteration": 0,
+              "duration": 499,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 497.69999999552965,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 498.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 498,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 499.40000000596046,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 496.80000000447035,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 516.2000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 497.20000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 495.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 496.80000000447035,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 497.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 513.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "single": {
+              "n": 12,
+              "median": 262.3999999985099,
+              "p95": 264.3999999985099,
+              "min": 246,
+              "max": 264.3999999985099
+            },
+            "pair": {
+              "n": 12,
+              "median": 498,
+              "p95": 516.2000000029802,
+              "min": 495.3999999985099,
+              "max": 516.2000000029802
+            }
+          }
+        }
+      }
+    },
+    {
+      "count": 1000,
+      "shape": "flat",
+      "visibleRows": 53,
+      "versions": {
+        "legacy": {
+          "single": [
+            {
+              "iteration": 0,
+              "duration": 246.5,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 234.29999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 248.80000000447035,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 249,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 248.60000000149012,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 248.09999999403954,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 245.39999999850988,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 264.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 247.29999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 264.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 246.80000000447035,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 248.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "pair": [
+            {
+              "iteration": 0,
+              "duration": 496.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 496.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 498.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 498.19999999552965,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 500.80000000447035,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 514.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 513.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 497.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 512.7000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 497.20000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 497.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 495.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "single": {
+              "n": 12,
+              "median": 248.60000000149012,
+              "p95": 264.8999999985099,
+              "min": 234.29999999701977,
+              "max": 264.8999999985099
+            },
+            "pair": {
+              "n": 12,
+              "median": 498.19999999552965,
+              "p95": 514.1000000014901,
+              "min": 495.3999999985099,
+              "max": 514.1000000014901
+            }
+          }
+        },
+        "v3": {
+          "single": [
+            {
+              "iteration": 0,
+              "duration": 247.39999999850988,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 246.10000000149012,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 245.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 232.10000000149012,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 233.89999999850988,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 263.19999999552965,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 249,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 250,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 247.60000000149012,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 246.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 246.29999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 263.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "pair": [
+            {
+              "iteration": 0,
+              "duration": 499.70000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 493.20000000298023,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 516.2999999970198,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 651.2999999970198,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 499,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 515.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 499.79999999701977,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 498.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 499.30000000447035,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 497.80000000447035,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 498,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 498.5,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "single": {
+              "n": 12,
+              "median": 247.39999999850988,
+              "p95": 263.70000000298023,
+              "min": 232.10000000149012,
+              "max": 263.70000000298023
+            },
+            "pair": {
+              "n": 12,
+              "median": 499.30000000447035,
+              "p95": 651.2999999970198,
+              "min": 493.20000000298023,
+              "max": 651.2999999970198
+            }
+          }
+        }
+      }
+    },
+    {
+      "count": 10000,
+      "shape": "large-flat",
+      "visibleRows": 10003,
+      "versions": {
+        "legacy": {
+          "single": [
+            {
+              "iteration": 0,
+              "duration": 831.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 813.1999999955297,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 883.1999999955297,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 816.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 871.7000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 814.6999999955297,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 887.2000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 832.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 845.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 836.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 802.2000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "pair": [
+            {
+              "iteration": 0,
+              "duration": 1365,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 1422,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 1355.2000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 1362.5,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 1464.0999999940395,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 1435.7000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 1394.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 1369.4000000059605,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 1318.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 1349.8000000044703,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 1405.9000000059605,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 1418.5999999940395,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "single": {
+              "n": 12,
+              "median": 836.3999999985099,
+              "p95": 901,
+              "min": 802.2000000029802,
+              "max": 901
+            },
+            "pair": {
+              "n": 12,
+              "median": 1394.6000000014901,
+              "p95": 1464.0999999940395,
+              "min": 1318.8999999985099,
+              "max": 1464.0999999940395
+            }
+          }
+        },
+        "v3": {
+          "single": [
+            {
+              "iteration": 0,
+              "duration": 676.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 701.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 711.3000000044703,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 697.3999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 705.7999999970198,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 717.4000000059605,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 691.8000000044703,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 710.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 689.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 698.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 720.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 702.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "pair": [
+            {
+              "iteration": 0,
+              "duration": 1206.2000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 1,
+              "duration": 1292.7000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 2,
+              "duration": 1320.5,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 3,
+              "duration": 1319.2000000029802,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 4,
+              "duration": 1161.1999999955297,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 5,
+              "duration": 1263.6000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 6,
+              "duration": 1152.5999999940395,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 7,
+              "duration": 1250,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 8,
+              "duration": 1335.5,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 9,
+              "duration": 1253.1999999955297,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 10,
+              "duration": 1271.1000000014901,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            },
+            {
+              "iteration": 11,
+              "duration": 1337.8999999985099,
+              "events": [
+                {
+                  "type": "dragstart",
+                  "trusted": true
+                },
+                {
+                  "type": "drop",
+                  "trusted": true
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "single": {
+              "n": 12,
+              "median": 702.8999999985099,
+              "p95": 720.8999999985099,
+              "min": 676.3999999985099,
+              "max": 720.8999999985099
+            },
+            "pair": {
+              "n": 12,
+              "median": 1271.1000000014901,
+              "p95": 1337.8999999985099,
+              "min": 1152.5999999940395,
+              "max": 1337.8999999985099
+            }
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "buildJsSha256": {
+    "newtab-DbVJK62z.js": "622da46949229d06403f4d25a099996144469c8e6b34d8756f52ebc0129829e7"
+  }
+}

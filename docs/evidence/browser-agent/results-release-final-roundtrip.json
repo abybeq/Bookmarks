@@ -1,0 +1,34 @@
+{
+  "buildScriptSha256": {
+    ".output/chrome-mv3/background.js": "97b5568c280b0b622b93b6f99966aca2def6d001974a1c40908e2655aa546301",
+    ".output/chrome-mv3/chunks/newtab-p20jcwzp.js": "d96567e63f49c240ed333e5912b0dd544a31026f3678568d56047b93a042f503"
+  },
+  "buildHtmlSha256": "32aaea4692d3c84a38bda6e4ad2a27cebe396a5df54796a67f64a8c489abd586",
+  "started": "2026-10-01T01:08:22.019Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-agent-release-final-roundtrip-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "legacyId": "mckhkibnljeppfhoeldcdgncnlpafcah",
+  "input": "Trusted browser mouse/keyboard input through Playwright/CDP in headed Helium; no synthetic DOM drag events",
+  "tests": [
+    {
+      "name": "Real export download then import file chooser roundtrip",
+      "ids": [
+        "I01",
+        "I02",
+        "I05",
+        "I07"
+      ],
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Toolbar action and browser page context menu require native browser-chrome controls; not covered by page automation.",
+    "Measured comparisons, failure injection, all 15 theme colors, self/descendant drag and OS cancellation need separate evidence.",
+    "Browser input is trusted Playwright/CDP mouse/keyboard automation; physical trackpad and OS-level input remain unverified because the Mac is locked. No DOM dispatch drag used.",
+    "Screenshots recorded, but automated assertions alone do not establish pixel-by-pixel equivalence with legacy.",
+    "Checklist IDs identify the covered subset of each scenario; one passing row in this report does not close every subcondition of the larger checklist ID."
+  ],
+  "finished": "2026-10-01T01:08:22.744Z"
+}

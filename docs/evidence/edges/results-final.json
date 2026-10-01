@@ -1,0 +1,80 @@
+{
+  "started": "2026-10-01T01:07:21.500Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-edge-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "buildJsSha256": {
+    "newtab-p20jcwzp.js": "d96567e63f49c240ed333e5912b0dd544a31026f3678568d56047b93a042f503"
+  },
+  "cases": [
+    {
+      "name": "Empty-root onboarding, Add bookmark/folder and cancel restore exact empty UI",
+      "ids": [
+        "N03",
+        "N04"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Folder creation trims Enter/blur names and whitespace creates nothing",
+      "ids": [
+        "C03",
+        "C02"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Current breadcrumb rename Enter/blur/Escape and noneditable root",
+      "ids": [
+        "N06",
+        "C05"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Bookmark ShiftTab cycles edit fields without save and outside blur commits",
+      "ids": [
+        "C04",
+        "C06",
+        "K14"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Delayed double Enter plus blur performs exactly one create and one update",
+      "ids": [
+        "C06"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Long Unicode and special title/URL remain safe literal data with ellipsis",
+      "ids": [
+        "V03"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Narrow360px long-label scroll keeps More and edge menus usable",
+      "ids": [
+        "V05"
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "Secondary URL responds to native hover, keyboard focus and URL search match",
+      "ids": [
+        "V04"
+      ],
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Trusted Playwright/CDP mouse/keyboard and real Chrome tree; not physical OS input.",
+    "One scenario delays real Chrome write methods through a wrapper; writes still persist through the original browser API.",
+    "Narrow layout verified at360x480; other viewport/font/device combinations remain separate.",
+    "Ellipsis checked through real layout overflow and computed styles, not pixel recognition of the ellipsis glyph."
+  ],
+  "finished": "2026-10-01T01:07:24.985Z"
+}

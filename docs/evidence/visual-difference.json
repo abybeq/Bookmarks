@@ -1,0 +1,90 @@
+[
+  {
+    "scene": [
+      "light",
+      "default",
+      "home"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  },
+  {
+    "scene": [
+      "dark",
+      "default",
+      "home"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  },
+  {
+    "scene": [
+      "light",
+      "blue",
+      "home"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  },
+  {
+    "scene": [
+      "dark",
+      "mint",
+      "home"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  },
+  {
+    "scene": [
+      "light",
+      "lavender",
+      "menu"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  },
+  {
+    "scene": [
+      "dark",
+      "terra",
+      "search"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  },
+  {
+    "scene": [
+      "light",
+      "rose",
+      "inline"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  },
+  {
+    "scene": [
+      "dark",
+      "frost",
+      "more"
+    ],
+    "changedPixels": 0,
+    "ratio": 0.0,
+    "geometryEqual": true,
+    "bbox": null
+  }
+]

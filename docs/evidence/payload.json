@@ -1,0 +1,10 @@
+{
+  "legacyStartupSourceBytes": 1324180,
+  "legacyStaticModules": 13,
+  "v3ProductionStartupJsBytes": 168479,
+  "v3StartupChunks": [
+    "newtab-p20jcwzp.js"
+  ],
+  "folderIconCatalogBytes": 141801,
+  "description": "Legacy static relative JS graph rooted at main.js, unminified source; v3 production JS chunks, minified including Svelte runtime. Bytes illustrate parse payload, not measured UI latency; total ZIP includes all local SVGs."
+}

@@ -1,0 +1,23 @@
+{
+  "archive": "releases/better-bookmarks-3.0.0-local.zip",
+  "sha256": "c6592104a5ba41854e833679f811e5e83a8560d81c347b07849bace961e94088",
+  "permissions": [
+    "storage",
+    "tabGroups",
+    "history",
+    "contextMenus",
+    "bookmarks",
+    "search"
+  ],
+  "errors": [],
+  "checks": [
+    "SHA-256 and ZIP integrity",
+    "MV3 permissions/hosts unchanged",
+    "All privacy/font/artwork/framework license texts included",
+    "Actual unzipped artifact loaded in isolated Helium",
+    "Native chrome://newtab override resolves to this release extension ID",
+    "Native saved folder and bookmark rendered, navigation and search work",
+    "No page/CSP errors in smoke scenario"
+  ],
+  "browser": "154.0.8037.57"
+}

@@ -1,0 +1,248 @@
+{
+  "browser": "154.0.8037.57",
+  "device": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1 Pro",
+    "memory": "34359738368"
+  },
+  "method": "Headed Helium production pages, alternating versions. Network icons return 404. Same isolated bookmark data restored before each dataset, then shared unchanged by both variants; synthetic generation outside measurements. Visible measures navigation start to full row count and two rAFs; startup additionally waits for all three document keyboard controllers to register. Both versions have exactly three startup document keydown listeners. Legacy keyboard initialization is idle deferred; timed interactions explicitly wait for it. Runtime interaction includes two rAFs. Browser startup excluded. Repeat uses warm file and icon caches. First sample per dataset is separately identified. Navigation additionally waits for the complete destination row count. Search waits for the exact final query and expected bookmark count. Retained JS heap is sampled after explicit DevTools collection outside timed interactions; raw heap is also retained.",
+  "datasets": [
+    {
+      "count": 1000,
+      "shape": "flat",
+      "versions": {
+        "legacy": {
+          "firstOpening": 128.30000000447035,
+          "samples": {
+            "startup": [
+              128.30000000447035,
+              62.20000000298023,
+              68.5,
+              62,
+              63.600000001490116,
+              62.600000001490116
+            ],
+            "visible": [
+              111.60000000149012,
+              46,
+              51.80000000447035,
+              45.30000000447035,
+              47,
+              46
+            ],
+            "navigation": [
+              36.600000001490116,
+              41.30000000447035,
+              42.399999998509884,
+              42.20000000298023,
+              40.5,
+              40.399999998509884
+            ],
+            "search": [
+              389.19999999552965,
+              373.30000000447035,
+              375.79999999701977,
+              373.3999999985099,
+              375.29999999701977,
+              391
+            ],
+            "selectAll": [
+              23,
+              24.200000002980232,
+              24.700000002980232,
+              24.80000000447035,
+              24.799999997019768,
+              24.799999997019768
+            ],
+            "heap": [
+              3456976,
+              7862124,
+              7877960,
+              7782268,
+              7880296,
+              7879592
+            ],
+            "heapRetained": [
+              3217268,
+              3564268,
+              3553268,
+              3549824,
+              3553220,
+              3553220
+            ]
+          },
+          "summary": {
+            "startup": {
+              "n": 5,
+              "median": 62.600000001490116,
+              "p95": 68.5,
+              "min": 62,
+              "max": 68.5
+            },
+            "visible": {
+              "n": 6,
+              "median": 47,
+              "p95": 111.60000000149012,
+              "min": 45.30000000447035,
+              "max": 111.60000000149012
+            },
+            "navigation": {
+              "n": 6,
+              "median": 41.30000000447035,
+              "p95": 42.399999998509884,
+              "min": 36.600000001490116,
+              "max": 42.399999998509884
+            },
+            "search": {
+              "n": 6,
+              "median": 375.79999999701977,
+              "p95": 391,
+              "min": 373.30000000447035,
+              "max": 391
+            },
+            "selectAll": {
+              "n": 6,
+              "median": 24.799999997019768,
+              "p95": 24.80000000447035,
+              "min": 23,
+              "max": 24.80000000447035
+            },
+            "heap": {
+              "n": 6,
+              "median": 7877960,
+              "p95": 7880296,
+              "min": 3456976,
+              "max": 7880296
+            },
+            "heapRetained": {
+              "n": 6,
+              "median": 3553220,
+              "p95": 3564268,
+              "min": 3217268,
+              "max": 3564268
+            }
+          }
+        },
+        "v3": {
+          "firstOpening": 81,
+          "samples": {
+            "startup": [
+              81,
+              47.29999999701977,
+              45.80000000447035,
+              46.20000000298023,
+              45.600000001490116,
+              46
+            ],
+            "visible": [
+              81,
+              47.29999999701977,
+              45.80000000447035,
+              46.20000000298023,
+              45.5,
+              46
+            ],
+            "navigation": [
+              36.79999999701977,
+              40.70000000298023,
+              38.5,
+              40.19999999552965,
+              41.30000000447035,
+              39.29999999701977
+            ],
+            "search": [
+              594,
+              598.5,
+              596.6000000014901,
+              584.7999999970198,
+              599.6000000014901,
+              600.3999999985099
+            ],
+            "selectAll": [
+              24.400000005960464,
+              24.100000001490116,
+              26.200000002980232,
+              24.099999994039536,
+              24.600000001490116,
+              24.899999998509884
+            ],
+            "heap": [
+              2355504,
+              12516308,
+              14723484,
+              12724112,
+              12927644,
+              12653436
+            ],
+            "heapRetained": [
+              2145188,
+              2769252,
+              2770012,
+              2736328,
+              2762760,
+              2746300
+            ]
+          },
+          "summary": {
+            "startup": {
+              "n": 5,
+              "median": 46,
+              "p95": 47.29999999701977,
+              "min": 45.600000001490116,
+              "max": 47.29999999701977
+            },
+            "visible": {
+              "n": 6,
+              "median": 46.20000000298023,
+              "p95": 81,
+              "min": 45.5,
+              "max": 81
+            },
+            "navigation": {
+              "n": 6,
+              "median": 40.19999999552965,
+              "p95": 41.30000000447035,
+              "min": 36.79999999701977,
+              "max": 41.30000000447035
+            },
+            "search": {
+              "n": 6,
+              "median": 598.5,
+              "p95": 600.3999999985099,
+              "min": 584.7999999970198,
+              "max": 600.3999999985099
+            },
+            "selectAll": {
+              "n": 6,
+              "median": 24.600000001490116,
+              "p95": 26.200000002980232,
+              "min": 24.099999994039536,
+              "max": 26.200000002980232
+            },
+            "heap": {
+              "n": 6,
+              "median": 12724112,
+              "p95": 14723484,
+              "min": 2355504,
+              "max": 14723484
+            },
+            "heapRetained": {
+              "n": 6,
+              "median": 2762760,
+              "p95": 2770012,
+              "min": 2145188,
+              "max": 2770012
+            }
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "buildJsSha256": {
+    "newtab-BrAOOAko.js": "e878d0a288ce85e2c839ee2c5455a7104746defaa77f0eced5902f306cf1261d"
+  },
+  "referenceArchiveSha256": "61e178cc19c85e4b83321b8372b2550898df45081ca31d0054d6c5261f576d17",
+  "repetitions": 6
+}

@@ -1,0 +1,64 @@
+{
+  "started": "2026-10-01T01:07:41.314Z",
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-supplemental-profile",
+  "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
+  "buildJsSha256": {
+    "newtab-p20jcwzp.js": "d96567e63f49c240ed333e5912b0dd544a31026f3678568d56047b93a042f503"
+  },
+  "cases": [
+    {
+      "name": "Two manager tabs serialize concurrent icon saves and observe theme/title updates",
+      "ids": [
+        "A13",
+        "P02",
+        "S18"
+      ],
+      "input": "Trusted mouse/keyboard with real Chrome API, controlled fault/delay injection",
+      "status": "pass"
+    },
+    {
+      "name": "Partial bulk delete leaves failed row visible and Undo restores only deleted member",
+      "ids": [
+        "C14",
+        "U03",
+        "P02"
+      ],
+      "input": "Trusted mouse/keyboard with real Chrome API, controlled fault/delay injection",
+      "status": "pass"
+    },
+    {
+      "name": "External removal of an ancestor restores root path and allows creation",
+      "ids": [
+        "N08",
+        "P02"
+      ],
+      "input": "Trusted mouse/keyboard with real Chrome API, controlled fault/delay injection",
+      "status": "pass"
+    },
+    {
+      "name": "Delayed keyboard reorder with repeated key and navigation preserves original parent",
+      "ids": [
+        "K07",
+        "K08",
+        "P02"
+      ],
+      "input": "Trusted mouse/keyboard with real Chrome API, controlled fault/delay injection",
+      "status": "pass"
+    },
+    {
+      "name": "Controlled delayed paste keeps captured folder after navigation",
+      "ids": [
+        "C08",
+        "C09"
+      ],
+      "input": "Synthetic ClipboardEvent with controlled text/title response; native navigation; real persisted Chrome bookmark assertions",
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Clipboard paste uses a synthetic ClipboardEvent with controlled data; business result is verified through real Chrome bookmarks. This does not prove OS clipboard access."
+  ],
+  "finished": "2026-10-01T01:08:16.025Z"
+}

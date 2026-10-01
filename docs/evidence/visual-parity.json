@@ -1,0 +1,743 @@
+{
+  "browser": "154.0.8037.57",
+  "screenshots": [
+    {
+      "variant": "legacy",
+      "mode": "light",
+      "theme": "default",
+      "state": "home",
+      "path": "output/visual/light-default-home-legacy.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "light",
+      "theme": "default",
+      "state": "home",
+      "path": "output/visual/light-default-home-v3.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "mode": "dark",
+      "theme": "default",
+      "state": "home",
+      "path": "output/visual/dark-default-home-legacy.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "dark",
+      "theme": "default",
+      "state": "home",
+      "path": "output/visual/dark-default-home-v3.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "mode": "light",
+      "theme": "blue",
+      "state": "home",
+      "path": "output/visual/light-blue-home-legacy.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "light",
+      "theme": "blue",
+      "state": "home",
+      "path": "output/visual/light-blue-home-v3.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "mode": "dark",
+      "theme": "mint",
+      "state": "home",
+      "path": "output/visual/dark-mint-home-legacy.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "dark",
+      "theme": "mint",
+      "state": "home",
+      "path": "output/visual/dark-mint-home-v3.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "mode": "light",
+      "theme": "lavender",
+      "state": "menu",
+      "path": "output/visual/light-lavender-menu-legacy.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "light",
+      "theme": "lavender",
+      "state": "menu",
+      "path": "output/visual/light-lavender-menu-v3.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "mode": "dark",
+      "theme": "terra",
+      "state": "search",
+      "path": "output/visual/dark-terra-search-legacy.png",
+      "geometry": [
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":274,\"width\":600,\"height\":40,\"top\":274,\"right\":940,\"bottom\":314,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":366,\"width\":600,\"height\":40,\"top\":366,\"right\":940,\"bottom\":406,\"left\":340}",
+          "type": "suggestion"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":406,\"width\":600,\"height\":40,\"top\":406,\"right\":940,\"bottom\":446,\"left\":340}",
+          "type": "chatgpt"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "dark",
+      "theme": "terra",
+      "state": "search",
+      "path": "output/visual/dark-terra-search-v3.png",
+      "geometry": [
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":274,\"width\":600,\"height\":40,\"top\":274,\"right\":940,\"bottom\":314,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":366,\"width\":600,\"height\":40,\"top\":366,\"right\":940,\"bottom\":406,\"left\":340}",
+          "type": "suggestion"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":406,\"width\":600,\"height\":40,\"top\":406,\"right\":940,\"bottom\":446,\"left\":340}",
+          "type": "chatgpt"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "mode": "light",
+      "theme": "rose",
+      "state": "inline",
+      "path": "output/visual/light-rose-inline-legacy.png",
+      "geometry": [
+        {
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": null
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "light",
+      "theme": "rose",
+      "state": "inline",
+      "path": "output/visual/light-rose-inline-v3.png",
+      "geometry": [
+        {
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": null
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "mode": "dark",
+      "theme": "frost",
+      "state": "more",
+      "path": "output/visual/dark-frost-more-legacy.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "variant": "v3",
+      "mode": "dark",
+      "theme": "frost",
+      "state": "more",
+      "path": "output/visual/dark-frost-more-v3.png",
+      "geometry": [
+        {
+          "title": "Design",
+          "rect": "{\"x\":340,\"y\":182,\"width\":600,\"height\":40,\"top\":182,\"right\":940,\"bottom\":222,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Reading",
+          "rect": "{\"x\":340,\"y\":222,\"width\":600,\"height\":40,\"top\":222,\"right\":940,\"bottom\":262,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Projects",
+          "rect": "{\"x\":340,\"y\":262,\"width\":600,\"height\":40,\"top\":262,\"right\":940,\"bottom\":302,\"left\":340}",
+          "type": "folder"
+        },
+        {
+          "title": "Figma",
+          "rect": "{\"x\":340,\"y\":318,\"width\":600,\"height\":40,\"top\":318,\"right\":940,\"bottom\":358,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Svelte documentation",
+          "rect": "{\"x\":340,\"y\":358,\"width\":600,\"height\":40,\"top\":358,\"right\":940,\"bottom\":398,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Notes & references",
+          "rect": "{\"x\":340,\"y\":398,\"width\":600,\"height\":40,\"top\":398,\"right\":940,\"bottom\":438,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "Internal settings",
+          "rect": "{\"x\":340,\"y\":438,\"width\":600,\"height\":40,\"top\":438,\"right\":940,\"bottom\":478,\"left\":340}",
+          "type": "link"
+        },
+        {
+          "title": "A long title <safe>",
+          "rect": "{\"x\":340,\"y\":478,\"width\":600,\"height\":40,\"top\":478,\"right\":940,\"bottom\":518,\"left\":340}",
+          "type": "link"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "buildJsSha256": {
+    "newtab-p20jcwzp.js": "d96567e63f49c240ed333e5912b0dd544a31026f3678568d56047b93a042f503"
+  },
+  "verifiedAt": "2026-10-01T01:08:28.067Z",
+  "buildUnchangedDuringCapture": true
+}

@@ -1,0 +1,206 @@
+{
+  "browser": "154.0.8037.57",
+  "device": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1 Pro",
+    "memory": "34359738368"
+  },
+  "method": "Headed Helium production pages, alternating versions. Network icons return 404. Same isolated bookmark data restored before each dataset, then shared unchanged by both variants; synthetic generation outside measurements. Visible measures navigation start to full row count and two rAFs; startup additionally waits for all three document keyboard controllers to register. Both versions have exactly three startup document keydown listeners. Legacy keyboard initialization is idle deferred; timed interactions explicitly wait for it. Runtime interaction includes two rAFs. Browser startup excluded. Repeat uses warm file and icon caches. First sample per dataset is separately identified. Navigation additionally waits for the complete destination row count. Search waits for the exact final query and expected bookmark count. Retained JS heap is sampled after explicit DevTools collection outside timed interactions; raw heap is also retained.",
+  "datasets": [
+    {
+      "count": 10000,
+      "shape": "large-flat",
+      "versions": {
+        "legacy": {
+          "firstOpening": 841.5999999940395,
+          "samples": {
+            "startup": [
+              841.5999999940395,
+              805.3999999985099,
+              844
+            ],
+            "visible": [
+              586.2999999970198,
+              504.1000000014901,
+              524.6000000014901
+            ],
+            "navigation": [
+              38.20000000298023,
+              64,
+              35.20000000298023
+            ],
+            "search": [
+              3715.39999999851,
+              3738.7000000029802,
+              3631.5999999940395
+            ],
+            "selectAll": [
+              103.40000000596046,
+              111,
+              93.70000000298023
+            ],
+            "heap": [
+              14891196,
+              16139528,
+              9253452
+            ],
+            "heapRetained": [
+              6647096,
+              7152224,
+              7220376
+            ]
+          },
+          "summary": {
+            "startup": {
+              "n": 2,
+              "median": 844,
+              "p95": 844,
+              "min": 805.3999999985099,
+              "max": 844
+            },
+            "visible": {
+              "n": 3,
+              "median": 524.6000000014901,
+              "p95": 586.2999999970198,
+              "min": 504.1000000014901,
+              "max": 586.2999999970198
+            },
+            "navigation": {
+              "n": 3,
+              "median": 38.20000000298023,
+              "p95": 64,
+              "min": 35.20000000298023,
+              "max": 64
+            },
+            "search": {
+              "n": 3,
+              "median": 3715.39999999851,
+              "p95": 3738.7000000029802,
+              "min": 3631.5999999940395,
+              "max": 3738.7000000029802
+            },
+            "selectAll": {
+              "n": 3,
+              "median": 103.40000000596046,
+              "p95": 111,
+              "min": 93.70000000298023,
+              "max": 111
+            },
+            "heap": {
+              "n": 3,
+              "median": 14891196,
+              "p95": 16139528,
+              "min": 9253452,
+              "max": 16139528
+            },
+            "heapRetained": {
+              "n": 3,
+              "median": 7152224,
+              "p95": 7220376,
+              "min": 6647096,
+              "max": 7220376
+            }
+          }
+        },
+        "v3": {
+          "firstOpening": 536,
+          "samples": {
+            "startup": [
+              536,
+              519.8999999985099,
+              501.6000000014901
+            ],
+            "visible": [
+              536,
+              519.8999999985099,
+              501.6000000014901
+            ],
+            "navigation": [
+              48.80000000447035,
+              48.099999994039536,
+              51.70000000298023
+            ],
+            "search": [
+              3697.89999999851,
+              3681.2999999970198,
+              3620.0999999940395
+            ],
+            "selectAll": [
+              96.60000000149012,
+              90.29999999701977,
+              95
+            ],
+            "heap": [
+              22155700,
+              37975924,
+              23931828
+            ],
+            "heapRetained": [
+              12868252,
+              13085756,
+              13684968
+            ]
+          },
+          "summary": {
+            "startup": {
+              "n": 2,
+              "median": 519.8999999985099,
+              "p95": 519.8999999985099,
+              "min": 501.6000000014901,
+              "max": 519.8999999985099
+            },
+            "visible": {
+              "n": 3,
+              "median": 519.8999999985099,
+              "p95": 536,
+              "min": 501.6000000014901,
+              "max": 536
+            },
+            "navigation": {
+              "n": 3,
+              "median": 48.80000000447035,
+              "p95": 51.70000000298023,
+              "min": 48.099999994039536,
+              "max": 51.70000000298023
+            },
+            "search": {
+              "n": 3,
+              "median": 3681.2999999970198,
+              "p95": 3697.89999999851,
+              "min": 3620.0999999940395,
+              "max": 3697.89999999851
+            },
+            "selectAll": {
+              "n": 3,
+              "median": 95,
+              "p95": 96.60000000149012,
+              "min": 90.29999999701977,
+              "max": 96.60000000149012
+            },
+            "heap": {
+              "n": 3,
+              "median": 23931828,
+              "p95": 37975924,
+              "min": 22155700,
+              "max": 37975924
+            },
+            "heapRetained": {
+              "n": 3,
+              "median": 13085756,
+              "p95": 13684968,
+              "min": 12868252,
+              "max": 13684968
+            }
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "buildJsSha256": {
+    "newtab-C5rBxCxX.js": "2ff19141755167fd5f77c64577298465a9a175cab715a735180cd906367cb163"
+  },
+  "referenceArchiveSha256": "61e178cc19c85e4b83321b8372b2550898df45081ca31d0054d6c5261f576d17",
+  "repetitions": 3
+}

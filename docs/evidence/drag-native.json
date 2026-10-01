@@ -1,0 +1,57 @@
+{
+  "browser": "154.0.8037.57",
+  "cases": [
+    {
+      "name": "Native trusted single link reorder and Undo",
+      "status": "passed"
+    },
+    {
+      "name": "Link nesting uses actual mouse drag",
+      "status": "passed"
+    },
+    {
+      "name": "Folder 300ms nesting, exit and re-entry",
+      "status": "passed"
+    },
+    {
+      "name": "Group reorder retains selection and settles preview",
+      "status": "passed"
+    },
+    {
+      "name": "Escape cancels native drag without mutation",
+      "status": "passed"
+    },
+    {
+      "name": "Return to source position and invalid-space drop",
+      "status": "passed"
+    },
+    {
+      "name": "Reduced motion drag nesting",
+      "status": "passed"
+    },
+    {
+      "name": "Save failure reconciles and keeps Undo truthful",
+      "status": "passed"
+    },
+    {
+      "name": "Preview remains visible during slow saving",
+      "status": "passed"
+    },
+    {
+      "name": "Breadcrumb drag exits folder",
+      "status": "passed"
+    },
+    {
+      "name": "Group landing preserves keyed anchors through repeat reorder and Delete Undo",
+      "status": "passed"
+    },
+    {
+      "name": "Mixed folder and link group nesting and Undo restores both sections",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "buildJsSha256": {
+    "newtab-p20jcwzp.js": "d96567e63f49c240ed333e5912b0dd544a31026f3678568d56047b93a042f503"
+  }
+}

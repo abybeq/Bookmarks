@@ -1,0 +1,7 @@
+node_modules/
+.wxt/
+.output/
+output/
+reference/legacy/
+*.zip
+!reference/current-v2.zip

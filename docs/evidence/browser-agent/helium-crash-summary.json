@@ -1,0 +1,72 @@
+[
+  {
+    "report": "Helium-2026-09-30-163450.ips",
+    "captureTime": "2026-09-30 16:34:47.4494 -0700",
+    "exception": {
+      "codes": "0x0000000000000001, 0xffecd6ffffffffff",
+      "rawCodes": [
+        1,
+        -5393104534241281
+      ],
+      "type": "EXC_BAD_ACCESS",
+      "signal": "SIGSEGV",
+      "subtype": "KERN_INVALID_ADDRESS at 0xffecd6ffffffffff -> 0xffffd6ffffffffff (possible pointer authentication failure)"
+    },
+    "termination": {
+      "flags": 0,
+      "code": 11,
+      "namespace": "SIGNAL",
+      "indicator": "Segmentation fault: 11",
+      "byProc": "exc handler",
+      "byPid": 37630
+    },
+    "asi": null,
+    "applicationSpecificInformation": null
+  },
+  {
+    "report": "Helium-2026-09-30-163600.ips",
+    "captureTime": "2026-09-30 16:35:59.4625 -0700",
+    "exception": {
+      "codes": "0x0000000000000001, 0x00000001182631b8",
+      "rawCodes": [
+        1,
+        4700123576
+      ],
+      "type": "EXC_BREAKPOINT",
+      "signal": "SIGTRAP"
+    },
+    "termination": {
+      "flags": 0,
+      "code": 5,
+      "namespace": "SIGNAL",
+      "indicator": "Trace/BPT trap: 5",
+      "byProc": "exc handler",
+      "byPid": 37797
+    },
+    "asi": null,
+    "applicationSpecificInformation": null
+  },
+  {
+    "report": "Helium-2026-09-30-163712.ips",
+    "captureTime": "2026-09-30 16:37:11.3120 -0700",
+    "exception": {
+      "codes": "0x0000000000000001, 0x0000000115f031b8",
+      "rawCodes": [
+        1,
+        4663030200
+      ],
+      "type": "EXC_BREAKPOINT",
+      "signal": "SIGTRAP"
+    },
+    "termination": {
+      "flags": 0,
+      "code": 5,
+      "namespace": "SIGNAL",
+      "indicator": "Trace/BPT trap: 5",
+      "byProc": "exc handler",
+      "byPid": 37966
+    },
+    "asi": null,
+    "applicationSpecificInformation": null
+  }
+]

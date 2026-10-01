@@ -1,0 +1,39 @@
+{
+  "name": "better-bookmarks-v3",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "prepare": "wxt prepare",
+    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "build": "wxt build",
+    "package": "npm run build && node scripts/package.mjs",
+    "compare": "node scripts/compare.mjs",
+    "compare:build": "WXT_COMPARE=1 wxt build",
+    "measure": "node scripts/performance.mjs",
+    "test:browser": "node scripts/verify-browser.mjs",
+    "test:drag": "node scripts/drag-native.mjs",
+    "test:visual": "node scripts/visual-parity.mjs",
+    "test:supplemental": "node scripts/verify-supplemental.mjs",
+    "test:edges": "node scripts/verify-edges.mjs",
+    "test:release": "node scripts/verify-release.mjs",
+    "measure:drag": "node scripts/drag-performance.mjs",
+    "measure:cold": "node scripts/cold-startup.mjs",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "validate": "npm run typecheck && npm test && npm run package",
+    "verify:source": "node scripts/verify-source.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.4",
+    "@types/node": "26.6.3",
+    "@wxt-dev/module-svelte": "2.0.5",
+    "playwright": "1.63.0",
+    "svelte": "5.57.1",
+    "svelte-check": "4.7.6",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3",
+    "wxt": "0.21.4"
+  }
+}
