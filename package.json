@@ -24,6 +24,9 @@
     "test:release": "node scripts/verify-release.mjs",
     "measure:drag": "node scripts/drag-performance.mjs",
     "measure:cold": "node scripts/cold-startup.mjs",
+    "measure:scroll": "node scripts/scroll-performance.mjs",
+    "measure:favicons": "node scripts/favicon-startup.mjs",
+    "compare:visual": "node scripts/visual-ab.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
     "validate": "npm run typecheck && npm test && npm run package",
     "verify:source": "node scripts/verify-source.mjs"

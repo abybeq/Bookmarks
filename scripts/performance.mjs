@@ -1,10 +1,10 @@
-import {launch,seed,save,summary} from './helium.mjs';
+import {launch,seed,save,summary,comparisonVariants} from './helium.mjs';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-const run=await launch(`output/helium-performance-${Date.now()}`);
+const variants=comparisonVariants();
+const run=await launch(`output/helium-performance-${Date.now()}`,variants.map(v=>v.path));
 const results={browser:run.version,device:{platform:process.platform,arch:process.arch,cpu:execFileSync('sysctl',['-n','machdep.cpu.brand_string'],{encoding:'utf8'}).trim(),memory:execFileSync('sysctl',['-n','hw.memsize'],{encoding:'utf8'}).trim()},method:'Headed Helium production pages, alternating versions. Network icons return 404. Same isolated bookmark data restored before each dataset, then shared unchanged by both variants; synthetic generation outside measurements. Visible measures navigation start to full row count and two rAFs; startup additionally waits for all three document keyboard controllers to register. Both versions have exactly three startup document keydown listeners. Legacy keyboard initialization is idle deferred; timed interactions explicitly wait for it. Runtime interaction includes two rAFs. Browser startup excluded. Repeat uses warm file and icon caches. First sample per dataset is separately identified.',datasets:[]};
-const variants=[{name:'legacy',id:run.ids['better bookmarks']},{name:'v3',id:run.ids['better bookmarks v3 (local)']}];
 const repetitions = Number(process.env.BB_PERF_REPETITIONS || 12);
 results.errors = [];
 results.buildJsSha256={};
@@ -67,7 +67,7 @@ try {
    dataset.versions[variant.name]={firstOpening:samples.startup[0],samples,summary:Object.fromEntries(Object.entries(samples).map(([key,v])=>[key,summary(key==='startup'?v.slice(1):v)]))};
    console.log(variant.name,dataset.versions[variant.name].summary);
   }
-  results.datasets.push(dataset);await save('output/performance.json',results);
+  results.datasets.push(dataset);await save(process.env.BB_PERF_OUTPUT||'output/performance.json',results);
  }
 
 } finally{await run.context.close();}

@@ -1,10 +1,11 @@
 import type { SearchRowData } from '../components/model';
+import { cloneMarkup } from './markup';
 interface SearchEntry { item: chrome.bookmarks.BookmarkTreeNode; title: string; url: string; parentTitle: string; folders: number; links: number }
 interface HistoryResult { url: string; title: string; lastVisitTime?: number }
 interface SearchMatches { folders: SearchEntry[]; links: SearchEntry[]; chromePages: {title: string; url: string}[] }
 type FocusItem = (index: number) => void;
 type RenderCallback = () => void | Promise<void>;
-interface SearchElement extends HTMLElement { searchRow?: SearchRowData & { iconKey: string; highlightKey: string } }
+interface SearchElement extends HTMLElement { searchRow?: SearchRowData & { iconKey: string; highlightKey: string; metaText: string; urlText: string } }
 interface SectionState { element: HTMLElement; heading: HTMLElement; rows: Map<string, HTMLElement> }
 // Search the prepared bookmark index immediately; history never blocks typing.
 import {
@@ -95,9 +96,17 @@ export function highlightRanges(value: string, terms: string[]) {
   }, [] as [number, number][]);
 }
 
+// Speed: remembers the text and highlight each element shows now. A field whose
+// highlight is unchanged by a keystroke (for example a URL that never matched)
+// keeps its existing text nodes instead of being rebuilt.
+const renderedHighlights = new WeakMap<Element, string>();
+
 function setHighlightedText(element: Element | null, value: string, terms: string[]) {
   if (!element) return;
   const ranges = highlightRanges(value, terms);
+  const renderedKey = `${value}\0${ranges.join(';')}`;
+  if (renderedHighlights.get(element) === renderedKey) return;
+  renderedHighlights.set(element, renderedKey);
   if (!ranges.length) {
     element.textContent = value;
     return;
@@ -317,29 +326,40 @@ function row(key: string, type: string, title: string, url = '', meta = '', item
 function updateRow(element: HTMLElement, data: SearchRowData) {
   const previous = (element as SearchElement).searchRow;
   const highlightKey = activeSearchTerms.join('\0');
+  // Speed: each keystroke updates every matching row. Only the query terms
+  // usually change, so the work below is skipped for parts that stay the same.
+  const highlightChanged = !previous || previous.highlightKey !== highlightKey;
+  const urlChanged = !previous || previous.url !== data.url;
   const shouldHighlight = ['folder', 'link', 'browser-history', 'chrome-page'].includes(data.type);
   const terms = shouldHighlight ? activeSearchTerms : [];
+  // Shortened URLs need a full URL parse. Reuse the previous result while the
+  // row's address is unchanged (a row keeps its type; see updateSection).
+  const metaText = data.type !== 'link' ? data.meta
+    : previous && previous.meta === data.meta ? previous.metaText : getBookmarkDisplayUrl(data.meta);
+  const urlText = data.type !== 'link' && data.type !== 'browser-history' ? data.url
+    : previous && !urlChanged ? previous.urlText : getBookmarkDisplayUrl(data.url);
   if (data.type === 'folder' && (!previous || previous.parentTitle !== data.parentTitle)) {
     const parent = element.querySelector('.list-item-url');
     if (parent) parent.textContent = data.parentTitle;
   }
-  if (!previous || previous.title !== data.title || previous.highlightKey !== highlightKey) {
+  if (highlightChanged || previous.title !== data.title) {
     setHighlightedText(element.querySelector('.list-item-title'), data.title, terms);
   }
-  if (!previous || previous.meta !== data.meta || previous.highlightKey !== highlightKey) {
+  if (highlightChanged || previous.meta !== data.meta) {
     const meta = element.querySelector('.list-item-meta') || element.querySelector('.list-item-url');
-    if (meta) setHighlightedText(meta, data.type === 'link' ? getBookmarkDisplayUrl(data.meta) : data.meta,
-      ['link', 'chrome-page'].includes(data.type) ? terms : []);
+    if (meta) setHighlightedText(meta, metaText, ['link', 'chrome-page'].includes(data.type) ? terms : []);
   }
-  if (!previous || previous.url !== data.url || previous.highlightKey !== highlightKey) {
+  if (urlChanged) {
     if (element.tagName === 'A') element.setAttribute('href', data.url);
     if (data.type === 'url') element.dataset.url = data.url;
-    if (data.type === 'browser-history') {
-      setHighlightedText(element.querySelector('.list-item-url'), getBookmarkDisplayUrl(data.url), terms);
-    }
   }
-  element.classList.toggle('search-url-match', ['link', 'browser-history', 'chrome-page'].includes(data.type) &&
-    highlightRanges(['link', 'browser-history'].includes(data.type) ? getBookmarkDisplayUrl(data.url) : data.url, terms).length > 0);
+  if (data.type === 'browser-history' && (highlightChanged || urlChanged)) {
+    setHighlightedText(element.querySelector('.list-item-url'), urlText, terms);
+  }
+  if (highlightChanged || urlChanged) {
+    element.classList.toggle('search-url-match', ['link', 'browser-history', 'chrome-page'].includes(data.type) &&
+      highlightRanges(urlText, terms).length > 0);
+  }
   if (data.type === 'suggestion' || data.type === 'chatgpt') {
     element.dataset.suggestion = data.title;
     element.dataset.provider = data.type === 'chatgpt' ? 'chatgpt' : 'search';
@@ -348,12 +368,12 @@ function updateRow(element: HTMLElement, data: SearchRowData) {
     : data.type === 'suggestion' ? 'search' : data.url;
   if (!previous || previous.iconKey !== iconKey) {
     const icon = element.querySelector('.list-item-icon');
-    if (icon) icon.innerHTML = data.type === 'chatgpt' ? `<img src="${CHATGPT_FAVICON_URL}" alt="">` : data.type === 'history-more' ? getIconSvg('chevron-down', { fill: 'var(--text-secondary)' }) : data.type === 'folder'
+    if (icon) icon.replaceChildren(cloneMarkup(data.type === 'chatgpt' ? `<img src="${CHATGPT_FAVICON_URL}" alt="">` : data.type === 'history-more' ? getIconSvg('chevron-down', { fill: 'var(--text-secondary)' }) : data.type === 'folder'
       ? getFolderIconSvg(iconKey)
       : data.type === 'suggestion' ? searchIconSvgHtml
-        : getFaviconHtml(data.url, data.type === 'url' ? 'globe' : 'bookmark');
+        : getFaviconHtml(data.url, data.type === 'url' ? 'globe' : 'bookmark')));
   }
-  (element as SearchElement).searchRow = { ...data, iconKey, highlightKey };
+  (element as SearchElement).searchRow = { ...data, iconKey, highlightKey, metaText, urlText };
 }
 
 function createRow(data: SearchRowData): HTMLElement {
@@ -370,7 +390,7 @@ function createRow(data: SearchRowData): HTMLElement {
   if (data.itemId) element.dataset.itemId = data.itemId;
   // Only this fixed structure is parsed. User strings are assigned by updateRow
   // through text nodes, attributes and safely generated icon markup.
-  element.innerHTML = '<div class="list-item-icon"></div><span class="list-item-title"></span>';
+  element.append(cloneMarkup('<div class="list-item-icon"></div><span class="list-item-title"></span>'));
   if (['folder', 'link', 'browser-history', 'chrome-page', 'suggestion', 'chatgpt'].includes(data.type)) {
     const meta = document.createElement('span');
     meta.className = ['link', 'chrome-page'].includes(data.type) ? 'list-item-url' : 'list-item-meta';

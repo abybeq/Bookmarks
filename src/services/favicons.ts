@@ -31,7 +31,11 @@ export async function initFaviconCache() {
     request.onsuccess = () => {
       faviconCacheDB = request.result;
       faviconCacheDB.onversionchange = () => { faviconCacheDB?.close(); faviconCacheDB = null; faviconCacheInitialization = null; };
-      resolve(faviconCacheDB);
+      // Speed: read every saved favicon in one request and keep them in memory.
+      // Before, each site asked IndexedDB separately after the first render, so
+      // bookmark placeholders were drawn first and real icons popped in later.
+      // Pages that wait for the cache (getCachedFavicon) wait for this read too.
+      void warmMemoryCache(faviconCacheDB).then(() => resolve(faviconCacheDB));
     };
 
     request.onupgradeneeded = (event) => {
@@ -46,6 +50,35 @@ export async function initFaviconCache() {
   return faviconCacheInitialization;
 }
 
+function isFreshEntry(entry: unknown): entry is { domain: string; dataUrl: string; timestamp: number } {
+  if (!entry || typeof entry !== 'object') return false;
+  const { domain, dataUrl, timestamp } = entry as Record<string, unknown>;
+  return typeof domain === 'string' && typeof dataUrl === 'string' && typeof timestamp === 'number' &&
+    timestamp <= Date.now() && Date.now() - timestamp < FAVICON_CACHE_DURATION;
+}
+
+// Same validity rules as a single-site read below. A failed read leaves the
+// memory cache empty, and sites fall back to their own lookups as before.
+function warmMemoryCache(db: IDBDatabase) {
+  return new Promise<void>(resolve => {
+    try {
+      const request = db.transaction([FAVICON_CACHE_STORE_NAME], 'readonly').objectStore(FAVICON_CACHE_STORE_NAME).getAll();
+      request.onsuccess = () => {
+        for (const entry of request.result) {
+          // A newer value written by this page while the read ran wins.
+          if (isFreshEntry(entry) && !faviconCache.has(entry.domain)) {
+            faviconCache.set(entry.domain, { dataUrl: entry.dataUrl, timestamp: entry.timestamp });
+          }
+        }
+        resolve();
+      };
+      request.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
 // Get cached favicon from IndexedDB
 export async function getCachedFavicon(domain: string) {
   const memoryEntry = faviconCache.get(domain);
@@ -55,6 +88,9 @@ export async function getCachedFavicon(domain: string) {
   // First paint can request icons before IndexedDB finishes opening.
   // Wait for the existing cache instead of fetching those icons again.
   if (faviconCacheInitialization) await faviconCacheInitialization;
+  // The startup read may have just loaded this site into memory.
+  const warmedEntry = faviconCache.get(domain);
+  if (warmedEntry && Date.now() - warmedEntry.timestamp < FAVICON_CACHE_DURATION) return warmedEntry.dataUrl;
   if (!faviconCacheDB) return null;
   const db = faviconCacheDB;
 

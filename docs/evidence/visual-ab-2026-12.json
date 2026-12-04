@@ -1,0 +1,132 @@
+[
+ {
+  "scene": "light-default-home",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "dark-default-home",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "light-blue-home",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "dark-mint-home",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "light-lavender-menu",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "dark-terra-search",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "light-rose-inline",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "dark-frost-more",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "dark-mint-hover",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "light-rose-focus",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "light-blue-select",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "dark-mint-scrolled",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ },
+ {
+  "scene": "light-rose-search-many",
+  "n": 0,
+  "size": [
+   1280,
+   900,
+   1280,
+   900
+  ]
+ }
+]

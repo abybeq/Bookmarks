@@ -1,0 +1,40 @@
+== visual
+light-default-home 0
+dark-default-home 0
+light-blue-home 0
+dark-mint-home 0
+light-lavender-menu 0
+dark-terra-search 0
+light-rose-inline 0
+dark-frost-more 0
+dark-mint-hover 0
+light-rose-focus 0
+light-blue-select 0
+dark-mint-scrolled 0
+light-rose-search-many 0
+== favicons
+output/baseline-main   rows visible 40 all favicons shown 121
+.output/chrome-mv3     rows visible 37 all favicons shown 89
+== scroll 1000:large-flat
+output/baseline-main   frames 137 median 16.7 p95 16.7 max 17 frames>25ms 0 scrollY 16000
+.output/chrome-mv3     frames 137 median 16.7 p95 16.7 max 17 frames>25ms 0 scrollY 16000
+output/baseline-main   frames 137 median 16.7 p95 33.3 max 33 frames>25ms 11 scrollY 16000
+.output/chrome-mv3     frames 136 median 16.7 p95 16.7 max 17 frames>25ms 0 scrollY 16000
+output/baseline-main   frames 136 median 16.7 p95 33.4 max 34 frames>25ms 19 scrollY 16000
+.output/chrome-mv3     frames 137 median 16.7 p95 16.8 max 17 frames>25ms 0 scrollY 16000
+== scroll 3000:large-flat
+output/baseline-main   frames 134 median 16.7 p95 50.1 max 67 frames>25ms 41 scrollY 16000
+.output/chrome-mv3     frames 136 median 16.7 p95 16.8 max 33 frames>25ms 5 scrollY 16000
+output/baseline-main   frames 134 median 16.7 p95 50.0 max 67 frames>25ms 41 scrollY 16000
+.output/chrome-mv3     frames 138 median 16.7 p95 16.8 max 50 frames>25ms 1 scrollY 16000
+output/baseline-main   frames 134 median 16.7 p95 50.1 max 67 frames>25ms 42 scrollY 16000
+.output/chrome-mv3     frames 136 median 16.7 p95 16.8 max 33 frames>25ms 5 scrollY 16000
+== scroll 10000:large-flat
+output/baseline-main   frames 121 median 50.0 p95 166.6 max 183 frames>25ms 82 scrollY 16000
+.output/chrome-mv3     frames 87 median 50.1 p95 100.0 max 133 frames>25ms 83 scrollY 16000
+output/baseline-main   frames 117 median 50.0 p95 166.7 max 200 frames>25ms 79 scrollY 16000
+.output/chrome-mv3     frames 89 median 50.0 p95 66.7 max 67 frames>25ms 83 scrollY 16000
+output/baseline-main   frames 113 median 50.0 p95 200.0 max 217 frames>25ms 79 scrollY 16000
+.output/chrome-mv3     frames 90 median 50.0 p95 66.7 max 133 frames>25ms 83 scrollY 16000
+
+[exited with code 0]
