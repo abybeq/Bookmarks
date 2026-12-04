@@ -1,0 +1,77 @@
+# Raindrop sync
+
+Optional two-way sync with [Raindrop.io](https://raindrop.io). Product decisions were made on 2026-12-04; the research and the decision list are in the project's Claude Doc "Синхронизация с Raindrop: ресерч".
+
+## Model
+
+Raindrop is the main copy. Each Raindrop root collection is a top-level folder in the extension's root (the browser's "Other bookmarks"), marked with a small grey cloud. Linked folders are ordinary browser bookmark folders, so the rest of the UI works on them unchanged.
+
+- Connecting adds every root collection as its own folder, plus Unsorted. Nothing is merged; a local folder with the same name stays separate.
+- Only top-level folders can be linked, with everything inside. Folder menu: **Add to Raindrop** (local top-level folder) and **Remove from Raindrop** (linked folder, with "Keep in Raindrop" or "Delete in Raindrop"). The folder stays in the browser either way. Unsorted cannot be removed.
+- A collection deleted in Raindrop deletes its browser folder. A bookmark deleted in the browser goes to Raindrop's Trash. Trash is not shown.
+- Bookmarks directly in the root are never synced.
+- When both sides changed the same field of the same item, Raindrop wins. Different fields merge.
+- Raindrop keeps links and subcollections as two separate lists. Each list's order syncs; how folders and links are mixed inside a browser folder stays in the browser.
+- Tags, notes, covers and highlights are not shown and are never overwritten: updates send only title, link, collection and order.
+- Read-only shared collections mirror Raindrop; browser edits inside them are reverted.
+
+Moves follow from the model: a bookmark or subfolder moved out of linked folders goes to Raindrop's Trash; moved in, it is uploaded; between linked folders, it moves in Raindrop. A linked top-level folder moved into a local folder is unlinked and Raindrop keeps the collection. A subfolder dragged to the root becomes a root collection.
+
+## When it runs
+
+| Trigger | Mode | What happens |
+| --- | --- | --- |
+| Every 5 minutes (`chrome.alarms`) | full | Downloads the account, syncs both ways |
+| New tab opened (at most once a minute) | full | Same |
+| More → Raindrop → Sync now, or a click on "Sync failed" | full | Same |
+| Any browser bookmark event | push, 0.8 s after the last event | No download; sends browser edits only |
+
+If one run would delete more than 50 bookmarks on either side, nothing is written and the page asks "Delete N bookmarks?". **Delete** runs the sync with the deletions. **Keep** forgets the links of the missing items, so the next sync restores them on the side where they were deleted.
+
+## Code
+
+| File | Role |
+| --- | --- |
+| `src/sync/engine.ts` | `reconcile()`: three-way comparison of browser, Raindrop and the saved state; pure, tested with fakes |
+| `src/sync/order.ts` | Fewest-moves planning (longest increasing run) and slot filling for mixed folders |
+| `src/sync/raindropApi.ts` | HTTP client: pacing under 120 requests/minute, retries, 401 → token renewal |
+| `src/sync/auth.ts` | Sign-in via `chrome.identity.launchWebAuthFlow` and the sign-in server |
+| `src/sync/service.ts` | Background: one job queue, alarms, bookmark events, messages from the page |
+| `src/sync/messages.ts` | Message types shared by page and background |
+| `src/sync/store.ts` | `raindropAuth`, `raindropState`, `raindropStatus` in `chrome.storage.local` |
+| `src/modules/raindrop.ts` | Page: More bar button, Raindrop menu, folder actions, two-answer dialog, status text |
+| `worker/` | Cloudflare Worker that keeps the Raindrop client secret |
+| `tests/sync-engine.test.ts` | 22 scenarios against in-memory chrome.bookmarks and Raindrop |
+
+The saved state keeps, per linked item, the last value seen on each side separately. Chrome and Raindrop both tidy values (Chrome adds a trailing slash to bare domains), so comparing each side only with its own last value prevents endless re-sends.
+
+A download is all-or-nothing: `fetchAll()` throws on any failed page, so a partial download can never look like deleted bookmarks. Every collection is read even when its count says 0.
+
+## Sign-in server
+
+Raindrop's OAuth requires the client secret for the code exchange and for renewal, and documents no PKCE. The worker at `https://better-bookmarks-auth.abybeq.workers.dev` handles `/start`, `/callback`, `/token` and `/refresh`, and stores nothing. The extension's return address (`https://<id>.chromiumapp.org/`) is kept in a 10-minute cookie inside the sign-in window, so one worker serves both the unpacked and the Store extension ID.
+
+Raindrop app settings: redirect URI `https://better-bookmarks-auth.abybeq.workers.dev/callback`. Worker settings: `RAINDROP_CLIENT_ID` (plain text), `RAINDROP_CLIENT_SECRET` (secret).
+
+## Permissions
+
+`alarms` and `identity` are added; neither shows an install warning, so updating does not disable the extension for current users. No host permission is needed: `api.raindrop.io` answers extension origins with CORS headers (checked 2026-12-04), and the worker does the same.
+
+`scripts/sync-helium.mjs` stops updating `releases/helium-v3` when permissions change, so `npm run validate` ends with that message until the local installation is reviewed.
+
+## Checked on a live test account
+
+Not yet. These points rely on the API docs and are checked with the test account before release:
+
+- Child collection order: `sort` read as descending (`compareChildren` in `raindropApi.ts`) and set per sibling.
+- Raindrop `order` on update read as insert-at-index after removal.
+- Moving a collection to the root with `parent: {"$id": null}`.
+- Access levels 1 and 2 treated as read-only.
+- `launchWebAuthFlow` in Helium.
+
+## Known limits
+
+- Root folder order is local; Raindrop's sidebar group order is not changed.
+- Push mode does not re-read Raindrop before sending a browser edit; a Raindrop edit to the same field made in the few minutes since the last full sync is overwritten. The next full sync applies Raindrop-wins again for later changes.
+- If the service worker stops between creating items in Raindrop and saving the state, up to 20 items can be created twice (state is saved every 20 writes).
+- One computer: browser bookmark sync from a second machine running the extension would create duplicates.

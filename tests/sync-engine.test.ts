@@ -1,0 +1,285 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { reconcile, unlinkFolder } from '../src/sync/engine';
+import { planMoves, fillSlots } from '../src/sync/order';
+import { emptySyncState, type SyncState } from '../src/sync/types';
+import { FakeBookmarks, FakeRaindrop } from './sync-fakes';
+
+const ROOT = '2';
+let local: FakeBookmarks;
+let remote: FakeRaindrop;
+let state: SyncState;
+
+async function sync(mode: 'full' | 'push' = 'full', allowLargeDeletion = false) {
+  return reconcile({ local, remote, state, rootFolderId: ROOT, mode, allowLargeDeletion });
+}
+const folder = (title: string) => local.find(title)!;
+const linkedIds = () => state.roots;
+
+beforeEach(() => {
+  local = new FakeBookmarks();
+  remote = new FakeRaindrop();
+  state = emptySyncState();
+});
+
+describe('connecting', () => {
+  beforeEach(async () => {
+    const design = remote.addCollection('Design');
+    const icons = remote.addCollection('Icons', design);
+    remote.addCollection('Reading');
+    remote.addDrop(design, 'Figma', 'https://figma.com');
+    remote.addDrop(design, 'Dribbble', 'https://dribbble.com/shots');
+    remote.addDrop(icons, 'Lucide', 'https://lucide.dev/icons');
+    remote.addDrop(-1, 'Later', 'https://later.example/a');
+    // A local folder with the same name stays separate.
+    const mine = await local.create({ parentId: ROOT, title: 'Design' });
+    await local.create({ parentId: mine.id, title: 'Mine', url: 'https://mine.example/' });
+  });
+
+  it('adds every collection as its own root folder, without merging', async () => {
+    await sync();
+    expect(local.titles(ROOT)).toEqual(['Design', 'Unsorted', 'Design', 'Reading']);
+    const [mine, , linked] = local.childrenOf(ROOT);
+    expect(local.titles(mine.id)).toEqual(['Mine']);
+    expect(local.titles(linked.id)).toEqual(['Icons', 'Figma', 'Dribbble']);
+    expect(local.titles(local.find('Icons')!.id)).toEqual(['Lucide']);
+    expect(local.titles(local.find('Unsorted')!.id)).toEqual(['Later']);
+    expect(linkedIds()).not.toContain(mine.id);
+    expect(linkedIds()).toHaveLength(3);
+  });
+
+  it('writes nothing on the next sync, even when Chrome tidied a URL', async () => {
+    await sync();
+    expect(local.find('Figma')!.url).toBe('https://figma.com/');
+    remote.calls = [];
+    const result = await sync();
+    expect(result.writes).toBe(0);
+    expect(remote.calls).toEqual(['fetchAll']);
+  });
+});
+
+describe('editing after connect', () => {
+  let design: number;
+  beforeEach(async () => {
+    design = remote.addCollection('Design');
+    remote.addDrop(design, 'A', 'https://a.example/1');
+    remote.addDrop(design, 'B', 'https://b.example/1');
+    remote.addDrop(design, 'C', 'https://c.example/1');
+    await sync();
+    remote.calls = [];
+  });
+
+  it('sends a browser rename right away', async () => {
+    await local.update(folder('A').id, { title: 'A renamed' });
+    await sync('push');
+    expect(remote.titlesIn(design)).toEqual(['A renamed', 'B', 'C']);
+    expect(remote.calls).not.toContain('fetchAll');
+    expect((await sync()).writes).toBe(0);
+  });
+
+  it('lets Raindrop win when both sides renamed the same bookmark', async () => {
+    await local.update(folder('A').id, { title: 'browser' });
+    const id = [...remote.drops.values()].find(drop => drop.title === 'A')!.id;
+    remote.drops.get(id)!.title = 'raindrop';
+    await sync();
+    expect(local.find('raindrop')).toBeTruthy();
+    expect(remote.drops.get(id)!.title).toBe('raindrop');
+  });
+
+  it('merges edits of different fields', async () => {
+    await local.update(folder('A').id, { url: 'https://a.example/new' });
+    const id = [...remote.drops.values()].find(drop => drop.title === 'A')!.id;
+    remote.drops.get(id)!.title = 'A from Raindrop';
+    await sync();
+    expect(remote.drops.get(id)).toMatchObject({ title: 'A from Raindrop', link: 'https://a.example/new' });
+    expect(local.find('A from Raindrop')!.url).toBe('https://a.example/new');
+  });
+
+  it('sends a browser deletion to Raindrop Trash', async () => {
+    await local.remove(folder('B').id);
+    await sync('push');
+    expect(remote.titlesIn(design)).toEqual(['A', 'C']);
+    expect(remote.trash.map(drop => drop.title)).toEqual(['B']);
+  });
+
+  it('deletes the browser folder when the collection is deleted in Raindrop', async () => {
+    await remote.deleteCollection(design);
+    await sync();
+    expect(local.find('Design')).toBeUndefined();
+    expect(linkedIds()).toEqual([folder('Unsorted').id]);
+  });
+
+  it('moves one item in Raindrop for one dragged link', async () => {
+    const parent = folder('Design').id;
+    await local.move(folder('A').id, { parentId: parent, index: 3 });
+    expect(local.titles(parent)).toEqual(['B', 'C', 'A']);
+    await sync('push');
+    expect(remote.titlesIn(design)).toEqual(['B', 'C', 'A']);
+    expect(remote.calls.filter(call => call.endsWith('order'))).toHaveLength(1);
+  });
+
+  it('applies a Raindrop reorder and keeps the browser mix of folders and links', async () => {
+    const parent = folder('Design').id;
+    const sub = await local.create({ parentId: parent, index: 1, title: 'Sub' });
+    await sync('push');
+    expect(local.titles(parent)).toEqual(['A', 'Sub', 'B', 'C']);
+    remote.linkOrder.set(design, [...remote.linkOrder.get(design)!].reverse());
+    await sync();
+    expect(local.titles(parent)).toEqual(['C', 'Sub', 'B', 'A']);
+    expect(local.nodes.get(sub.id)!.parentId).toBe(parent);
+  });
+
+  it('moves a bookmark between Raindrop folders', async () => {
+    const reading = remote.addCollection('Reading');
+    await sync();
+    await local.move(folder('A').id, { parentId: folder('Reading').id });
+    await sync('push');
+    expect(remote.titlesIn(reading)).toEqual(['A']);
+    expect(remote.titlesIn(design)).toEqual(['B', 'C']);
+  });
+
+  it('treats a move out of Raindrop folders as a deletion there', async () => {
+    await local.move(folder('A').id, { parentId: ROOT });
+    await sync('push');
+    expect(remote.titlesIn(design)).toEqual(['B', 'C']);
+    expect(remote.trash.map(drop => drop.title)).toEqual(['A']);
+    expect(local.titles(ROOT)).toContain('A');
+  });
+
+  it('uploads a bookmark moved in from a local folder, at its place', async () => {
+    const plain = await local.create({ parentId: ROOT, title: 'Plain' });
+    const x = await local.create({ parentId: plain.id, title: 'X', url: 'https://x.example/' });
+    await local.move(x.id, { parentId: folder('Design').id, index: 1 });
+    await sync('push');
+    expect(remote.titlesIn(design)).toEqual(['A', 'X', 'B', 'C']);
+  });
+
+  it('does not sync bookmarks at the root', async () => {
+    await local.create({ parentId: ROOT, title: 'Loose', url: 'https://loose.example/' });
+    await sync();
+    expect([...remote.drops.values()].map(drop => drop.title)).not.toContain('Loose');
+  });
+
+  it('asks before deleting more than 50 bookmarks', async () => {
+    for (let i = 0; i < 60; i++) remote.addDrop(design, `N${i}`, `https://n.example/${i}`);
+    await sync();
+    expect(local.childrenOf(folder('Design').id)).toHaveLength(63);
+    for (let i = 0; i < 60; i++) {
+      const id = [...remote.drops.values()].find(drop => drop.title === `N${i}`)!.id;
+      await remote.deleteRaindrop(id);
+    }
+    const asked = await sync();
+    expect(asked.outcome).toBe('needs-confirm');
+    expect(asked.pendingDeletion).toEqual({ inBrowser: 60, inRaindrop: 0 });
+    expect(local.childrenOf(folder('Design').id)).toHaveLength(63);
+    const confirmed = await sync('full', true);
+    expect(confirmed.outcome).toBe('done');
+    expect(local.titles(folder('Design').id)).toEqual(['A', 'B', 'C']);
+  });
+});
+
+describe('linking and unlinking folders', () => {
+  it('adds a local folder to Raindrop with its content and order', async () => {
+    await sync(); // connect first: brings in Unsorted
+    const work = await local.create({ parentId: ROOT, title: 'Work' });
+    await local.create({ parentId: work.id, title: 'One', url: 'https://one.example/' });
+    const sub = await local.create({ parentId: work.id, title: 'Sub' });
+    await local.create({ parentId: work.id, title: 'Two', url: 'https://two.example/' });
+    await local.create({ parentId: sub.id, title: 'Deep', url: 'https://deep.example/' });
+    await local.create({ parentId: work.id, title: 'Three', url: 'https://three.example/' });
+    state.roots.push(work.id);
+    await sync('push');
+    const col = remote.findCollection('Work')!;
+    expect(remote.titlesIn(col.id)).toEqual(['One', 'Two', 'Three']);
+    expect(remote.childTitles(col.id)).toEqual(['Sub']);
+    expect(remote.titlesIn(remote.findCollection('Sub')!.id)).toEqual(['Deep']);
+    remote.calls = [];
+    const again = await sync();
+    expect(remote.calls).toEqual(['fetchAll']);
+    expect(again.writes).toBe(0);
+  });
+
+  it('unlinks without touching Raindrop and does not bring the collection back', async () => {
+    const design = remote.addCollection('Design');
+    remote.addDrop(design, 'A', 'https://a.example/');
+    await sync();
+    const id = folder('Design').id;
+    const remoteId = unlinkFolder(state, id)!;
+    state.ignored.push(remoteId);
+    await sync();
+    expect(local.titles(ROOT)).toEqual(['Unsorted', 'Design']);
+    expect(remote.titlesIn(design)).toEqual(['A']);
+    await local.update(folder('A').id, { title: 'local only' });
+    await sync();
+    expect(remote.titlesIn(design)).toEqual(['A']);
+  });
+
+  it('reverts browser edits inside a read-only collection', async () => {
+    const shared = remote.addCollection('Shared', null, true);
+    remote.addDrop(shared, 'A', 'https://a.example/');
+    await sync();
+    await local.update(folder('A').id, { title: 'mine' });
+    await sync();
+    expect(local.find('A')).toBeTruthy();
+    expect(remote.titlesIn(shared)).toEqual(['A']);
+  });
+
+  it('sends a subfolder dragged out of Raindrop to Trash', async () => {
+    const design = remote.addCollection('Design');
+    const icons = remote.addCollection('Icons', design);
+    remote.addDrop(icons, 'Lucide', 'https://lucide.dev/');
+    await sync();
+    const plain = await local.create({ parentId: ROOT, title: 'Plain' });
+    await local.move(folder('Icons').id, { parentId: plain.id });
+    await sync('push');
+    expect(remote.collections.has(icons)).toBe(false);
+    expect(remote.trash.map(drop => drop.title)).toEqual(['Lucide']);
+    expect(local.titles(folder('Icons').id)).toEqual(['Lucide']);
+  });
+
+  it('unlinks a top-level folder dragged into a local folder, keeping Raindrop', async () => {
+    const design = remote.addCollection('Design');
+    remote.addDrop(design, 'A', 'https://a.example/');
+    await sync();
+    const plain = await local.create({ parentId: ROOT, title: 'Plain' });
+    await local.move(folder('Design').id, { parentId: plain.id });
+    await sync();
+    expect(remote.titlesIn(design)).toEqual(['A']);
+    expect(state.ignored).toContain(design);
+    expect(local.titles(plain.id)).toEqual(['Design']);
+    expect(local.titles(ROOT)).not.toContain('Design');
+  });
+
+  it('turns a subfolder dragged to the root into a root collection', async () => {
+    const design = remote.addCollection('Design');
+    const icons = remote.addCollection('Icons', design);
+    await sync();
+    await local.move(folder('Icons').id, { parentId: ROOT });
+    await sync('push');
+    expect(remote.collections.get(icons)!.parentId).toBeNull();
+    expect(linkedIds()).toContain(folder('Icons').id);
+  });
+});
+
+describe('order helpers', () => {
+  it('plans moves that always reach the target order', () => {
+    const apply = (list: number[], moves: { id: number; index: number }[]) => {
+      const result = list.slice();
+      for (const move of moves) { result.splice(result.indexOf(move.id), 1); result.splice(move.index, 0, move.id); }
+      return result;
+    };
+    let seed = 7;
+    const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let round = 0; round < 500; round++) {
+      const size = 1 + Math.floor(random() * 12);
+      const current = Array.from({ length: size }, (_, i) => i);
+      const target = current.slice().sort(() => random() - 0.5);
+      const forced = new Set(current.filter(() => random() < 0.2));
+      expect(apply(current, planMoves(current, target, forced))).toEqual(target);
+    }
+    expect(planMoves([1, 2, 3, 4, 5], [2, 3, 4, 5, 1])).toHaveLength(1);
+  });
+
+  it('fills only the slots of one kind', () => {
+    expect(fillSlots(['a', 'F', 'b', 'c'], id => id !== 'F', ['c', 'b', 'a'])).toEqual(['c', 'F', 'b', 'a']);
+  });
+});

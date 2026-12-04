@@ -27,6 +27,7 @@ import {
   saveEditForUndo, getFolderIconName
 } from './storage';
 import { renderBreadcrumb } from './navigation';
+import { isRaindropFolder } from './raindrop';
 
 // DOM elements
 let itemsGrid: HTMLElement | null = null;
@@ -106,7 +107,7 @@ export async function renderListView(folders: BookmarkNode[], links: BookmarkNod
         };
       }
       const [nestedCount, linkCount] = await Promise.all([getFolderDescendantCount(item.id), getLinkCountInFolder(item.id), iconsReady]);
-      return { id: item.id, type: 'folder' as const, title: item.title,
+      return { id: item.id, type: 'folder' as const, title: item.title, synced: isRaindropFolder(item.id),
         icon: getFolderIconSvg(getFolderIconName(item.id)), meta: nestedCount > 0 ? `${nestedCount} ⋅ ${linkCount}` : `${linkCount}` };
     }));
     if (createFolderActive) rows.push({ id: `inline:folder:create:${folderId}`, type: 'inline', title: '', icon: '', meta: '',

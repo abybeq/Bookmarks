@@ -6,6 +6,8 @@ export interface ListRow {
   url?: string;
   meta: string;
   html?: string;
+  /** Linked to Raindrop: the row shows a small cloud after the title. */
+  synced?: boolean;
 }
 export interface ListSection { id: string; rows: ListRow[] }
 export interface SearchRowData {

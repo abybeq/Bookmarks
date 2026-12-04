@@ -57,6 +57,7 @@ import {
 // Import import/export
 import { initImportExport, setImportExportCallbacks } from '../../modules/importExport';
 import { initMoreMenu } from '../../modules/moreMenu';
+import { initRaindrop, handleRaindropStatusClick } from '../../modules/raindrop';
 
 // ============================================
 // DOM ELEMENTS
@@ -416,6 +417,11 @@ function initEventDelegation() {
 
   // Breadcrumb delegation
   breadcrumb.addEventListener('click', (e) => {
+    const syncStatus = closest(e.target, '.breadcrumb-sync-status');
+    if (syncStatus) {
+      handleRaindropStatusClick(syncStatus.dataset.action);
+      return;
+    }
     const breadcrumbItem = closest(e.target, '.breadcrumb-item');
     if (breadcrumbItem) {
       const folderId = breadcrumbItem.dataset.folderId!;
@@ -645,6 +651,8 @@ async function init() {
   initContextMenu(deleteItem, navigateToFolderWrapper, exitSearchModeWrapper);
   initImportExport();
   initMoreMenu();
+  // Raindrop: clouds on linked folders and the status line refresh when sync changes.
+  initRaindrop(() => { void renderItems(); void renderBreadcrumb(); });
 
   // Initialize modal listeners and bookmark listeners
   initModalEventListeners();

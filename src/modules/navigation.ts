@@ -11,6 +11,7 @@ import {
   inlineBookmarkParentId
 } from './state';
 import { escapeHtml, showNotification } from './utils';
+import { getRaindropStatusText } from './raindrop';
 import {
   getBookmarkById, getBookmarks, updateBookmark, getTotalBookmarkCount, saveEditForUndo
 } from './storage';
@@ -109,7 +110,10 @@ export async function renderBreadcrumb() {
 
     if (isLast) {
       const nonInteractiveClass = isAtRoot ? ' breadcrumb-non-interactive' : '';
-      return `<span class="breadcrumb-current${nonInteractiveClass}" data-folder-id="${item.id}">${escapeHtml(item.title)}</span>`;
+      // At the root, a quiet Raindrop sync status follows "N bookmarks".
+      const sync = isAtRoot ? getRaindropStatusText() : null;
+      const syncHtml = sync ? `<span class="breadcrumb-sync-status"${sync.action ? ` data-action="${sync.action}" role="button" tabindex="-1"` : ''}${sync.title ? ` title="${escapeHtml(sync.title)}"` : ''}>${escapeHtml(sync.text)}</span>` : '';
+      return `<span class="breadcrumb-current${nonInteractiveClass}" data-folder-id="${item.id}">${escapeHtml(item.title)}</span>${syncHtml}`;
     }
 
     return `

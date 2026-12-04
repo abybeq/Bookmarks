@@ -1,0 +1,10 @@
+# Raindrop sign-in server for Better Bookmarks.
+# Deploy:  npx wrangler deploy        (from this folder)
+# Secret:  npx wrangler secret put RAINDROP_CLIENT_SECRET
+name = "better-bookmarks-auth"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+RAINDROP_CLIENT_ID = ""

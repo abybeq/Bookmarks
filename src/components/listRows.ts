@@ -18,7 +18,8 @@ function markup(row: ListRow): string {
   const tag = row.type === 'link' ? 'a' : 'div';
   const href = row.type === 'link' && row.url !== undefined ? ` href="${escapeHtml(row.url)}"` : '';
   const metaClass = row.type === 'folder' ? 'list-item-meta' : 'list-item-url';
-  return `<${tag} class="list-item draggable" draggable="true"${href} data-item-id="${escapeHtml(row.id)}" data-type="${row.type}"><div class="list-item-icon">${row.icon}</div><span class="list-item-title">${escapeHtml(row.title)}</span><span class="${metaClass}">${escapeHtml(row.meta)}</span></${tag}>`;
+  const synced = row.synced ? ' data-raindrop=""' : '';
+  return `<${tag} class="list-item draggable" draggable="true"${href}${synced} data-item-id="${escapeHtml(row.id)}" data-type="${row.type}"><div class="list-item-icon">${row.icon}</div><span class="list-item-title">${escapeHtml(row.title)}</span><span class="${metaClass}">${escapeHtml(row.meta)}</span></${tag}>`;
 }
 
 function updateRow(mounted: MountedRow, row: ListRow): void {
@@ -33,7 +34,8 @@ function updateRow(mounted: MountedRow, row: ListRow): void {
     if (row.url === undefined) mounted.node.removeAttribute('href');
     else mounted.node.setAttribute('href', row.url);
   }
-  if (row.title !== previous.title || row.meta !== previous.meta || row.icon !== previous.icon || row.url !== previous.url) {
+  if (Boolean(row.synced) !== Boolean(previous.synced)) mounted.node.toggleAttribute('data-raindrop', Boolean(row.synced));
+  if (row.title !== previous.title || row.meta !== previous.meta || row.icon !== previous.icon || row.url !== previous.url || Boolean(row.synced) !== Boolean(previous.synced)) {
     mounted.previous = { ...row };
   }
 }

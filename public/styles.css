@@ -126,7 +126,8 @@ body {
 }
 
 body.search-active #more-import,
-body.search-active #more-export {
+body.search-active #more-export,
+body.search-active #more-raindrop {
   display: none;
 }
 
@@ -646,6 +647,26 @@ body.is-dragging * {
 
 .modal-action-btn.btn-danger:hover {
   background-color: var(--bg-tertiary);
+}
+
+/* Two answers stacked, e.g. "Keep in Raindrop" above "Delete in Raindrop" */
+.modal-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-action-btn.btn-neutral {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.modal-action-btn.btn-neutral:hover,
+.modal-action-btn.btn-neutral:focus-visible,
+.modal-action-btn.btn-danger:focus-visible {
+  background-color: var(--bg-tertiary);
+  outline: none;
 }
 
 /* Modal variations */
@@ -1866,4 +1887,52 @@ body.theme-picker-open .container {
   opacity: 1;
   filter: none;
   mix-blend-mode: normal;
+}
+
+/* Raindrop sync. A linked top-level folder gets a small grey cloud right
+   after its name. The cloud is the row's ::after, placed between title and
+   count with flex order, so the row markup stays the same. */
+.list-item[data-raindrop] .list-item-title {
+  flex: 0 1 auto;
+}
+
+.list-item[data-raindrop]::after {
+  content: '';
+  order: 1;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  background-color: var(--text-secondary);
+  opacity: 0.6;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.25 13a3.25 3.25 0 0 1-.55-6.45 4.5 4.5 0 0 1 8.7.55A3 3 0 0 1 12 13z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.25 13a3.25 3.25 0 0 1-.55-6.45 4.5 4.5 0 0 1 8.7.55A3 3 0 0 1 12 13z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.list-item[data-raindrop] .list-item-meta {
+  order: 2;
+  margin-left: auto;
+  padding-left: 1rem;
+}
+
+/* Quiet sync status after "N bookmarks" */
+.breadcrumb-sync-status {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 0.25rem 0;
+  /* Sits right after "N bookmarks", whose pill padding would leave a gap */
+  margin-left: -0.3rem;
+}
+
+.breadcrumb-sync-status::before {
+  content: '· ';
+}
+
+.breadcrumb-sync-status[data-action] {
+  cursor: pointer;
+}
+
+.breadcrumb-sync-status[data-action]:hover {
+  color: var(--text-primary);
 }

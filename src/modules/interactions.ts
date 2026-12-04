@@ -26,6 +26,7 @@ import {
 } from './state';
 import { escapeHtml, showNotification, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
+import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, addFolderToRaindrop, removeFolderFromRaindrop } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
   getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
@@ -42,6 +43,7 @@ let deleteConfirmBtn:HTMLButtonElement;
 let itemsGrid:HTMLElement, breadcrumb:HTMLElement;
 let keyboardReorderActive = false;
 let folderIconMenu: HTMLElement | null = null;
+let raindropMenu: HTMLElement | null = null;
 let folderIconMenuItemId: string | null = null;
 let folderIconMenuAnchorRect: DOMRect | null = null;
 let folderIconMenuOriginalIconName: string | null = null;
@@ -80,8 +82,9 @@ export function initInteractionElements() {
   setContextMenu(required('context-menu'));
   setBodyContextMenu(required('body-context-menu'));
   folderIconMenu = required('folder-icon-menu');
+  raindropMenu = required('raindrop-menu');
 
-  [contextMenu, bodyContextMenu, folderIconMenu].forEach(bindMenuHighlights);
+  [contextMenu, bodyContextMenu, folderIconMenu, raindropMenu].forEach(bindMenuHighlights);
 }
 
 function ensureMenuHighlights(surface:HTMLElement | null) {
@@ -323,9 +326,25 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
     lastPointerPosition = { x: e.clientX, y: e.clientY };
   }, { passive: true });
 
-  for (const menu of [contextMenu, bodyContextMenu]) {
+  for (const menu of [contextMenu, bodyContextMenu, raindropMenu]) {
     menu?.addEventListener('keydown', handleContextMenuKeydown);
   }
+  raindropMenu?.addEventListener('click', event => {
+    if (closest(event.target, '.context-menu-item')) hideContextMenu();
+  });
+
+  // Raindrop: link a local top-level folder, or remove a linked one.
+  required('context-raindrop-add').addEventListener('click', () => {
+    const itemId = contextMenuItemId;
+    hideContextMenu();
+    if (itemId) void addFolderToRaindrop(itemId);
+  });
+  required('context-raindrop-remove').addEventListener('click', async () => {
+    const itemId = contextMenuItemId;
+    hideContextMenu();
+    const item = itemId ? await getBookmarkById(itemId) : null;
+    if (item) await removeFolderFromRaindrop(item.id, item.title);
+  });
 
   // Open all menu item
   required('context-open-all').addEventListener('click', async () => {
@@ -638,6 +657,12 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
   const editBtn = required('context-edit');
   const changeIconBtn = required('context-change-icon');
   const deleteBtn = required('context-delete');
+  const raindropAddBtn = required('context-raindrop-add');
+  const raindropRemoveBtn = required('context-raindrop-remove');
+  // Only top-level folders sync with Raindrop; Unsorted always stays linked.
+  const isTopFolder = Boolean(item && !item.url && item.parentId === ROOT_FOLDER_ID && !isSearchMode && !isMultiSelect);
+  raindropAddBtn.style.display = isTopFolder && isRaindropConnected() && !isRaindropFolder(itemId) ? 'flex' : 'none';
+  raindropRemoveBtn.style.display = isTopFolder && isRaindropFolder(itemId) && !isRaindropUnsorted(itemId) ? 'flex' : 'none';
 
   if (isHistory) {
     for (const button of contextMenu!.querySelectorAll<HTMLElement>('.context-menu-item')) {
@@ -1050,6 +1075,19 @@ export async function showBodyContextMenu(x:number, y:number) {
   }
 }
 
+/** The Raindrop menu (Sync now, Disconnect) opens above its More bar button. */
+export function showRaindropMenu(anchor:HTMLElement, fromKeyboard:boolean) {
+  hideContextMenu();
+  if (!raindropMenu) return;
+  const rect = anchor.getBoundingClientRect();
+  raindropMenu.classList.add('active');
+  const menuRect = raindropMenu.getBoundingClientRect();
+  const left = Math.min(Math.max(8, rect.left + rect.width / 2 - menuRect.width / 2), window.innerWidth - menuRect.width - 8);
+  raindropMenu.style.left = `${left}px`;
+  raindropMenu.style.top = `${Math.max(8, rect.top - menuRect.height - 8)}px`;
+  if (fromKeyboard) focusFirstContextMenuItem(raindropMenu);
+}
+
 export function hideContextMenu() {
   folderIconMenuVersion++;
   folderIconMenuPending=false;
@@ -1067,6 +1105,11 @@ export function hideContextMenu() {
     resetMenuHighlights(bodyContextMenu);
     bodyContextMenu!.classList.remove('active');
     bodyContextMenu!.querySelectorAll<HTMLElement>('.context-menu-item').forEach(item => { item.tabIndex = -1; });
+  }
+  if (raindropMenu) {
+    resetMenuHighlights(raindropMenu);
+    raindropMenu.classList.remove('active');
+    raindropMenu.querySelectorAll<HTMLElement>('.context-menu-item').forEach(item => { item.tabIndex = -1; });
   }
   if (folderIconMenu) {
     resetMenuHighlights(folderIconMenu);
@@ -1090,6 +1133,7 @@ export function isContextMenuActive() {
     folderIconMenuPending ||
     contextMenu?.classList.contains('active') ||
     bodyContextMenu?.classList.contains('active') ||
+    raindropMenu?.classList.contains('active') ||
     folderIconMenu?.classList.contains('active')
   );
 }

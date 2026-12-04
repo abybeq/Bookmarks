@@ -1,6 +1,8 @@
 import { hideContextMenu } from './interactions';
 import { showThemePicker } from './storage';
 import { focusMoreButton, resetKeyboardFocus } from './keyboard';
+import { onRaindropButton } from './raindrop';
+import { showRaindropMenu } from './interactions';
 
 export function initMoreMenu() {
   const bar = document.getElementById('more-bar');
@@ -51,6 +53,14 @@ export function initMoreMenu() {
     event.stopPropagation();
     close(event.detail === 0);
     document.dispatchEvent(new CustomEvent('exportBookmarks'));
+  });
+
+  // Raindrop: connects, or opens the small menu with Sync now and Disconnect.
+  document.getElementById('more-raindrop')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const fromKeyboard = event.detail === 0;
+    close(false);
+    void onRaindropButton(toggle, fromKeyboard, showRaindropMenu);
   });
 
   document.getElementById('more-feedback')?.addEventListener('click', (event) => {

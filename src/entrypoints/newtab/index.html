@@ -35,6 +35,7 @@
       <button type="button" class="more-button" id="more-customize">Customize</button>
       <button type="button" class="more-button" id="more-import">Import</button>
       <button type="button" class="more-button" id="more-export">Export</button>
+      <button type="button" class="more-button" id="more-raindrop">Raindrop</button>
       <a class="more-button" id="more-feedback" href="mailto:dima@hamayunau.com?subject=Better%20Bookmarks%20feedback">Feedback</a>
     </div>
   </nav>
@@ -62,10 +63,35 @@
     <button class="context-menu-item" id="context-export" role="menuitem" tabindex="-1">Export</button>
     <button class="context-menu-item" id="context-edit" role="menuitem" tabindex="-1">Edit</button>
     <button class="context-menu-item" id="context-change-icon" role="menuitem" tabindex="-1">Change icon</button>
+    <button class="context-menu-item" id="context-raindrop-add" role="menuitem" tabindex="-1">Add to Raindrop</button>
+    <button class="context-menu-item" id="context-raindrop-remove" role="menuitem" tabindex="-1">Remove from Raindrop</button>
     <button class="context-menu-item context-menu-item-danger" id="context-delete" role="menuitem" tabindex="-1">Delete</button>
   </div>
 
   <div class="context-menu folder-icon-menu" id="folder-icon-menu"></div>
+
+  <!-- Raindrop menu, opened from More → Raindrop once connected -->
+  <div class="context-menu" id="raindrop-menu" role="menu">
+    <button class="context-menu-item" id="raindrop-sync-now" role="menuitem" tabindex="-1">Sync now</button>
+    <button class="context-menu-item" id="raindrop-disconnect" role="menuitem" tabindex="-1">Disconnect</button>
+  </div>
+
+  <!-- Question with two answers. Same layout as the delete dialog. -->
+  <div class="modal-overlay" id="choice-modal-overlay">
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="choice-modal-title" aria-describedby="choice-modal-description">
+      <div class="delete-modal-content">
+        <div class="delete-modal-icon" id="choice-modal-icon" aria-hidden="true"></div>
+        <div class="delete-modal-copy">
+          <h2 class="modal-title" id="choice-modal-title"></h2>
+          <p class="modal-text" id="choice-modal-description"></p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-action-btn btn-neutral" id="choice-keep-btn"></button>
+        <button type="button" class="modal-action-btn btn-danger" id="choice-danger-btn"></button>
+      </div>
+    </div>
+  </div>
 
   <!-- Context menu for right-click on body/background -->
   <div class="context-menu" id="body-context-menu" role="menu">
