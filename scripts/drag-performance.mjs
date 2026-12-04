@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import { launch, seed, save, summary } from './helium.mjs';
+import { launch, seed, save, summary, comparisonVariants } from './helium.mjs';
 
 // Run only after production builds are complete and other Helium measurements have stopped.
 const repetitions = Number(process.env.BB_DRAG_REPETITIONS || 12);
@@ -10,8 +10,8 @@ assert(Number.isInteger(repetitions) && repetitions > 0);
 const datasets = [[50, 'flat'], [1000, 'flat'], [10000, 'large-flat']]
   .filter(([count, shape]) => !process.env.BB_DRAG_DATASET || process.env.BB_DRAG_DATASET === `${count}:${shape}`);
 assert(datasets.length, 'Unknown BB_DRAG_DATASET');
-const run = await launch(`output/helium-drag-performance-${Date.now()}`);
-const variants = [{ name: 'legacy', id: run.ids['better bookmarks'] }, { name: 'v3', id: run.ids['better bookmarks v3 (local)'] }];
+const variants = comparisonVariants();
+const run = await launch(`output/helium-drag-performance-${Date.now()}`, variants.map(v => v.path));
 const report = {
   browser: run.version,
   profile: run.profile,
@@ -127,7 +127,7 @@ try {
           } catch (error) {
             report.errors.push({ count, shape, variant: variant.name, scenario, iteration, error: String(error) });
             throw error;
-          } finally { await page.mouse.up().catch(() => {}); await page.close(); await save('output/drag-performance.json', report); }
+          } finally { await page.mouse.up().catch(() => {}); await page.close(); await save(process.env.BB_DRAG_OUTPUT || 'output/drag-performance.json', report); }
         }
       }
     }
@@ -136,7 +136,7 @@ try {
       samples.summary = Object.fromEntries(['single', 'pair'].map(scenario => [scenario, summary(samples[scenario].map(sample => sample.duration))]));
       console.log(`${count}:${shape} ${variant.name}`, samples.summary);
     }
-    await save('output/drag-performance.json', report);
+    await save(process.env.BB_DRAG_OUTPUT || 'output/drag-performance.json', report);
   }
-} finally { await save('output/drag-performance.json', report); await run.context.close(); }
+} finally { await save(process.env.BB_DRAG_OUTPUT || 'output/drag-performance.json', report); await run.context.close(); }
 if (report.errors.length) process.exitCode = 1;

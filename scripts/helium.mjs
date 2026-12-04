@@ -2,13 +2,32 @@ import { chromium } from 'playwright';
 import { resolve, sep } from 'node:path';
 import { mkdir,writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+
+// Test windows open on the MacBook's built-in screen when one is connected, so they
+// stay off the main monitor. BB_WINDOW_POSITION="x,y" overrides it; "default" turns it off.
+function testWindowPosition() {
+ const forced=process.env.BB_WINDOW_POSITION;
+ if(forced) return forced==='default'?null:forced;
+ try {
+  const script='ObjC.import("AppKit");const s=$.NSScreen.screens;const out=[];for(let i=0;i<s.count;i++){const c=s.objectAtIndex(i),f=c.frame;out.push({name:ObjC.unwrap(c.localizedName),x:f.origin.x,y:f.origin.y,h:f.size.height});}JSON.stringify(out)';
+  const screens=JSON.parse(execFileSync('osascript',['-l','JavaScript','-e',script],{encoding:'utf8'}));
+  const main=screens[0], builtIn=screens.find(s=>/built-in/i.test(s.name));
+  if(!builtIn || builtIn===main) return null;
+  // macOS counts y upward from the main screen's bottom; Chromium counts downward from its top.
+  return `${Math.round(builtIn.x)+16},${Math.round(main.h-(builtIn.y+builtIn.h))+40}`;
+ } catch { return null; }
+}
+const windowPosition=testWindowPosition();
+// BB_HEADLESS=1 runs Helium without windows (no focus stealing while someone works).
+const headless=process.env.BB_HEADLESS==='1';
 export const extensionId = path => createHash('sha256').update(resolve(path)).digest('hex').slice(0,32).replace(/[0-9a-f]/g,c=>String.fromCharCode(97+parseInt(c,16)));
 export async function launch(profile='output/helium-profile',extensions=['.output/chrome-mv3','reference/legacy'],executablePath='/Applications/Helium.app/Contents/MacOS/Helium') {
  const absolute=resolve(profile);
  // Test profiles must stay inside this project's output/ folder, never in a personal browser profile.
  if(!absolute.startsWith(resolve('output')+sep)) throw Error('Test profile must be inside output/');
  await mkdir(absolute,{recursive:true});
- const context=await chromium.launchPersistentContext(absolute,{executablePath,headless:false,viewport:{width:1280,height:900},args:['--no-first-run','--no-default-browser-check',`--disable-extensions-except=${extensions.map(p=>resolve(p)).join(',')}`,`--load-extension=${extensions.map(p=>resolve(p)).join(',')}`]});
+ const context=await chromium.launchPersistentContext(absolute,{executablePath,headless,viewport:{width:1280,height:900},args:[...(windowPosition?[`--window-position=${windowPosition}`]:[]),'--no-first-run','--no-default-browser-check',`--disable-extensions-except=${extensions.map(p=>resolve(p)).join(',')}`,`--load-extension=${extensions.map(p=>resolve(p)).join(',')}`]});
  let workers=context.serviceWorkers();
  if(workers.length<extensions.length) {await context.waitForEvent('serviceworker',{timeout:15000}).catch(()=>{});workers=context.serviceWorkers();}
  const ids={};
@@ -16,6 +35,13 @@ export async function launch(profile='output/helium-profile',extensions=['.outpu
  ids['better bookmarks v3 (local)'] ??= extensionId('.output/chrome-mv3');
  ids['better bookmarks'] ??= extensionId('reference/legacy');
  return {context,ids,version:context.browser()?.version(),profile:absolute};
+}
+// Which two builds a measurement compares. By default: v2 (legacy) against the current build.
+// With BB_BASELINE=<folder with an older v3 build>, that build ("before") against the current one ("after").
+export function comparisonVariants() {
+ const current='.output/chrome-mv3', baseline=process.env.BB_BASELINE;
+ const list=baseline?[{name:'before',path:baseline},{name:'after',path:current}]:[{name:'legacy',path:'reference/legacy'},{name:'v3',path:current}];
+ return list.map(v=>({...v,id:extensionId(v.path)}));
 }
 export async function seed(page,count=1000,shape='flat') {
  return page.evaluate(async ({count,shape})=>{

@@ -1,4 +1,4 @@
-import { launch, save } from './helium.mjs';
+import { launch, save, extensionId as unpackedId } from './helium.mjs';
 import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 const legacyRun=process.env.BB_BROWSER_VERSION==='legacy';
 const out = resolve(legacyRun?'output/browser-agent/legacy':'output/browser-agent');
 await mkdir(out, { recursive: true });
-const extensionId = legacyRun?'mckhkibnljeppfhoeldcdgncnlpafcah':'dkhfoahpjboikiidjgamcbiieejlgdod';
-const legacyId = 'mckhkibnljeppfhoeldcdgncnlpafcah';
+// Unpacked extension IDs follow the folder path, so compute them instead of hardcoding.
+const extensionId = unpackedId(legacyRun?'reference/legacy':'.output/chrome-mv3');
+const legacyId = unpackedId('reference/legacy');
 const profile=process.env.BB_BROWSER_PROFILE ?? (legacyRun?'output/helium-agent-legacy-profile':'output/helium-agent-profile');
 let browser = await launch(profile);
 let page;
@@ -100,6 +101,9 @@ try {
     const created = (await tree()).find(item => item.title === 'Created & <literal>');
     assert.equal(created.url, 'https://created.test/path');
     await row(created.id).waitFor();
+    // Off-screen rows skip rendering (content-visibility), and innerText reads
+    // rendered text. Bring the new row into view, as a person would see it.
+    await row(created.id).scrollIntoViewIfNeeded();
     assert.equal(await row(created.id).locator('.list-item-title').innerText(),'Created & <literal>');
     assert.equal(await row(created.id).getAttribute('href'),created.url);
     assert.equal(await row(created.id).getAttribute('data-type'),'link');

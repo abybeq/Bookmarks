@@ -1,6 +1,7 @@
 import type { Action } from 'svelte/action';
 import type { ListRow } from './model';
 import { escapeHtml } from '../modules/utils';
+import { cloneMarkup } from '../modules/markup';
 
 interface MountedRow {
   node: HTMLElement;
@@ -25,7 +26,9 @@ function updateRow(mounted: MountedRow, row: ListRow): void {
   if (row.type === 'inline') return;
   if (row.title !== previous.title) mounted.title!.textContent = row.title;
   if (row.meta !== previous.meta) mounted.meta!.textContent = row.meta;
-  if (row.icon !== previous.icon) mounted.icon!.innerHTML = row.icon;
+  // Copies a parsed icon instead of parsing the same markup for every row
+  // (after a move, all 10,000 rows of a large folder can get new icon markup).
+  if (row.icon !== previous.icon) mounted.icon!.replaceChildren(cloneMarkup(row.icon));
   if (row.type === 'link' && row.url !== previous.url) {
     if (row.url === undefined) mounted.node.removeAttribute('href');
     else mounted.node.setAttribute('href', row.url);

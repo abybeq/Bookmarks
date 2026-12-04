@@ -56,6 +56,19 @@ it('keeps faviconCache schema version two and seven-day expiration',async () => 
   const favicons=await import('../src/services/favicons');await favicons.initFaviconCache();expect(requestedName).toBe('faviconCache');expect(requestedVersion).toBe(2);
   expect(await favicons.getCachedFavicon('fresh')).toBe('data:image/png;base64,a');expect(await favicons.getCachedFavicon('expired')).toBeNull();expect(await favicons.getCachedFavicon('broken')).toBeNull();
 });
+it('loads all saved favicons into memory with one startup read and keeps the same validity rules',async () => {
+  const now=Date.now();
+  const records=[{domain:'fresh',dataUrl:'data:image/png;base64,a',timestamp:now},{domain:'expired',dataUrl:'data:image/png;base64,b',timestamp:now-8*24*60*60*1000},{domain:'future',dataUrl:'data:image/png;base64,c',timestamp:now+60000},{domain:'broken',dataUrl:55,timestamp:'bad'}];
+  const get=vi.fn((domain:string)=>{const req:{result:unknown;onsuccess?:()=>void}={result:records.find(r=>r.domain===domain)};queueMicrotask(()=>req.onsuccess?.());return req;});
+  const getAll=vi.fn(()=>{const req:{result:unknown;onsuccess?:()=>void}={result:records};queueMicrotask(()=>req.onsuccess?.());return req;});
+  const db={objectStoreNames:{contains:()=>true},transaction:()=>({objectStore:()=>({get,getAll})}),close:vi.fn()};
+  vi.stubGlobal('indexedDB',{open:()=>{const req:{result:unknown;onsuccess?:()=>void}={result:db};queueMicrotask(()=>req.onsuccess?.());return req;}});
+  const favicons=await import('../src/services/favicons');await favicons.initFaviconCache();
+  expect(getAll).toHaveBeenCalledTimes(1);
+  // Fresh entries come from memory without a per-site read.
+  expect(await favicons.getCachedFavicon('fresh')).toBe('data:image/png;base64,a');expect(get).not.toHaveBeenCalled();
+  for(const domain of ['expired','future','broken'])expect(await favicons.getCachedFavicon(domain)).toBeNull();
+});
 it('deduplicates parallel favicon fetches and tolerates unavailable IndexedDB',async () => {
   vi.stubGlobal('indexedDB',undefined);vi.stubGlobal('document',{querySelectorAll:()=>[]});vi.stubGlobal('CSS',{escape:(s:string)=>s});
   const fetch=vi.fn(async()=>({status:404}));vi.stubGlobal('fetch',fetch);
