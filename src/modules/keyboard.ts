@@ -8,7 +8,7 @@ import {
   originalSearchQuery, ROOT_FOLDER_ID
 } from './state';
 import { isUrl, navigateToUrl, openAskTarget } from './utils';
-import { getFaviconUrl, copyLinkToClipboard, getBookmarkById } from './storage';
+import { copyLinkToClipboard, getBookmarkById } from './storage';
 import { getFolderById } from './navigation';
 import {
   getNavigableItems, setSearchIcon, setSearchResultType, showAskTarget, showMoreHistory,
@@ -44,7 +44,7 @@ export interface KeyboardCallbacks {
   moveThemePickerSelection: (key: string) => void;
   confirmThemePickerSelection: () => void;
   setItemSelection: (itemIds: string[]) => void;
-  moveFocusedItems: (direction: number, itemIds: string[]) => boolean | Promise<boolean>;
+  moveFocusedItems: (direction: number, itemIds: string[], beforeAnimation?: () => void) => boolean | Promise<boolean>;
   updateListHighlight: (item: HTMLElement | null, options?: { animate?: boolean }) => void;
 }
 
@@ -98,10 +98,28 @@ export function setKeyboardCallbacks(nextCallbacks: Partial<KeyboardCallbacks>):
 // ============================================
 
 export function clearItemFocus() {
+  document.getElementById('more-toggle')?.classList.remove('keyboard-focused');
   if (!itemsGrid) return;
   itemsGrid.querySelectorAll('.list-item.keyboard-focused').forEach(el => {
     el.classList.remove('keyboard-focused');
   });
+}
+
+// More is a navigation destination, but never a selectable bookmark or search result.
+function getKeyboardItems() {
+  const items = getNavigableItems();
+  const more = document.getElementById('more-toggle');
+  return more ? [...items, more] : items;
+}
+
+function getKeyboardIndex(items: HTMLElement[]) {
+  // A delayed search reply can insert rows before the fixed More button.
+  return document.getElementById('more-toggle')?.classList.contains('keyboard-focused')
+    ? items.length - 1 : focusedItemIndex;
+}
+
+export function focusMoreButton() {
+  focusItem(getKeyboardItems().length - 1);
 }
 
 function getFocusedItemScrollDelta(item: HTMLElement) {
@@ -122,7 +140,7 @@ export function keepFocusedItemVisible(item: HTMLElement, scrollDelta = getFocus
 }
 
 export function focusItem(index: number, updateInputWithSuggestion = false) {
-  const navigableItems = getNavigableItems();
+  const navigableItems = getKeyboardItems();
   if (navigableItems.length === 0) return;
 
   if (isSearchMode && updateInputWithSuggestion) markSearchFocusNavigated();
@@ -134,6 +152,17 @@ export function focusItem(index: number, updateInputWithSuggestion = false) {
   setFocusedItemIndex(index);
   const item = navigableItems[focusedItemIndex];
   item.classList.add('keyboard-focused');
+  if (item.id === 'more-toggle') {
+    if (isSearchMode) markSearchFocusNavigated();
+    callbacks.clearSelection?.();
+    callbacks.updateListHighlight?.(null);
+    item.focus({ preventScroll: true });
+    return;
+  }
+  if (document.activeElement === document.getElementById('more-toggle')) {
+    if (isSearchMode) searchInput?.focus({ preventScroll: true });
+    else (document.activeElement as HTMLElement).blur();
+  }
   const scrollDelta = getFocusedItemScrollDelta(item);
   callbacks.updateListHighlight?.(item, { animate: scrollDelta === 0 });
 
@@ -222,7 +251,7 @@ export function updateSearchIconForFocusedItem(item: HTMLElement) {
   if (itemType === 'link') {
     const href = item.getAttribute('href');
     if (href) {
-      setSearchIcon('favicon', getFaviconUrl(href));
+      setSearchIcon('bookmark', href);
     } else {
       setSearchIcon('link');
     }
@@ -232,7 +261,7 @@ export function updateSearchIconForFocusedItem(item: HTMLElement) {
   if (item.classList.contains('browser-history-item')) {
     const href = item.getAttribute('href');
     if (href) {
-      setSearchIcon('favicon', getFaviconUrl(href));
+      setSearchIcon('bookmark', href);
     } else {
       setSearchIcon('history');
     }
@@ -242,7 +271,7 @@ export function updateSearchIconForFocusedItem(item: HTMLElement) {
   if (item.classList.contains('chrome-page-item') || itemType === 'chrome-page') {
     const href = item.getAttribute('href');
     if (href) {
-      setSearchIcon('favicon', getFaviconUrl(href));
+      setSearchIcon('bookmark', href);
     } else {
       setSearchIcon('globe');
     }
@@ -258,15 +287,16 @@ export function updateSearchIconForFocusedItem(item: HTMLElement) {
 }
 
 export function focusNextItem() {
-  const navigableItems = getNavigableItems();
+  const navigableItems = getKeyboardItems();
   if (navigableItems.length === 0) return;
+  const index = getKeyboardIndex(navigableItems);
 
-  if (isSearchMode && focusedItemIndex === -2) {
+  if (isSearchMode && index === -2) {
     focusAskTarget(-1);
-  } else if (focusedItemIndex < 0) {
+  } else if (index < 0) {
     focusItem(0, true);
-  } else if (focusedItemIndex < navigableItems.length - 1) {
-    focusItem(focusedItemIndex + 1, true);
+  } else if (index < navigableItems.length - 1) {
+    focusItem(index + 1, true);
   }
 }
 
@@ -286,30 +316,31 @@ function focusAskTarget(index: -1 | -2) {
 }
 
 export function focusPreviousItem() {
-  const navigableItems = getNavigableItems();
+  const navigableItems = getKeyboardItems();
   if (navigableItems.length === 0) return;
+  const index = getKeyboardIndex(navigableItems);
 
-  if (focusedItemIndex <= 0) {
+  if (index <= 0) {
     if (isSearchMode && originalSearchQuery !== undefined && searchInput) {
-      focusAskTarget(focusedItemIndex === 0 ? -1 : -2);
+      focusAskTarget(index === 0 ? -1 : -2);
     }
   } else {
-    focusItem(focusedItemIndex - 1, true);
+    focusItem(index - 1, true);
   }
 }
 
 export function focusAdjacentGroup(direction: number) {
   if (focusedItemIndex < 0) return false;
 
-  const navigableItems = getNavigableItems();
-  const currentItem = navigableItems[focusedItemIndex];
-  const currentSection = currentItem?.closest('.list-section');
+  const navigableItems = getKeyboardItems();
+  const currentItem = navigableItems[getKeyboardIndex(navigableItems)];
+  const currentSection = currentItem?.closest('.list-section, #more-bar');
   if (!currentSection) return false;
 
   const firstItemIndexes: { section: Element; index: number }[] = [];
   let previousSection: Element | null = null;
   navigableItems.forEach((item, index) => {
-    const section = item.closest('.list-section');
+    const section = item.closest('.list-section, #more-bar');
     if (section && section !== previousSection) {
       firstItemIndexes.push({ section, index });
       previousSection = section;
@@ -389,6 +420,9 @@ export function resetKeyboardFocus() {
   keyboardSelectionAnchorId = null;
   setFocusedItemIndex(-1);
   clearItemFocus();
+  if (document.activeElement === document.getElementById('more-toggle')) {
+    (document.activeElement as HTMLElement).blur();
+  }
   callbacks.updateListHighlight?.(null);
 
   if (isSearchMode && searchQuery.trim()) {
@@ -435,6 +469,20 @@ export function initKeyboardShortcuts() {
   const deleteModalOverlay = required('delete-modal-overlay');
 
   document.addEventListener('keydown', async (e) => {
+    const more = document.getElementById('more-toggle');
+    if (more && document.activeElement === more) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        more.click();
+        return;
+      }
+      // Bookmark operations must not act on the row previously focused before More.
+      if (e.key === 'Backspace' || e.key === 'Delete' ||
+          ((e.metaKey || e.ctrlKey) && ['a', 'c', 'x', 'e'].includes(e.key.toLowerCase()))) {
+        e.preventDefault();
+        return;
+      }
+    }
     // Escape key
     if (e.key === 'Escape') {
       if (callbacks.isContextMenuActive && callbacks.isContextMenuActive()) {
@@ -445,6 +493,7 @@ export function initKeyboardShortcuts() {
       if (callbacks.isThemePickerOpen && callbacks.isThemePickerOpen()) {
         e.preventDefault();
         if (callbacks.hideThemePicker) callbacks.hideThemePicker();
+        if (more?.classList.contains('keyboard-focused')) focusMoreButton();
         return;
       }
 
@@ -495,6 +544,7 @@ export function initKeyboardShortcuts() {
         e.preventDefault();
         e.stopPropagation();
         callbacks.confirmThemePickerSelection?.();
+        if (!callbacks.isThemePickerOpen?.() && more?.classList.contains('keyboard-focused')) focusMoreButton();
         return;
       }
     }
@@ -669,11 +719,11 @@ export function initKeyboardShortcuts() {
             ? selectedIds
             : (focusedId ? [focusedId] : []);
           keyboardSelectionAnchorId = null;
-          const moved = focusedIds.length > 0 && await callbacks.moveFocusedItems?.(
+          if (focusedIds.length > 0) await callbacks.moveFocusedItems?.(
             e.key === 'ArrowDown' ? 1 : -1,
-            focusedIds
+            focusedIds,
+            () => { if (focusedId) focusItemById(focusedId); }
           );
-          if (moved && focusedId) focusItemById(focusedId);
         } else if (e.shiftKey && !isSearchMode) {
           extendKeyboardSelection(e.key === 'ArrowDown' ? 1 : -1);
         } else if (e.metaKey && focusedItemIndex >= 0) {
@@ -763,7 +813,7 @@ export function initKeyboardShortcuts() {
 
   // Menu actions belong to the results, even after the menu is hidden.
   document.addEventListener('click', (e) => {
-    if (closest(e.target, '#context-menu')) return;
+    if (closest(e.target, '#context-menu, #more-bar, #import-file-input, a[download]')) return;
 
     const searchBar = document.getElementById('search-bar');
     if (isSearchMode && searchBar && !searchBar.contains(e.target instanceof Node ? e.target : null) && itemsGrid && !itemsGrid.contains(e.target instanceof Node ? e.target : null)) {

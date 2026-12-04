@@ -6,7 +6,7 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 if (sha(await readFile('reference/current-v2.zip')) !== baseline.archive_sha256) throw Error('Snapshot ZIP mismatch');
 const changed = [];
 for (const [path,hash] of Object.entries(baseline.files)) {
-  for (const root of [baseline.source,resolve('reference/legacy')]) {
+  for (const root of [baseline.archived_source ?? baseline.source,resolve('reference/legacy')]) {
     if (sha(await readFile(resolve(root,path))) !== hash) changed.push({root,path});
   }
 }

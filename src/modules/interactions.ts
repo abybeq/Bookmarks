@@ -298,7 +298,7 @@ export async function openDeleteModalMultiple(itemIds:string[]) {
   setDeleteModalContent({
     title: `Delete ${items.length} ${noun}?`,
     bookmarkCount,
-    iconName: folders.length > 0 && !allFolders ? 'trash-can' : 'folder-closed'
+    iconName: folders.length === 0 ? 'bookmark' : allFolders ? 'folder-closed' : 'trash-can'
   });
 
   deleteModalOverlay.classList.add('active');
@@ -1204,7 +1204,7 @@ export function reorderSelectedForKeyboard(items:chrome.bookmarks.BookmarkTreeNo
   return reordered;
 }
 
-export async function moveFocusedItems(direction:number, focusedIds:string[]) {
+export async function moveFocusedItems(direction:number, focusedIds:string[], beforeAnimation?:()=>void) {
   if (isSearchMode || !focusedIds?.length || keyboardReorderActive) return false;
   keyboardReorderActive = true;
   const folderId = currentFolderId;
@@ -1233,6 +1233,9 @@ export async function moveFocusedItems(direction:number, focusedIds:string[]) {
       if(hasSelection(element.dataset.itemId!)) element.classList.add('selected');
     });
     updateSelectionStyling();
+    // Measure the focused row at its new layout position before FLIP transforms
+    // temporarily place it back at the old position for the movement animation.
+    beforeAnimation?.();
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       itemsGrid.querySelectorAll<HTMLElement>('.list-item[data-item-id]').forEach(element=>{
         const previous=previousPositions.get(element.dataset.itemId);if(!previous)return;
@@ -1244,9 +1247,10 @@ export async function moveFocusedItems(direction:number, focusedIds:string[]) {
   } catch(error) {
     console.error('Error moving selected items:',error);
     showNotification('Could not move all items. Please try again.');
+    if(renderItemsCallback) await renderItemsCallback();
+    if(currentFolderId===folderId && !isSearchMode) beforeAnimation?.();
     return false;
   } finally {
-    if(renderItemsCallback) await renderItemsCallback();
     if(renderBreadcrumbCallback) await renderBreadcrumbCallback();
     keyboardReorderActive=false;
   }

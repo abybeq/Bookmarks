@@ -20,6 +20,7 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
   --shadow-menu-dialog: #1A1A1A0A 0 10px 24px, #1A1A1A0A 0 4px 8px, #1A1A1A0A 0 0 4px;
+  --shadow-icon-picker: drop-shadow(0 12px 24px #1A1A1A1A) drop-shadow(0 4px 8px #1A1A1A0F);
   --radius: 20px;
   --radius-sm: 8px;
 }
@@ -34,8 +35,10 @@
     --border-color: rgba(255, 255, 255, 0.06);
     --accent-text: #1a1a1a;
     --danger-text: #FF6B72;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 1);
+    --shadow-menu-dialog: #1A1A1A28 0 10px 24px, #1A1A1A28 0 4px 8px, #1A1A1A28 0 0 4px;
+    --shadow-icon-picker: drop-shadow(0 12px 24px #1A1A1A68) drop-shadow(0 4px 8px #1A1A1A3C);
   }
 }
 
@@ -92,7 +95,7 @@ body {
   background: linear-gradient(180deg in oklab,
     color-mix(in oklab, var(--bg-primary) 0%, transparent) 0%,
     var(--bg-primary) 100%);
-  font-family: 'Geist Mono', monospace;
+  font-family: inherit;
 }
 
 .more-bar[data-open] #more-toggle {
@@ -129,15 +132,27 @@ body.search-active #more-export {
 
 @media (prefers-reduced-motion: no-preference) {
   .more-bar {
-    transition: opacity 180ms ease-in-out, visibility 180ms;
+    transition: opacity 180ms ease-in-out, visibility 0s;
+  }
+
+  body.theme-picker-open .more-bar {
+    transition: opacity 180ms ease-in-out, visibility 0s 180ms;
   }
 
   #more-toggle {
-    transition: opacity 180ms ease-in-out, visibility 180ms;
+    transition: opacity 180ms ease-in-out, visibility 0s;
+  }
+
+  .more-bar[data-open] #more-toggle {
+    transition: opacity 180ms ease-in-out, visibility 0s 180ms;
   }
 
   .more-actions {
-    transition: opacity 180ms ease-in-out, clip-path 180ms ease-in-out, visibility 180ms;
+    transition: opacity 180ms ease-in-out, clip-path 180ms ease-in-out, visibility 0s 180ms;
+  }
+
+  .more-bar[data-open] .more-actions {
+    transition-delay: 0s;
   }
 }
 
@@ -152,14 +167,16 @@ body.search-active #more-export {
   color: var(--text-secondary);
   font: inherit;
   font-size: 14px;
-  line-height: 20px;
+  line-height: 18px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .more-button:hover,
-.more-button:focus-visible {
+.more-button:focus-visible,
+.more-button.keyboard-focused {
   background: var(--bg-secondary);
   color: var(--text-primary);
   outline: none;
@@ -369,9 +386,7 @@ body.is-dragging * {
   border-radius: 24px;
   background-color: var(--bg-primary);
   box-shadow: none;
-  filter:
-    drop-shadow(0 12px 24px #1A1A1A1A)
-    drop-shadow(0 4px 8px #1A1A1A0F);
+  filter: var(--shadow-icon-picker);
   padding: 0;
   overflow: visible;
   isolation: isolate;
@@ -465,6 +480,7 @@ body.is-dragging * {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   border: none;
   outline: none;
   border-radius: 9999px;
@@ -473,7 +489,8 @@ body.is-dragging * {
   cursor: pointer;
 }
 
-.folder-icon-option svg {
+.folder-icon-option svg,
+.folder-icon-option > span {
   width: 24px;
   height: 24px;
   flex: 0 0 24px;
@@ -1180,6 +1197,13 @@ body:is(.drag-hover-reset, .is-drag-settling) .list-item:not(.keyboard-focused) 
   object-fit: contain;
 }
 
+.search-icon-container > svg {
+  width: 24px;
+  height: 24px;
+  color: var(--text-secondary);
+  mix-blend-mode: luminosity;
+}
+
 .search-icon {
   width: 24px;
   height: 24px;
@@ -1528,8 +1552,8 @@ body[data-theme="blue"] {
     --text-secondary: #A0AEC0;
     --border-color: rgba(226, 232, 240, 0.1);
     --accent-text: #1D2636;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 1);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 1);
   }
 
 }

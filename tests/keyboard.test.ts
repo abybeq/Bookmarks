@@ -44,6 +44,7 @@ let keyHandler: ((event: KeyboardEvent) => Promise<void>) | undefined;
 
 /** A minimal DOM boundary: focus/selection dispatch are exercised against real keyboard code. */
 class FakeElement {
+  id = '';
   classList = {
     values: new Set<string>(),
     add: (...values: string[]) => values.forEach(value => this.classList.values.add(value)),
@@ -59,8 +60,10 @@ class FakeElement {
   section: FakeElement | null = null;
   url: string | null = null;
   focus() { active = this; }
+  blur() { if (active === this) active = null; }
+  click = vi.fn();
   getBoundingClientRect() { return { top: 160, bottom: 200 }; }
-  closest(selector: string) { return selector === '.list-section' ? this.section : null; }
+  closest(selector: string) { return selector.includes('.list-section') ? this.section : null; }
   getAttribute(name: string) { return name === 'href' ? this.url : null; }
   contains(node: FakeElement | null) { return this === node || mocks.rows.includes(node as unknown as HTMLElement); }
   querySelectorAll() { return mocks.rows.filter(row => row.classList.contains('keyboard-focused')); }
@@ -127,6 +130,87 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('keyboard selection and navigation', () => {
+  function addMore() {
+    const more = new FakeElement();
+    more.id = 'more-toggle';
+    more.tagName = 'BUTTON';
+    more.section = new FakeElement();
+    controls.set('more-toggle', more);
+    return more;
+  }
+
+  it('reaches More after the last row, clamps there, and returns to the list', async () => {
+    mocks.rows = [row('a'), row('b')];
+    const more = addMore();
+    keyboard.focusItem(1);
+    await key('ArrowDown');
+    expect(active).toBe(more);
+    expect(state.focusedItemIndex).toBe(2);
+    expect(mocks.rows.some(item => item.classList.contains('keyboard-focused'))).toBe(false);
+    await key('ArrowDown');
+    expect(active).toBe(more);
+    await key('ArrowUp');
+    expect(state.focusedItemIndex).toBe(1);
+    expect(more.classList.contains('keyboard-focused')).toBe(false);
+    expect(active).not.toBe(more);
+  });
+
+  it('includes More as the last Cmd navigation group and returns to the prior group', async () => {
+    const folders = new FakeElement(), links = new FakeElement();
+    mocks.rows = [row('a', 'folder', folders), row('b', 'link', links), row('c', 'link', links)];
+    const more = addMore();
+    keyboard.focusItem(0);
+    await key('ArrowDown', { metaKey: true });
+    expect(state.focusedItemIndex).toBe(1);
+    await key('ArrowDown', { metaKey: true });
+    expect(active).toBe(more);
+    await key('ArrowUp', { metaKey: true });
+    expect(state.focusedItemIndex).toBe(1);
+  });
+
+  it('opens More with Enter, Space, or Right without activating a bookmark', async () => {
+    mocks.rows = [row('a')];
+    const more = addMore();
+    keyboard.focusMoreButton();
+    for (const value of ['Enter', ' ', 'ArrowRight']) await key(value);
+    expect(more.click).toHaveBeenCalledTimes(3);
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it('navigates More in an empty folder and Escape clears its focus at root', async () => {
+    const more = addMore();
+    await key('ArrowDown');
+    expect(active).toBe(more);
+    await key('Escape');
+    expect(state.focusedItemIndex).toBe(-1);
+    expect(active).not.toBe(more);
+  });
+
+  it('keeps More navigation stable when delayed results insert rows before it', async () => {
+    state.setIsSearchMode(true);
+    mocks.rows = [row('a')];
+    const more = addMore();
+    keyboard.focusMoreButton();
+    mocks.rows.push(row('b'));
+    await key('ArrowUp');
+    expect(state.focusedItemIndex).toBe(1);
+    expect(active).toBe(controls.get('search-input'));
+    expect(more.classList.contains('keyboard-focused')).toBe(false);
+  });
+
+  it('blocks bookmark deletion and context actions while More owns focus', async () => {
+    mocks.rows = [row('a')];
+    addMore();
+    const remove = vi.fn(), context = vi.fn();
+    configure({ deleteItem: remove, showContextMenuFromKeyboard: context });
+    keyboard.focusMoreButton();
+    await key('Backspace');
+    await key('Delete');
+    await key('e', { metaKey: true });
+    expect(remove).not.toHaveBeenCalled();
+    expect(context).not.toHaveBeenCalled();
+  });
+
   it('extends then shrinks a range without moving its anchor', async () => {
     mocks.rows = [row('a'), row('b'), row('c'), row('d')];
     keyboard.focusItem(1);
@@ -143,14 +227,16 @@ describe('keyboard selection and navigation', () => {
     mocks.rows = [row('a'), row('b'), row('c')];
     selected = ['b', 'c'];
     keyboard.focusItem(1);
-    const move = vi.fn(async () => {
+    const move = vi.fn(async (_direction: number, _ids: string[], beforeAnimation?: () => void) => {
       mocks.rows = [mocks.rows[1], mocks.rows[2], mocks.rows[0]];
+      beforeAnimation?.();
       return true;
     });
     configure({ moveFocusedItems: move });
     await key('ArrowUp', { altKey: true });
-    expect(move).toHaveBeenCalledWith(-1, ['b', 'c']);
+    expect(move).toHaveBeenCalledWith(-1, ['b', 'c'], expect.any(Function));
     expect(state.focusedItemIndex).toBe(0);
+    expect(mocks.rows[0].classList.contains('keyboard-focused')).toBe(true);
     expect(selected).toEqual(['b', 'c']);
   });
 

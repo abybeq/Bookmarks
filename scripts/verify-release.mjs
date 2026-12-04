@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {launch,save,extensionId} from './helium.mjs';
 
-const zip='releases/better-bookmarks-3.0.0-local.zip';
+const version=JSON.parse(await readFile('package.json','utf8')).version;
+const zip=process.argv[2]??`releases/better-bookmarks-${version}-local.zip`;
 const archiveHash=createHash('sha256').update(await readFile(zip)).digest('hex');
 assert.equal((await readFile(`${zip}.sha256`,'utf8')).split(' ')[0],archiveHash);
 const unpacked=`output/release-unpacked-${archiveHash.slice(0,12)}`;

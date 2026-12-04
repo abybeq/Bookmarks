@@ -1,0 +1,77 @@
+{
+  "browser": "154.0.8037.57",
+  "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-more-keyboard-profile",
+  "started": "2026-10-01T04:05:56.712Z",
+  "method": "Trusted keyboard and pointer input in headed Helium, isolated synthetic bookmarks only.",
+  "buildJsSha256": {
+    "newtab-JieyEE40.js": "28bbdeec4d5287405085c05e3531fdb16a037f498e4f5d2990581d627de11b85"
+  },
+  "cases": [
+    {
+      "name": "Last list row → More → last row; bounded navigation and visible focus",
+      "status": "pass",
+      "ms": 256
+    },
+    {
+      "name": "Cmd group jumps include More and return to the prior group",
+      "status": "pass",
+      "ms": 88
+    },
+    {
+      "name": "Enter/Space/Right open; Escape restores More; arrows wrap and Home/End work",
+      "status": "pass",
+      "ms": 1772
+    },
+    {
+      "name": "Tab and Shift+Tab navigate all four menu actions",
+      "status": "pass",
+      "ms": 364
+    },
+    {
+      "name": "Customize activation and theme Escape/Enter return focus to More",
+      "status": "pass",
+      "ms": 613
+    },
+    {
+      "name": "Import and Export activate from keyboard and return focus",
+      "status": "pass",
+      "ms": 663
+    },
+    {
+      "name": "Feedback responds to Space and Enter without opening a mail client",
+      "status": "pass",
+      "ms": 632
+    },
+    {
+      "name": "Search More skips hidden actions and Escape leaves search open",
+      "status": "pass",
+      "ms": 412
+    },
+    {
+      "name": "Mouse opening hands arrows to menu; outside click closes it",
+      "status": "pass",
+      "ms": 115
+    },
+    {
+      "name": "Empty folder still offers More keyboard navigation",
+      "status": "pass",
+      "ms": 341
+    },
+    {
+      "name": "More in a child folder: first Escape closes menu, next returns to parent",
+      "status": "pass",
+      "ms": 374
+    },
+    {
+      "name": "Long-list scroll remains unchanged on fixed More; Up reveals last row",
+      "status": "pass",
+      "ms": 460
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Feedback activation is observed with a preventDefault listener to avoid opening a mail client. No message is sent.",
+    "Physical keyboard and screen reader output are not exercised."
+  ],
+  "finished": "2026-10-01T04:06:02.833Z"
+}

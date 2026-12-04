@@ -1,5 +1,6 @@
 {
   "source": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v2",
+  "archived_source": "/Users/abybe/Documents/00. Projects/bookmark extension/archive/extension v2",
   "captured_at": "2026-09-30",
   "git_head": "6ac2f8df4bbb87024c4a726c1c8a332ff6de1cf1",
   "git_status": " M README.md\n M main.js\n M manifest.json\n M modules/interactions.js\n M modules/storage.js\n M newtab.html\n M store/LISTING.md\n M store/RELEASE-CHECKLIST.md\n M styles.css\n?? modules/moreMenu.js\n",

@@ -4,14 +4,14 @@
     "customFolder": true,
     "bookmarkLink": true
   },
-  "started": "2026-10-01T02:55:55.844Z",
+  "started": "2026-10-01T04:06:14.436Z",
   "browser": "154.0.8037.57",
   "profile": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3/output/helium-search-keyboard-profile",
   "extensionId": "dkhfoahpjboikiidjgamcbiieejlgdod",
   "input": "Trusted Playwright/CDP mouse/keyboard in headed Helium; synthetic fixtures in isolated profile only",
   "buildScriptSha256": {
     "background.js": "97b5568c280b0b622b93b6f99966aca2def6d001974a1c40908e2655aa546301",
-    "chunks/newtab-BdIF9uBJ.js": "106b4da52d00661cf91128f13b4157c2af31a6d58aa99d2c51d8163d03159280"
+    "chunks/newtab-JieyEE40.js": "28bbdeec4d5287405085c05e3531fdb16a037f498e4f5d2990581d627de11b85"
   },
   "cases": [
     {
@@ -171,7 +171,7 @@
       "status": "pass"
     },
     {
-      "name": "Keyboard bounded list scroll preserves 140px/48px gaps and last/first clamp",
+      "name": "Keyboard bounded scroll preserves 140px/48px gaps and clamps at More/first row",
       "ids": [
         "K01"
       ],
@@ -209,6 +209,6 @@
     "escapePreservedFolder": true,
     "reopenAfterReady": true
   },
-  "finished": "2026-10-01T02:56:16.867Z",
+  "finished": "2026-10-01T04:06:34.917Z",
   "contextClosed": true
 }

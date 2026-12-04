@@ -1,0 +1,22 @@
+{
+  "archived_at": "2026-09-30",
+  "archived_source": "/Users/abybe/Documents/00. Projects/bookmark extension/archive/extension v2",
+  "primary_source": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v3",
+  "compatibility_path": "/Users/abybe/Documents/00. Projects/bookmark extension/extension v2",
+  "git_head": "6ac2f8df4bbb87024c4a726c1c8a332ff6de1cf1",
+  "git_status": " M README.md\n M main.js\n M manifest.json\n M modules/interactions.js\n M modules/storage.js\n M newtab.html\n M store/LISTING.md\n M store/RELEASE-CHECKLIST.md\n M styles.css\n?? modules/moreMenu.js\n",
+  "files_verified": 2147,
+  "all_file_hashes_preserved": true,
+  "verification": {
+    "v3_validate": "passed",
+    "v3_tests": 68,
+    "site_check": "passed",
+    "site_tests": 10,
+    "helium_primary_id": "ealmihpgmlfjkgnembhnbnimdkaajmdj",
+    "helium_fresh_newtab": "verified in live UI",
+    "legacy_installations": "disabled in live UI",
+    "legacy_working_path_resolves_to_primary": true,
+    "archive_git_status_preserved": true,
+    "preexisting_snapshot_difference": ".impeccable/hook.cache.json"
+  }
+}

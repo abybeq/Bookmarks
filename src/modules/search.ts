@@ -147,6 +147,7 @@ export function initSearchElements() {
 export function setSearchIcon(type: string, faviconUrl: string | null = null) {
   if (!searchIconContainer) return;
   const html = type === 'website' && faviconUrl ? getFaviconHtml(faviconUrl, 'globe')
+    : type === 'bookmark' && faviconUrl ? getFaviconHtml(faviconUrl)
     : type === 'globe' ? globeIconSvgHtml
     : type === 'folder' ? getFolderIconSvg()
     : type === 'link' ? linkIconSvgHtml

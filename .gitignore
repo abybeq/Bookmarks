@@ -5,3 +5,4 @@ output/
 reference/legacy/
 *.zip
 !reference/current-v2.zip
+releases/helium-v3/

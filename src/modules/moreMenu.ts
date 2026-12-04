@@ -1,5 +1,6 @@
 import { hideContextMenu } from './interactions';
 import { showThemePicker } from './storage';
+import { focusMoreButton, resetKeyboardFocus } from './keyboard';
 
 export function initMoreMenu() {
   const bar = document.getElementById('more-bar');
@@ -13,8 +14,16 @@ export function initMoreMenu() {
     actions.inert = true;
     toggle.inert = false;
     toggle.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) toggle.focus({ preventScroll: true });
+    if (restoreFocus) focusMoreButton();
+    else resetKeyboardFocus();
   }
+
+  const visibleActions = () => Array.from(actions.querySelectorAll<HTMLElement>('.more-button'))
+    .filter(action => !action.hasAttribute('disabled') && action.getClientRects().length > 0);
+
+  toggle.addEventListener('focus', () => {
+    if (!toggle.classList.contains('keyboard-focused')) focusMoreButton();
+  });
 
   toggle.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -23,30 +32,30 @@ export function initMoreMenu() {
     toggle.inert = true;
     actions.inert = false;
     toggle.setAttribute('aria-expanded', 'true');
-    if (event.detail === 0) actions.querySelector<HTMLButtonElement>('.more-button:not(:disabled)')?.focus({ preventScroll: true });
+    if (event.detail === 0) visibleActions()[0]?.focus({ preventScroll: true });
   });
 
   document.getElementById('more-customize')?.addEventListener('click', (event) => {
     event.stopPropagation();
-    close();
+    close(event.detail === 0);
     showThemePicker(event.detail === 0);
   });
 
   document.getElementById('more-import')?.addEventListener('click', (event) => {
     event.stopPropagation();
-    close();
+    close(event.detail === 0);
     document.getElementById('import-file-input')?.click();
   });
 
   document.getElementById('more-export')?.addEventListener('click', (event) => {
     event.stopPropagation();
-    close();
+    close(event.detail === 0);
     document.dispatchEvent(new CustomEvent('exportBookmarks'));
   });
 
   document.getElementById('more-feedback')?.addEventListener('click', (event) => {
     event.stopPropagation();
-    close();
+    close(event.detail === 0);
   });
 
   document.addEventListener('click', (event) => {
@@ -55,10 +64,35 @@ export function initMoreMenu() {
 
   document.addEventListener('contextmenu', () => close());
 
+  bar.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !bar.contains(event.relatedTarget)) close();
+  });
+
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !bar.hasAttribute('data-open')) return;
-    event.preventDefault();
+    if (!bar.hasAttribute('data-open')) return;
+    // The open menu owns keyboard input; arrows must not move bookmarks behind it.
     event.stopImmediatePropagation();
-    close(true);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close(true);
+      return;
+    }
+    const items = visibleActions();
+    if (!items.length) return;
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex: number;
+    if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = items.length - 1;
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      nextIndex = index < 0 ? 0 : (index + 1) % items.length;
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      nextIndex = index < 0 ? items.length - 1 : (index - 1 + items.length) % items.length;
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      (items[index] ?? items[0]).click();
+      return;
+    } else return;
+    event.preventDefault();
+    items[nextIndex].focus({ preventScroll: true });
   }, true);
 }
