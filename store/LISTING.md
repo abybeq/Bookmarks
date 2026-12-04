@@ -1,6 +1,6 @@
 # Chrome Web Store copy
 
-Status: version 1.0.0 was rejected on September 21, 2026 because the `search` permission had no active API call. Version 1.0.1 fixes that issue and is being prepared for resubmission. Item ID: `japemljmgniakiecpfjnhlchkplmcien`. Manual publishing is selected.
+Status (September 29, 2026): version 1.0.1 is published. Version 1.0.2 adds the More menu for Customize, Import, Export and Feedback, and adjusts drag hover timing. Version 1.0.2 was submitted for review with manual publication after approval. Item ID: `japemljmgniakiecpfjnhlchkplmcien`.
 
 ## Name
 
@@ -20,7 +20,7 @@ What you can do:
 - Create, rename, move and delete bookmarks and folders.
 - Organize items with drag and drop or select several items at once.
 - Navigate folders and search results with your keyboard.
-- Import and export bookmarks.
+- Import and export bookmarks from the More menu at the bottom of the new tab.
 - Open a folder or selected links together in a tab group.
 - Choose folder icons and a color theme.
 - Undo supported bookmark changes made during the current session.
@@ -73,6 +73,6 @@ All six API permissions have call sites in the active code. Host match patterns 
 
 No login, subscription or external credentials are required.
 
-Use a test browser profile with disposable bookmarks and browsing history. Open a new tab after installation. Add a bookmark and a folder; edit and move them. Enter a folder and navigate back with the keyboard. Type to search bookmark titles and browsing history; use the context menu on a disposable history result to verify Delete from history. Open the context menu to change a folder icon and use the theme picker to change colors. Reload the page and confirm saved settings. Test import/export and open links as a group using only disposable sample data. The toolbar icon and page context menu should open the extension.
+Use a test browser profile with disposable bookmarks and browsing history. Open a new tab after installation. Add a bookmark and a folder; edit and move them. Enter a folder and navigate back with the keyboard. Type to search bookmark titles and browsing history; use the context menu on a disposable history result to verify Delete from history. Open the context menu to change a folder icon. Use More at the bottom to open Customize and change colors; reload the page and confirm saved settings. Test Import and Export from More, and open links as a group, using only disposable sample data. The toolbar icon and page context menu should open the extension.
 
 Network access is used for favicons and automatic page titles. Website CORS restrictions or offline mode may prevent those resources from loading; bookmark storage is provided by the browser.

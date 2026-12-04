@@ -21,7 +21,7 @@ import { escapeHtml, showNotification, getFolderIconSvg, getIconSvg, folderIconO
 import { deleteHistoryUrl } from './search.js';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search.js';
 import {
-  getFaviconUrl, copyLinkToClipboard, showThemePicker, getBookmarks, getBookmarkById,
+  getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
   getTotalBookmarkCount, isFolderOrDescendant, saveMoveForUndo,
   saveCreateFolderFromSelectedForUndo, getFolderIconName, setFolderIconName
 } from './storage.js';
@@ -509,23 +509,6 @@ export function initContextMenu(deleteItemFn, navigateToFolder, exitSearchMode) 
   document.getElementById('body-context-add-folder').addEventListener('click', () => {
     hideContextMenu();
     startInlineFolderCreate();
-  });
-
-  document.getElementById('body-context-import').addEventListener('click', () => {
-    hideContextMenu();
-    document.getElementById('import-file-input').click();
-  });
-
-  document.getElementById('body-context-export').addEventListener('click', () => {
-    hideContextMenu();
-    // Export will be called from main.js
-    const event = new CustomEvent('exportBookmarks');
-    document.dispatchEvent(event);
-  });
-
-  document.getElementById('body-context-theme').addEventListener('click', (e) => {
-    hideContextMenu();
-    showThemePicker(e.detail === 0);
   });
 
   // Hide on click
@@ -1026,10 +1009,6 @@ export async function showBodyContextMenu(x, y) {
   openAllSeparator.style.display = showOpenAll ? 'block' : 'none';
 
   document.getElementById('body-context-add').style.display = 'flex';
-  document.getElementById('body-context-import').style.display = 'flex';
-
-  const hasAnyBookmarks = await getTotalBookmarkCount() > 0;
-  document.getElementById('body-context-export').style.display = hasAnyBookmarks ? 'flex' : 'none';
 
   bodyContextMenu.style.left = `${x}px`;
   bodyContextMenu.style.top = `${y}px`;
@@ -1788,7 +1767,7 @@ function requestDropIndicator(target, position) {
     if (dragSession === session && !session.settling && target.isConnected) {
       showDropIndicator(target, position);
     }
-  }, 180);
+  }, 300);
 }
 
 function positionPreview(e) {
@@ -1837,7 +1816,7 @@ function selectFolderTarget(target, breadcrumbTarget = false) {
     // restarting the dwell timer. The drop handler still rechecks ancestry.
     void validateAndActivate();
   } else {
-    session.timer = setTimeout(validateAndActivate, breadcrumbTarget ? 100 : 180);
+    session.timer = setTimeout(validateAndActivate, breadcrumbTarget ? 100 : 300);
   }
 }
 

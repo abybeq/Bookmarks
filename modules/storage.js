@@ -882,9 +882,7 @@ export function initThemePicker() {
   });
 
   document.addEventListener('click', (e) => {
-    if (themePicker.classList.contains('active') &&
-        !themePicker.contains(e.target) &&
-        e.target.id !== 'body-context-theme') {
+    if (themePicker.classList.contains('active') && !themePicker.contains(e.target)) {
       hideThemePicker();
     }
   });

@@ -31,6 +31,16 @@
     <div class="list-view" id="items-grid"></div>
   </main>
 
+  <nav class="more-bar" id="more-bar" aria-label="More actions">
+    <button type="button" class="more-button" id="more-toggle" aria-expanded="false" aria-controls="more-actions">More</button>
+    <div class="more-actions" id="more-actions" inert>
+      <button type="button" class="more-button" id="more-customize">Customize</button>
+      <button type="button" class="more-button" id="more-import">Import</button>
+      <button type="button" class="more-button" id="more-export">Export</button>
+      <a class="more-button" id="more-feedback" href="mailto:dima@hamayunau.com?subject=Better%20Bookmarks%20feedback">Feedback</a>
+    </div>
+  </nav>
+
   <!-- Delete confirmation modal -->
   <div class="modal-overlay" id="delete-modal-overlay">
     <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-description">
@@ -65,11 +75,6 @@
     <button class="context-menu-item" id="body-context-add-folder" role="menuitem" tabindex="-1">Add folder</button>
     <div class="context-menu-separator" id="body-context-open-all-separator"></div>
     <button class="context-menu-item" id="body-context-open-all" role="menuitem" tabindex="-1">Open all</button>
-    <div class="context-menu-separator"></div>
-    <button class="context-menu-item" id="body-context-import" role="menuitem" tabindex="-1">Import</button>
-    <button class="context-menu-item" id="body-context-export" role="menuitem" tabindex="-1">Export</button>
-    <div class="context-menu-separator"></div>
-    <button class="context-menu-item" id="body-context-theme" role="menuitem" tabindex="-1">Customize</button>
   </div>
 
   <!-- Theme picker panel -->

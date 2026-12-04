@@ -24,7 +24,8 @@ A Chromium extension that turns each new tab into a bookmark manager. It works w
 
 - Open a new tab, click the extension icon, or choose **Open better bookmarks** from a page's context menu.
 - Start typing to search. Use the arrow keys to move through results, **Enter** to open one, and **Escape** to leave search or return to the parent folder.
-- Right-click a bookmark, folder, or empty space for actions such as editing, importing, exporting, and customizing the theme.
+- Use **More** at the bottom of the new tab to customize the theme, import or export the current folder, or send feedback. Import and Export are hidden while searching.
+- Right-click a bookmark, folder, or empty space for actions that apply there, such as editing, adding items, or opening all links. Export selected bookmarks from their context menu.
 - Select multiple items to move, open, export, or delete them together. **Cmd/Ctrl+Z** undoes supported bookmark changes.
 
 Import adds bookmarks to the current folder. Deleting a history result removes that URL from browser history. See [Privacy](PRIVACY.md) for how bookmark data, history, settings, and website icons are handled.

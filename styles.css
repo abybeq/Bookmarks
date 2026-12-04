@@ -78,6 +78,105 @@ body {
   padding-bottom: 140px;
 }
 
+/* Bottom actions match the More states in Paper. */
+.more-bar {
+  position: fixed;
+  z-index: 90;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px 12px;
+  background: linear-gradient(to bottom, transparent 0%, var(--bg-primary) 100%);
+  background: linear-gradient(180deg in oklab,
+    color-mix(in oklab, var(--bg-primary) 0%, transparent) 0%,
+    var(--bg-primary) 100%);
+  font-family: 'Geist Mono', monospace;
+}
+
+.more-bar[data-open] #more-toggle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.more-actions {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(0 50% 0 50%);
+  transform: translateX(-50%);
+}
+
+.more-bar[data-open] .more-actions {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  clip-path: inset(0 0 0 0);
+}
+
+body.search-active #more-import,
+body.search-active #more-export {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .more-bar {
+    transition: opacity 180ms ease-in-out, visibility 180ms;
+  }
+
+  #more-toggle {
+    transition: opacity 180ms ease-in-out, visibility 180ms;
+  }
+
+  .more-actions {
+    transition: opacity 180ms ease-in-out, clip-path 180ms ease-in-out, visibility 180ms;
+  }
+}
+
+.more-button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.more-button:hover,
+.more-button:focus-visible {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  outline: none;
+}
+
+body.theme-picker-open .more-bar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 360px) {
+  .more-bar { padding-inline: 4px; }
+  .more-actions { gap: 0; }
+  .more-button { padding-inline: 6px; }
+}
+
 /* Breadcrumb navigation */
 .breadcrumb {
   display: flex;

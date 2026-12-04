@@ -55,6 +55,7 @@ import {
 
 // Import import/export
 import { initImportExport, setImportExportCallbacks } from './modules/importExport.js';
+import { initMoreMenu } from './modules/moreMenu.js';
 
 // ============================================
 // DOM ELEMENTS
@@ -600,6 +601,8 @@ async function init() {
   // Initialize event delegation and context menu early for interactivity.
   initEventDelegation();
   initContextMenu(deleteItem, navigateToFolderWrapper, exitSearchModeWrapper);
+  initImportExport();
+  initMoreMenu();
 
   // Initialize modal listeners and bookmark listeners
   initModalEventListeners();
@@ -627,7 +630,6 @@ async function init() {
     void clearLegacySearchHistory();
     initMultiSelect();
     initKeyboardShortcuts();
-    initImportExport();
     initPasteHandler();
   });
 }
