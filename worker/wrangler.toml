@@ -7,4 +7,4 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-RAINDROP_CLIENT_ID = ""
+RAINDROP_CLIENT_ID = "6b134d4696e599bf33436a3b"

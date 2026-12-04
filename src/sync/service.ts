@@ -203,6 +203,11 @@ export function initRaindropSync() {
     (event as chrome.events.Event<() => void>).addListener(schedulePush);
   }
 
+  // Keep the flag in step with the saved sign-in, whoever writes it.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && 'raindropAuth' in changes) connected = Boolean(changes.raindropAuth.newValue);
+  });
+
   // A restarted service worker forgets variables: read the saved status again.
   void loadAuth().then(async auth => {
     connected = Boolean(auth);

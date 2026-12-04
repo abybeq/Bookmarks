@@ -106,7 +106,9 @@ export class RaindropApi implements RemotePort {
       // Access levels: 1 and 2 can only read, 3 can write, 4 is the owner.
       readOnly: (item.access?.level ?? 4) < 3
     });
-    const rootList = roots.items.slice().sort((a, b) => (rank.get(a._id) ?? Infinity) - (rank.get(b._id) ?? Infinity));
+    // A new account has no groups yet; roots missing from groups keep their `sort` order.
+    const rootList = roots.items.slice().sort((a, b) =>
+      ((rank.get(a._id) ?? Infinity) - (rank.get(b._id) ?? Infinity)) || compareChildren(a, b));
     const childList = children.items.slice().sort(compareChildren);
     const collections: RemoteCollection[] = [
       { id: UNSORTED_ID, title: 'Unsorted', parentId: null, readOnly: false },
@@ -154,10 +156,11 @@ export class RaindropApi implements RemotePort {
   }
 
   async reorderCollections(_parentId: number, orderedIds: number[]): Promise<void> {
-    // `sort` is a number per collection; siblings are shown by it (see compareChildren).
-    // Giving each sibling a fresh value is simple and folder reorders are rare.
+    // Setting `sort` to N moves a collection to position N among its siblings
+    // (Raindrop renumbers them 0, 1, 2… after each change). Placing each item at
+    // its index in turn gives the target order. Folder reorders are rare.
     for (let index = 0; index < orderedIds.length; index++) {
-      await this.request('PUT', `/collection/${orderedIds[index]}`, { sort: childSortValue(index, orderedIds.length) });
+      await this.request('PUT', `/collection/${orderedIds[index]}`, { sort: index });
     }
   }
 
@@ -189,7 +192,7 @@ function toRaindrop(item: ApiRaindrop, fallbackCollection: number): RemoteRaindr
   return { id: item._id, title: item.title ?? '', link: item.link, collectionId: item.collection?.$id ?? item.collectionId ?? fallbackCollection };
 }
 
-// Raindrop's docs call `sort` "the order of collection (descending)".
-// Checked on a test account before release (see docs/raindrop-sync.md).
-function compareChildren(a: ApiCollection, b: ApiCollection) { return (b.sort ?? 0) - (a.sort ?? 0); }
-function childSortValue(index: number, count: number) { return count - index; }
+// Siblings are ordered by `sort`, smallest first. The docs say "descending", but
+// a live test account (2026-12-04) shows ascending: new subcollections get a large
+// value and appear last, and after a move the values are renumbered from 0.
+function compareChildren(a: ApiCollection, b: ApiCollection) { return (a.sort ?? 0) - (b.sort ?? 0); }

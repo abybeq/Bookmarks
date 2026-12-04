@@ -42,6 +42,7 @@ If one run would delete more than 50 bookmarks on either side, nothing is writte
 | `src/modules/raindrop.ts` | Page: More bar button, Raindrop menu, folder actions, two-answer dialog, status text |
 | `worker/` | Cloudflare Worker that keeps the Raindrop client secret |
 | `tests/sync-engine.test.ts` | 22 scenarios against in-memory chrome.bookmarks and Raindrop |
+| `scripts/probe-raindrop-api.mjs`, `scripts/verify-raindrop-live.mjs` | API probe and end-to-end run in Helium against a test account (token in `output/raindrop-test-token.txt`) |
 
 The saved state keeps, per linked item, the last value seen on each side separately. Chrome and Raindrop both tidy values (Chrome adds a trailing slash to bare domains), so comparing each side only with its own last value prevents endless re-sends.
 
@@ -61,13 +62,17 @@ Raindrop app settings: redirect URI `https://better-bookmarks-auth.abybeq.worker
 
 ## Checked on a live test account
 
-Not yet. These points rely on the API docs and are checked with the test account before release:
+On 2026-12-04, with `scripts/probe-raindrop-api.mjs` and `scripts/verify-raindrop-live.mjs` (22 of 22 checks passed):
 
-- Child collection order: `sort` read as descending (`compareChildren` in `raindropApi.ts`) and set per sibling.
-- Raindrop `order` on update read as insert-at-index after removal.
-- Moving a collection to the root with `parent: {"$id": null}`.
-- Access levels 1 and 2 treated as read-only.
-- `launchWebAuthFlow` in Helium.
+- Child collections are ordered by `sort`, smallest first, although the docs say "descending". New subcollections land last. Setting `sort: N` moves a collection to position N, and Raindrop renumbers the siblings from 0.
+- Raindrop `order` on update works the same way: insert at the index after removal, 0 is first.
+- New raindrops, single or batch, land first; a batch shows in reverse. Raindrops moved into a collection also land first. The engine re-reads the order after both.
+- Moving a collection to the root with `parent: {"$id": null}` works.
+- A title update keeps tags and notes. Raindrop stores links unchanged. A trashed raindrop leaves collection 0.
+- The owner's access level is 4. Levels 1 and 2 are treated as read-only.
+- A new account has no sidebar groups; root collections outside groups keep their `sort` order.
+
+Still to check: the real sign-in through the worker and `launchWebAuthFlow` in Helium.
 
 ## Known limits
 
