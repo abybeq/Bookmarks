@@ -97,6 +97,30 @@ const linkedMenu = await menuItems(seeded.linked);
 check('synced folder menu has Stop syncing', linkedMenu.includes('Stop syncing'), linkedMenu);
 const localMenu = await menuItems(seeded.local);
 check('local folder menu has Sync', localMenu.includes('Sync'), localMenu);
+// Visible items in order, with "---" for a visible separator.
+const menuLayout = async (rowId, shotName) => {
+  await page.click(`.list-item[data-item-id="${rowId}"]`, { button: 'right' });
+  await page.waitForTimeout(150);
+  const layout = await page.$$eval('#context-menu > *', all => all.filter(el => getComputedStyle(el).display !== 'none')
+    .map(el => el.classList.contains('context-menu-separator') ? '---' : el.textContent.trim()));
+  if (shotName) await page.locator('#context-menu').screenshot({ path: `output/raindrop/${shotName}.png` });
+  await page.keyboard.press('Escape');
+  return layout;
+};
+const linkedLayout = await menuLayout(seeded.linked, 'menu-synced-folder');
+check('synced folder menu in three groups', JSON.stringify(linkedLayout) === JSON.stringify(['Open all', 'Open in Raindrop', '---', 'Rename', 'Change icon', '---', 'Stop syncing', 'Delete']), linkedLayout);
+const localLayout = await menuLayout(seeded.local, 'menu-local-folder');
+check('local folder menu in three groups', JSON.stringify(localLayout) === JSON.stringify(['Open all', '---', 'Rename', 'Change icon', '---', 'Sync', 'Delete']), localLayout);
+const unsortedLayout = await menuLayout(seeded.unsorted);
+check('empty Unsorted menu: only Open in Raindrop', JSON.stringify(unsortedLayout) === JSON.stringify(['Open in Raindrop']), unsortedLayout);
+const linkLayout = await menuLayout(await page.evaluate(async () => (await chrome.bookmarks.search({ title: 'Loose link' }))[0].id));
+check('short link menu has no lines', JSON.stringify(linkLayout) === JSON.stringify(['Copy link', 'Edit', 'Delete']), linkLayout);
+// Open in Raindrop opens the collection in a new tab
+await page.click(`.list-item[data-item-id="${seeded.linked}"]`, { button: 'right' });
+const [raindropTab] = await Promise.all([page.context().waitForEvent('page', { timeout: 5000 }).catch(() => null), page.click('#context-raindrop-open')]);
+check('Open in Raindrop opens the collection', raindropTab && raindropTab.url().startsWith('https://app.raindrop.io/my/111') || (await raindropTab?.evaluate(() => location.href).catch(() => ''))?.includes('raindrop.io'), raindropTab?.url());
+await raindropTab?.close();
+await page.bringToFront();
 
 // ---------- Delete key on Unsorted ----------
 await page.click(`.list-item[data-item-id="${seeded.unsorted}"]`, { modifiers: ['Meta'] });

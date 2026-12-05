@@ -8,8 +8,8 @@
 // ============================================
 import { required } from '../dom';
 import { ROOT_FOLDER_ID } from './state';
-import { STATUS_KEY, DISCONNECTED, type SyncStatus } from '../sync/store';
-import { LARGE_DELETION_LIMIT } from '../sync/types';
+import { STATE_KEY, STATUS_KEY, DISCONNECTED, type SyncStatus } from '../sync/store';
+import { LARGE_DELETION_LIMIT, type SyncState } from '../sync/types';
 import type { RaindropMessage, RaindropReply } from '../sync/messages';
 import { showNotification, getFolderIconSvg, prepareFolderIcons, toastName } from './utils';
 import { getFolderIconName, setFixedFolderIcon, setUndoSyncHooks } from './storage';
@@ -22,6 +22,24 @@ export function isRaindropConnected() { return status.connected; }
 /** Linked top-level folder: sits in the synced group and has "Stop syncing". */
 export function isRaindropFolder(id: string) { return status.connected && status.linkedFolderIds.includes(id); }
 export function isRaindropUnsorted(id: string) { return status.connected && status.unsortedFolderId === id; }
+/**
+ * The Raindrop collection behind a synced folder (top-level or nested), or
+ * undefined for a local folder or one not created in Raindrop yet. Read from
+ * the saved sync state, which the background keeps up to date.
+ */
+export async function raindropCollectionIdOf(id: string): Promise<number | undefined> {
+  if (!status.connected) return undefined;
+  const state = (await chrome.storage.local.get(STATE_KEY))[STATE_KEY] as SyncState | undefined;
+  return state?.collections[id]?.remoteId;
+}
+
+/** Opens the folder's collection in the Raindrop web app, in a new tab. */
+export async function openFolderInRaindrop(id: string) {
+  const collectionId = await raindropCollectionIdOf(id);
+  if (collectionId === undefined) return;
+  await chrome.tabs.create({ url: `https://app.raindrop.io/my/${collectionId}` });
+}
+
 /** Unsorted and read-only collections: cannot be dragged, renamed or deleted. */
 export function isPinnedFolder(id: string) {
   return status.connected && (status.unsortedFolderId === id || Boolean(status.readOnlyFolderIds?.includes(id)));

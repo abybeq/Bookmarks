@@ -28,7 +28,7 @@ import { escapeHtml, showNotification, toastName, getFolderIconSvg, getIconSvg, 
 import { deleteHistoryUrl } from './search';
 import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, addFoldersToRaindrop, removeFolderFromRaindrop,
   deleteFoldersFromRaindrop, confirmRaindropDeletion, confirmUpload, countLinks, setFolderLinkedLocally,
-  syncedRootOf, syncedGroupEnd } from './raindrop';
+  syncedRootOf, syncedGroupEnd, raindropCollectionIdOf, openFolderInRaindrop } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
   getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
@@ -346,6 +346,11 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
     const itemId = contextMenuItemId;
     hideContextMenu();
     if (itemId) void addFolderToRaindrop(itemId);
+  });
+  required('context-raindrop-open').addEventListener('click', () => {
+    const itemId = contextMenuItemId;
+    hideContextMenu();
+    if (itemId) void openFolderInRaindrop(itemId);
   });
   required('context-raindrop-remove').addEventListener('click', async () => {
     const itemId = contextMenuItemId;
@@ -671,6 +676,10 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
   const isTopFolder = Boolean(item && !item.url && item.parentId === ROOT_FOLDER_ID && !isSearchMode && !isMultiSelect);
   raindropAddBtn.style.display = isTopFolder && isRaindropConnected() && !isRaindropFolder(itemId) ? 'flex' : 'none';
   raindropRemoveBtn.style.display = isTopFolder && isRaindropFolder(itemId) && !isRaindropUnsorted(itemId) ? 'flex' : 'none';
+  // Any synced folder, nested ones too, once its collection exists in Raindrop.
+  const raindropOpenBtn = required('context-raindrop-open');
+  const singleFolder = Boolean(!isHistory && item && !item.url && !isMultiSelect);
+  raindropOpenBtn.style.display = singleFolder && await raindropCollectionIdOf(itemId) !== undefined ? 'flex' : 'none';
 
   if (isHistory) {
     for (const button of contextMenu!.querySelectorAll<HTMLElement>('.context-menu-item')) {
@@ -740,6 +749,8 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
     deleteBtn.style.display = 'flex';
   }
 
+  updateMenuSeparators(contextMenu!);
+
   contextMenu!.style.left = `${x}px`;
   contextMenu!.style.top = `${y}px`;
   contextMenu!.classList.add('active');
@@ -750,6 +761,29 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
   }
   if (rect.bottom > window.innerHeight) {
     contextMenu!.style.top = `${window.innerHeight - rect.height - 10}px`;
+  }
+}
+
+/**
+ * Shows a line between two groups of a menu only when both groups have a
+ * visible item, so no line sits at the top, at the bottom or next to another
+ * line. Short menus (under 4 items) get no lines: they read fine as one list.
+ */
+const MENU_SEPARATOR_MIN_ITEMS = 4;
+function updateMenuSeparators(menu:HTMLElement) {
+  const children = Array.from(menu.children) as HTMLElement[];
+  const isShownItem = (el:HTMLElement) => el.classList.contains('context-menu-item') && el.style.display !== 'none';
+  const allowed = children.filter(isShownItem).length >= MENU_SEPARATOR_MIN_ITEMS;
+  let pending:HTMLElement | null = null;
+  let itemAbove = false;
+  for (const el of children) {
+    if (el.classList.contains('context-menu-separator')) {
+      el.style.display = 'none';
+      if (allowed && itemAbove) pending = el;
+    } else if (isShownItem(el)) {
+      if (pending) { pending.style.display = 'block'; pending = null; }
+      itemAbove = true;
+    }
   }
 }
 

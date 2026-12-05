@@ -56,13 +56,18 @@
 
   <!-- Context menu for right-click on cards -->
   <div class="context-menu" id="context-menu" role="menu">
+    <!-- Three groups: open, change, sync and delete. Lines between groups show
+         only in menus with 4 or more items (see updateMenuSeparators). -->
     <button class="context-menu-item" id="context-open-all" role="menuitem" tabindex="-1">Open all</button>
-    <button class="context-menu-item" id="context-create-folder" role="menuitem" tabindex="-1">Add folder</button>
+    <button class="context-menu-item" id="context-raindrop-open" role="menuitem" tabindex="-1">Open in Raindrop</button>
     <button class="context-menu-item" id="context-copy-link" role="menuitem" tabindex="-1">Copy link</button>
     <button class="context-menu-item" id="context-show-in-folder" role="menuitem" tabindex="-1">Show in folder</button>
+    <div class="context-menu-separator"></div>
+    <button class="context-menu-item" id="context-create-folder" role="menuitem" tabindex="-1">Add folder</button>
     <button class="context-menu-item" id="context-export" role="menuitem" tabindex="-1">Export</button>
     <button class="context-menu-item" id="context-edit" role="menuitem" tabindex="-1">Edit</button>
     <button class="context-menu-item" id="context-change-icon" role="menuitem" tabindex="-1">Change icon</button>
+    <div class="context-menu-separator"></div>
     <button class="context-menu-item" id="context-raindrop-add" role="menuitem" tabindex="-1">Sync</button>
     <button class="context-menu-item" id="context-raindrop-remove" role="menuitem" tabindex="-1">Stop syncing</button>
     <button class="context-menu-item context-menu-item-danger" id="context-delete" role="menuitem" tabindex="-1">Delete</button>
