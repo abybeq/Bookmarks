@@ -164,7 +164,7 @@ export async function confirmRaindropDeletion(folderIds: string[]): Promise<bool
   const titles = await Promise.all(folderIds.map(async id => (await chrome.bookmarks.get(id).catch(() => []))[0]?.title ?? ''));
   const links = (await Promise.all(folderIds.map(countLinks))).reduce((sum, count) => sum + count, 0);
   const one = folderIds.length === 1;
-  // Calm wording: the folder is not lost, it only stops syncing. The text
+  // Plain wording: the folder is not lost, it only stops syncing. The text
   // still says what happens in Raindrop, and that bookmarks can be restored
   // from Trash there.
   const bookmarks = `${links} bookmark${links === 1 ? '' : 's'}`;
@@ -177,8 +177,8 @@ export async function confirmRaindropDeletion(folderIds: string[]): Promise<bool
     icon: getFolderIconSvg(icon),
     title: one ? `Stop syncing ${toastName(titles[0])}?` : `Stop syncing ${folderIds.length} folders?`,
     text,
-    danger: 'Stop syncing',
-    calm: true
+    // Red like Delete in other dialogs: the collection is removed in Raindrop.
+    danger: 'Stop syncing'
   });
   return answer === 'danger';
 }
