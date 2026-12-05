@@ -49,8 +49,13 @@ export async function saveAuth(tokens: AuthTokens | null) {
 }
 
 export async function loadState(): Promise<SyncState> {
-  const value = (await chrome.storage.local.get(STATE_KEY))[STATE_KEY] as SyncState | undefined;
-  return value && value.version === 1 ? value : emptySyncState();
+  const value = (await chrome.storage.local.get(STATE_KEY))[STATE_KEY] as (SyncState & { ignored?: number[] }) | undefined;
+  if (!value || value.version !== 1) return emptySyncState();
+  // Earlier builds kept a list of collections hidden after "Keep in Raindrop".
+  // Now every Raindrop collection is shown, so that list is dropped and those
+  // collections come back as folders on the next sync.
+  delete value.ignored;
+  return value;
 }
 export async function saveState(state: SyncState | null) {
   if (state) await chrome.storage.local.set({ [STATE_KEY]: state });

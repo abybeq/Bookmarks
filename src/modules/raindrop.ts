@@ -10,7 +10,7 @@ import { required } from '../dom';
 import { STATUS_KEY, DISCONNECTED, type SyncStatus } from '../sync/store';
 import { LARGE_DELETION_LIMIT } from '../sync/types';
 import type { RaindropMessage, RaindropReply } from '../sync/messages';
-import { showNotification, getFolderIconSvg, prepareFolderIcons } from './utils';
+import { showNotification, getFolderIconSvg, prepareFolderIcons, toastName } from './utils';
 import { getFolderIconName, setFixedFolderIcon } from './storage';
 
 let status: SyncStatus = DISCONNECTED;
@@ -18,7 +18,7 @@ let onChange: (() => void) | null = null;
 
 export function getRaindropStatus() { return status; }
 export function isRaindropConnected() { return status.connected; }
-/** Linked top-level folder: sits in the synced group and has "Remove from Raindrop". */
+/** Linked top-level folder: sits in the synced group and has "Delete from Raindrop". */
 export function isRaindropFolder(id: string) { return status.connected && status.linkedFolderIds.includes(id); }
 export function isRaindropUnsorted(id: string) { return status.connected && status.unsortedFolderId === id; }
 /** Unsorted and read-only collections: cannot be dragged, renamed or deleted. */
@@ -156,24 +156,44 @@ export async function addFolderToRaindrop(folderId: string, { confirmed = false 
   if (!reply.ok) errorToast(reply.error, 'Could not add to Raindrop');
 }
 
-/** Stops syncing a top-level folder; Raindrop keeps the collection. Used by drag and drop. */
-export async function stopSyncingFolder(folderId: string) {
-  const reply = await send({ type: 'raindrop:unlink', folderId, deleteInRaindrop: false });
-  if (reply.ok) showNotification('Folder stopped syncing'); else errorToast(reply.error, 'Could not remove from Raindrop');
+/**
+ * Asks before folders leave the synced group, because their collections are
+ * then deleted in Raindrop. Returns true on "Delete".
+ */
+export async function confirmRaindropDeletion(folderIds: string[]): Promise<boolean> {
+  if (!folderIds.length) return true;
+  const titles = await Promise.all(folderIds.map(async id => (await chrome.bookmarks.get(id).catch(() => []))[0]?.title ?? ''));
+  const links = (await Promise.all(folderIds.map(countLinks))).reduce((sum, count) => sum + count, 0);
+  const one = folderIds.length === 1;
+  // "Its 3 bookmarks" / "Their 12 bookmarks"; nothing about Trash when empty.
+  const trash = links === 0 ? '' : ` ${one ? 'Its' : 'Their'} ${links} bookmark${links === 1 ? '' : 's'} will go to Raindrop Trash.`;
+  const icon = one ? getFolderIconName(folderIds[0]) : 'trash-can';
+  await prepareFolderIcons([icon]);
+  const answer = await askChoice({
+    icon: getFolderIconSvg(icon),
+    title: one ? `Delete ${toastName(titles[0])} from Raindrop?` : `Delete ${folderIds.length} folders from Raindrop?`,
+    text: `${one ? 'The folder stays' : 'The folders stay'} in your browser.${trash}`,
+    keep: 'Cancel',
+    danger: 'Delete'
+  });
+  return answer === 'danger';
 }
 
-export async function removeFolderFromRaindrop(folderId: string, title: string) {
-  await prepareFolderIcons([getFolderIconName(folderId)]);
-  const answer = await askChoice({
-    icon: getFolderIconSvg(getFolderIconName(folderId)),
-    title: `Remove ${title} from Raindrop?`,
-    text: 'The folder stays in your browser.',
-    keep: 'Keep in Raindrop',
-    danger: 'Delete in Raindrop'
-  });
-  if (!answer) return;
-  const reply = await send({ type: 'raindrop:unlink', folderId, deleteInRaindrop: answer === 'danger' });
-  if (!reply.ok) errorToast(reply.error, 'Could not remove from Raindrop');
+/** Deletes the collections of folders that left the synced group (after confirmRaindropDeletion). */
+export async function deleteFoldersFromRaindrop(folderIds: string[]) {
+  let failed: string | undefined | null = null;
+  for (const folderId of folderIds) {
+    const reply = await send({ type: 'raindrop:unlink', folderId });
+    if (!reply.ok) failed = reply.error;
+  }
+  if (failed !== null) errorToast(failed, 'Could not delete in Raindrop'); else showNotification('Deleted from Raindrop');
+}
+
+/** "Delete from Raindrop" in a synced folder's menu. */
+export async function removeFolderFromRaindrop(folderId: string) {
+  if (!await confirmRaindropDeletion([folderId])) return;
+  setFolderLinkedLocally(folderId, false);
+  await deleteFoldersFromRaindrop([folderId]);
 }
 
 async function askAboutLargeDeletion() {

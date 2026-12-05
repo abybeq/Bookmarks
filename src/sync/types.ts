@@ -93,14 +93,12 @@ export interface SyncState {
   version: 1;
   /** Local ids of linked top-level folders, including ones not created in Raindrop yet. */
   roots: string[];
-  /** Root collections the user unlinked. They are not brought back as new folders. */
-  ignored: number[];
   collections: Record<string, CollectionEntry>;
   raindrops: Record<string, RaindropEntry>;
 }
 
 export function emptySyncState(): SyncState {
-  return { version: 1, roots: [], ignored: [], collections: {}, raindrops: {} };
+  return { version: 1, roots: [], collections: {}, raindrops: {} };
 }
 
 /** Raindrop's built-in collection for bookmarks without a collection. */

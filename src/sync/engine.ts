@@ -157,6 +157,10 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
         collect(localNode);
       } else if (!localNode && !remoteGone && mode === 'full') {
         raindropDeletes += countRemoteDrops(entry.remoteId);
+      } else if (localNode && !remoteGone && entry.remoteParent === null && localNode.parentId !== rootFolderId && !entry.readOnly && entry.remoteId !== UNSORTED_ID) {
+        // A synced top-level folder moved into a local folder (for example in
+        // the browser's own bookmark manager) deletes its collection.
+        raindropDeletes += countRemoteDrops(entry.remoteId);
       }
     }
     const folders = colByRemote();
@@ -274,11 +278,11 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
     } else if (localMoved) {
       const place = localPlace(node);
       if (place === 'outside') {
-        if (entry.remoteParent === null) {
-          // A linked top-level folder moved into a local folder: keep Raindrop as is, just unlink.
-          state.ignored.push(col.id);
-        } else {
-          // A subfolder moved out of Raindrop: its bookmarks go to Trash.
+        // A folder moved out of the synced group, at any level: its collection
+        // is deleted and its bookmarks go to Raindrop Trash. The browser folder
+        // stays where it was put, as a local folder. Unsorted and shared
+        // collections cannot be deleted; they come back on the next full sync.
+        if (!col.readOnly && col.id !== UNSORTED_ID) {
           await tolerateGone(() => remote.deleteCollection(col.id));
           await wrote();
           deletedRemote.add(col.id);
@@ -313,7 +317,6 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
       if (known.has(col.id)) continue;
       let parentLocal: string;
       if (col.parentId === null || !remoteCols.has(col.parentId)) {
-        if (state.ignored.includes(col.id)) continue;
         parentLocal = rootFolderId;
       } else {
         const parent = known.get(col.parentId);

@@ -1931,3 +1931,10 @@ body.theme-picker-open .container {
   background-color: var(--bg-secondary);
   color: var(--text-primary);
 }
+
+/* The Raindrop question can open in the middle of a drop, while the dragged
+   row is still floating (z-index 10000). The dialog and its dimmed backdrop
+   sit above it, so the row never covers the question. */
+#choice-modal-overlay {
+  z-index: 10001;
+}

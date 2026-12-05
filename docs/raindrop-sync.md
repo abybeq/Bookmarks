@@ -8,7 +8,7 @@ Raindrop is the main copy. Each Raindrop root collection is a top-level folder i
 
 - Connecting adds every root collection as its own folder, plus Unsorted. Nothing is merged; a local folder with the same name stays separate.
 - Only top-level folders sync, with everything inside.
-- Dragging a folder from the local group into the synced group (or using **Add to Raindrop**) uploads it. Dragging a synced folder into the local group stops syncing it and Raindrop keeps the collection; a notice says so. **Remove from Raindrop** in the folder menu also offers "Delete in Raindrop".
+- Dragging a folder from the local group into the synced group (or using **Add to Raindrop**) uploads it. The extension works as a way to manage Raindrop: the synced group always shows every Raindrop collection. Dragging a synced folder into the local group (or into a local folder, or **Delete from Raindrop** in its menu) asks first, then deletes the collection in Raindrop; its bookmarks go to Raindrop Trash and the folder stays in the browser as a local folder. Cancel puts the folder back. Earlier builds could keep a collection in Raindrop while hiding it, which made a new collection each time the folder was dragged back up; that option is gone.
 - Uploading more than 50 bookmarks at once (by drag or Add to Raindrop) asks first.
 - Unsorted is pinned first with the inbox icon. It cannot be dragged, renamed, re-iconed or deleted, and folders cannot be dropped into it (Raindrop's Unsorted holds bookmarks only). Read-only shared collections are pinned the same way, and browser edits inside them are reverted.
 - A collection deleted in Raindrop deletes its browser folder. A bookmark or folder deleted in the browser goes to Raindrop's Trash. Trash is not shown.
@@ -17,7 +17,7 @@ Raindrop is the main copy. Each Raindrop root collection is a top-level folder i
 - Raindrop keeps links and subcollections as two separate lists. Each list's order syncs; how folders and links are mixed inside a browser folder stays in the browser.
 - Tags, notes, covers and highlights are not shown and are never overwritten: updates send only title, link, collection and order.
 
-Moves follow from the model: a bookmark or subfolder moved out of linked folders goes to Raindrop's Trash (in this UI that only happens through the breadcrumb or the browser's own bookmark manager); moved in, it is uploaded; between linked folders, it moves in Raindrop. A linked top-level folder moved into a local folder is unlinked and Raindrop keeps the collection. A subfolder dragged to the root becomes a root collection.
+Moves follow from the model: a bookmark or subfolder moved out of linked folders goes to Raindrop's Trash (in this UI that only happens through the breadcrumb or the browser's own bookmark manager); moved in, it is uploaded; between linked folders, it moves in Raindrop. A linked top-level folder moved into a local folder deletes its collection in Raindrop (more than 50 bookmarks wait for a yes). A subfolder dragged to the root becomes a root collection.
 
 Status: hovering the "N bookmarks" row shows "Synced 2m ago" and **Sync now** at its right end. "Sync failed", "Sign in to Raindrop" and "Sync paused" stay visible without hovering.
 

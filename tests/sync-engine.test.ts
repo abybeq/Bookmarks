@@ -198,19 +198,30 @@ describe('linking and unlinking folders', () => {
     expect(again.writes).toBe(0);
   });
 
-  it('unlinks without touching Raindrop and does not bring the collection back', async () => {
+  it('shows a collection again on the next sync after its folder was unlinked', async () => {
+    // The background deletes the collection when a folder leaves the synced
+    // group. If that delete did not happen, the collection is still shown:
+    // every Raindrop collection has a folder.
+    const design = remote.addCollection('Design');
+    remote.addDrop(design, 'A', 'https://a.example/');
+    await sync();
+    unlinkFolder(state, folder('Design').id);
+    await sync();
+    expect(local.titles(ROOT)).toEqual(['Unsorted', 'Design', 'Design']);
+    expect(remote.titlesIn(design)).toEqual(['A']);
+  });
+
+  it('does not upload an unlinked folder again', async () => {
     const design = remote.addCollection('Design');
     remote.addDrop(design, 'A', 'https://a.example/');
     await sync();
     const id = folder('Design').id;
-    const remoteId = unlinkFolder(state, id)!;
-    state.ignored.push(remoteId);
+    unlinkFolder(state, id);
+    await remote.deleteCollection(design); // what the background does
     await sync();
     expect(local.titles(ROOT)).toEqual(['Unsorted', 'Design']);
-    expect(remote.titlesIn(design)).toEqual(['A']);
-    await local.update(folder('A').id, { title: 'local only' });
-    await sync();
-    expect(remote.titlesIn(design)).toEqual(['A']);
+    expect(local.titles(id)).toEqual(['A']);
+    expect([...remote.collections.values()].map(col => col.title)).not.toContain('Design');
   });
 
   it('reverts browser edits inside a read-only collection', async () => {
@@ -236,17 +247,29 @@ describe('linking and unlinking folders', () => {
     expect(local.titles(folder('Icons').id)).toEqual(['Lucide']);
   });
 
-  it('unlinks a top-level folder dragged into a local folder, keeping Raindrop', async () => {
+  it('deletes the collection of a top-level folder dragged into a local folder', async () => {
     const design = remote.addCollection('Design');
     remote.addDrop(design, 'A', 'https://a.example/');
     await sync();
     const plain = await local.create({ parentId: ROOT, title: 'Plain' });
     await local.move(folder('Design').id, { parentId: plain.id });
-    await sync();
-    expect(remote.titlesIn(design)).toEqual(['A']);
-    expect(state.ignored).toContain(design);
+    await sync('push');
+    expect(remote.collections.has(design)).toBe(false);
+    expect(remote.trash.map(drop => drop.title)).toEqual(['A']);
     expect(local.titles(plain.id)).toEqual(['Design']);
-    expect(local.titles(ROOT)).not.toContain('Design');
+    expect(local.titles(folder('Design').id)).toEqual(['A']);
+    expect(linkedIds()).not.toContain(folder('Design').id);
+  });
+
+  it('asks before a moved top-level folder sends more than 50 bookmarks to Trash', async () => {
+    const big = remote.addCollection('Big');
+    for (let i = 0; i < 60; i++) remote.addDrop(big, `B${i}`, `https://b.example/${i}`);
+    await sync();
+    const plain = await local.create({ parentId: ROOT, title: 'Plain' });
+    await local.move(folder('Big').id, { parentId: plain.id });
+    const result = await sync();
+    expect(result.outcome).toBe('needs-confirm');
+    expect(remote.collections.has(big)).toBe(true);
   });
 
   it('turns a subfolder dragged to the root into a root collection', async () => {

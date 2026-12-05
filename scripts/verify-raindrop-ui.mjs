@@ -74,7 +74,7 @@ await shot('8-groups');
 const unsortedMenu = await menuItems(seeded.unsorted);
 check('Unsorted menu has no Rename, Change icon, Delete or Remove', !unsortedMenu.some(t => /Rename|Change icon|Delete|Remove/.test(t)), unsortedMenu);
 const linkedMenu = await menuItems(seeded.linked);
-check('synced folder menu has Remove from Raindrop', linkedMenu.includes('Remove from Raindrop'), linkedMenu);
+check('synced folder menu has Delete from Raindrop', linkedMenu.includes('Delete from Raindrop'), linkedMenu);
 const localMenu = await menuItems(seeded.local);
 check('local folder menu has Add to Raindrop', localMenu.includes('Add to Raindrop'), localMenu);
 
@@ -116,10 +116,21 @@ await drag(seeded.local, seeded.unsorted, 'after');
 check('small folder linked without a question', !(await page.$('#choice-modal-overlay.active')));
 check('link request reached the background', (await savedRoots()).includes(seeded.local), { roots: await savedRoots(), synced: await section('synced'), folders: await section('folders'), toast: await lastToast(), order: await page.evaluate(async () => (await chrome.bookmarks.getChildren('2')).map(n => n.title)) });
 
-// Synced folder dropped into the local group: sync stops, Raindrop keeps the collection.
+// Synced folder dropped into the local group: asks, then deletes the collection.
+const question = () => page.$eval('#choice-modal-overlay', el => el.classList.contains('active')
+  ? { title: document.getElementById('choice-modal-title').textContent, text: document.getElementById('choice-modal-description').textContent } : null).catch(() => null);
 await drag(seeded.linked, seeded.big, 'before');
-const toast = await lastToast();
-check('unlink notice shown', /stopped syncing/.test(toast), toast);
+const askedDelete = await question();
+check('moving a synced folder down asks before deleting', askedDelete?.title === 'Delete Design from Raindrop?' &&
+  askedDelete.text === 'The folder stays in your browser. Its 3 bookmarks will go to Raindrop Trash.', askedDelete);
+await shot('11-delete-question');
+await page.click('#choice-keep-btn').catch(() => {});
+await page.waitForTimeout(900);
+check('Cancel keeps the folder synced', (await section('synced')).includes(seeded.linked) && (await savedRoots()).includes(seeded.linked), await section('synced'));
+await drag(seeded.linked, seeded.big, 'before');
+await page.click('#choice-danger-btn').catch(() => {});
+await page.waitForTimeout(900);
+check('Delete moves the folder to the local group', (await section('folders')).includes(seeded.linked), await section('folders'));
 
 // Nothing goes above Unsorted, and folders cannot go inside it.
 await drag(seeded.local, seeded.unsorted, 'inside');

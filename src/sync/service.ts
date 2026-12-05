@@ -154,13 +154,15 @@ async function handle(message: RaindropMessage): Promise<RaindropReply> {
     case 'raindrop:unlink': {
       await enqueue(async () => {
         const state = await loadState();
+        // Taking a folder out of the synced group deletes its collection in
+        // Raindrop (bookmarks go to Raindrop Trash). The browser folder stays.
         const entry = state.collections[message.folderId];
-        if (entry && message.deleteInRaindrop) {
+        if (entry && (entry.readOnly || entry.remoteId === UNSORTED_ID)) throw new Error("This folder can't be removed");
+        if (entry) {
           try { await api.deleteCollection(entry.remoteId); }
           catch (error) { if (!(error instanceof RemoteNotFoundError)) throw error; }
         }
-        const remoteId = unlinkFolder(state, message.folderId);
-        if (remoteId !== null && !message.deleteInRaindrop) state.ignored.push(remoteId);
+        unlinkFolder(state, message.folderId);
         await saveState(state);
         await updateStatus({}, state);
       });

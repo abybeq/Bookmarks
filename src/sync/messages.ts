@@ -6,7 +6,7 @@ export type RaindropMessage =
   | { type: 'raindrop:sync'; reason: 'open' | 'manual' }
   | { type: 'raindrop:disconnect' }
   | { type: 'raindrop:link'; folderId: string }
-  | { type: 'raindrop:unlink'; folderId: string; deleteInRaindrop: boolean }
+  | { type: 'raindrop:unlink'; folderId: string }
   | { type: 'raindrop:resolve'; confirm: boolean };
 
 export interface RaindropReply { ok: boolean; error?: string }

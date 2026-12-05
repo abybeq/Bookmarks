@@ -137,12 +137,13 @@ try {
   await page.waitForSelector('.list-section[data-section="synced"]');
   await page.screenshot({ path: 'output/raindrop/live-root.png' });
 
-  // 10. Remove from Raindrop, keep the collection
-  await send({ type: 'raindrop:unlink', folderId: local.work, deleteInRaindrop: false });
-  check('kept collection still in Raindrop', (await call('GET', '/collections')).items.some(item => item._id === work?._id));
+  // 10. Taking a folder out of Raindrop deletes the collection, keeps the folder
+  await send({ type: 'raindrop:unlink', folderId: local.work });
+  check('collection deleted in Raindrop', !(await call('GET', '/collections')).items.some(item => item._id === work?._id));
+  check('folder kept in the browser with its bookmark', JSON.stringify(findLocal(await tree(), 'Local work')?.children?.map(n => n.title)) === JSON.stringify(['One']));
   check('folder no longer linked', !(await status()).linkedFolderIds.includes(local.work));
   await send({ type: 'raindrop:sync', reason: 'manual' });
-  check('kept collection not added back', (await tree()).filter(n => n.title === 'Local work').length === 1);
+  check('folder not uploaded again', !(await call('GET', '/collections')).items.some(item => item.title === 'Local work'));
 
   // 11. Collection deleted in Raindrop → folder deleted
   await call('DELETE', `/collection/${design._id}`);
@@ -173,7 +174,24 @@ try {
   check('dragged folder shown in the synced group', (await page.$$eval('.list-section[data-section="synced"] .list-item', rows => rows.map(r => r.dataset.itemId))).includes(dragged));
   await page.screenshot({ path: 'output/raindrop/live-dragged.png' });
 
-  // 13. A second sync writes nothing new
+  // 13. Dragging it back down asks, then deletes the collection
+  const droppedRow = await (await page.$(`.list-item[data-item-id="${dragged}"]`)).boundingBox();
+  const localRow = await (await page.$('.list-section[data-section="folders"] .list-item')).boundingBox();
+  await page.mouse.move(droppedRow.x + 60, droppedRow.y + droppedRow.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(droppedRow.x + 64, droppedRow.y + droppedRow.height / 2 + 6, { steps: 4 });
+  await page.mouse.move(localRow.x + 60, localRow.y + 3, { steps: 12 });
+  await sleep(200);
+  await page.mouse.up();
+  await sleep(500);
+  const asked = await page.$eval('#choice-modal-title', el => el.closest('.active') ? el.textContent : null).catch(() => null);
+  check('dragging down asks before deleting', asked === 'Delete Dragged in from Raindrop?', asked);
+  await page.click('#choice-danger-btn').catch(() => {});
+  await sleep(3000);
+  check('dragged-down folder deleted in Raindrop', !(await call('GET', '/collections')).items.some(item => item._id === draggedCollection?._id));
+  check('dragged-down folder kept locally', (await page.$$eval('.list-section[data-section="folders"] .list-item', rows => rows.map(r => r.dataset.itemId))).includes(dragged));
+
+  // 14. A second sync writes nothing new
   const snapshot = JSON.stringify(await tree());
   await send({ type: 'raindrop:sync', reason: 'manual' });
   check('second sync is stable', snapshot === JSON.stringify(await tree()));

@@ -27,7 +27,7 @@ import {
 import { escapeHtml, showNotification, toastName, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
 import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, removeFolderFromRaindrop,
-  stopSyncingFolder, confirmUpload, countLinks, setFolderLinkedLocally } from './raindrop';
+  deleteFoldersFromRaindrop, confirmRaindropDeletion, confirmUpload, countLinks, setFolderLinkedLocally } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
   getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
@@ -350,7 +350,7 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
     const itemId = contextMenuItemId;
     hideContextMenu();
     const item = itemId ? await getBookmarkById(itemId) : null;
-    if (item) await removeFolderFromRaindrop(item.id, item.title);
+    if (item) await removeFolderFromRaindrop(item.id);
   });
 
   // Open all menu item
@@ -2064,7 +2064,7 @@ function updateDrag(e:DragEvent) {
  * Returns null when the drop should not happen (cancelled upload, or folders into Unsorted).
  */
 async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, folderId:string) {
-  const plan = { link: [] as string[], unlink: [] as string[], unlinkedByMove: false };
+  const plan = { link: [] as string[], unlink: [] as string[] };
   if (!isRaindropConnected() || folderId !== ROOT_FOLDER_ID || target.classList.contains('breadcrumb-item')) return plan;
   const items = (await Promise.all(ids.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
   let upload = 0;
@@ -2078,8 +2078,8 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
       // Local items dropped into a synced folder get uploaded.
       for (const item of items) if (!isRaindropFolder(item.id)) upload += item.url ? 1 : await countLinks(item.id);
     } else {
-      // A synced folder dropped into a local folder stops syncing; sync itself unlinks it.
-      plan.unlinkedByMove = items.some(item => isRaindropFolder(item.id));
+      // A synced folder dropped into a local folder leaves Raindrop.
+      for (const item of items) if (isRaindropFolder(item.id)) plan.unlink.push(item.id);
     }
   } else {
     const group = target.closest<HTMLElement>('.list-section')?.dataset.section;
@@ -2090,14 +2090,16 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
     }
   }
   if (upload && !await confirmUpload(upload)) return null;
+  // Leaving the synced group deletes the collection in Raindrop, so it asks first.
+  if (!await confirmRaindropDeletion(plan.unlink)) return null;
   return plan;
 }
 
-function applyRaindropPlan(plan:{ link:string[]; unlink:string[]; unlinkedByMove:boolean }) {
+function applyRaindropPlan(plan:{ link:string[]; unlink:string[] }) {
   // Redraw the groups at once so the landing row is already in its new group.
   for (const id of plan.link) { setFolderLinkedLocally(id, true); void addFolderToRaindrop(id, { confirmed: true }); }
-  for (const id of plan.unlink) { setFolderLinkedLocally(id, false); void stopSyncingFolder(id); }
-  if (plan.unlinkedByMove) showNotification('Folder stopped syncing');
+  for (const id of plan.unlink) setFolderLinkedLocally(id, false);
+  if (plan.unlink.length) void deleteFoldersFromRaindrop(plan.unlink);
 }
 
 async function finishDrag(e:DragEvent) {
