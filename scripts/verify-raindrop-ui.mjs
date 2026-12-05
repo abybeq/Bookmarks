@@ -78,7 +78,7 @@ check('Unsorted menu has no Rename, Change icon, Delete or Remove', !unsortedMen
 const linkedMenu = await menuItems(seeded.linked);
 check('synced folder menu has Stop syncing', linkedMenu.includes('Stop syncing'), linkedMenu);
 const localMenu = await menuItems(seeded.local);
-check('local folder menu has Add to Raindrop', localMenu.includes('Add to Raindrop'), localMenu);
+check('local folder menu has Sync', localMenu.includes('Sync'), localMenu);
 
 // ---------- Delete key on Unsorted ----------
 await page.click(`.list-item[data-item-id="${seeded.unsorted}"]`, { modifiers: ['Meta'] });
@@ -175,6 +175,27 @@ const rootOrder = await page.evaluate(async () => (await chrome.bookmarks.getChi
 check('and in the browser it sits right after the synced folders',
   rootOrder.indexOf(seeded.sub) === Math.max(...syncedNow.filter(id => id !== seeded.sub).map(id => rootOrder.indexOf(id))) + 1, { rootOrder, syncedNow });
 await shot('12-breadcrumb-up');
+
+// ---------- More → Raindrop when connected: the bar stays, the menu sits on the button ----------
+await page.click('#more-toggle');
+await page.waitForTimeout(300);
+await page.click('#more-raindrop');
+await page.waitForTimeout(300);
+const placement = await page.evaluate(() => {
+  const menu = document.getElementById('raindrop-menu').getBoundingClientRect();
+  const button = document.getElementById('more-raindrop').getBoundingClientRect();
+  return { barOpen: document.getElementById('more-bar').hasAttribute('data-open'), menuOpen: document.getElementById('raindrop-menu').classList.contains('active'),
+    above: menu.bottom <= button.top, centerGap: Math.abs((menu.left + menu.width / 2) - (button.left + button.width / 2)) };
+});
+check('More stays open and the Raindrop menu opens above its button', placement.barOpen && placement.menuOpen && placement.above && placement.centerGap < 2, placement);
+await shot('13-raindrop-menu');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(200);
+const afterEscape = await page.evaluate(() => ({ barOpen: document.getElementById('more-bar').hasAttribute('data-open'),
+  menuOpen: document.getElementById('raindrop-menu').classList.contains('active'), focus: document.activeElement?.id }));
+check('Escape closes only the Raindrop menu', afterEscape.barOpen && !afterEscape.menuOpen && afterEscape.focus === 'more-raindrop', afterEscape);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(200);
 
 // ---------- Statuses that need attention stay visible ----------
 for (const [phase, expected] of [['error', 'Sync failedSync now'], ['signin', 'Sign in to Raindrop'], ['confirm', 'Sync pausedReview']]) {

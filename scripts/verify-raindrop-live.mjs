@@ -115,7 +115,7 @@ try {
   const order = findLocal(nodes, name('Design')).children.filter(n => n.url).map(n => n.title);
   check('Raindrop reorder reached the browser', JSON.stringify(order) === JSON.stringify(await titles(design._id)), { order, remote: await titles(design._id) });
 
-  // 6. Add to Raindrop
+  // 6. Sync a local folder
   started = Date.now();
   await send({ type: 'raindrop:link', folderId: local.work });
   report('add folder', Date.now() - started);

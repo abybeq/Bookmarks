@@ -174,7 +174,7 @@ export async function confirmUpload(count: number): Promise<boolean> {
   return answer === 'danger';
 }
 
-/** "Add to Raindrop" in a local folder's menu. */
+/** "Sync" in a local folder's menu. */
 export async function addFolderToRaindrop(folderId: string) {
   if (!await confirmUpload(await countLinks(folderId))) return;
   setFolderLinkedLocally(folderId, true);
