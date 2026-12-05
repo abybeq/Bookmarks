@@ -298,7 +298,7 @@ body.is-dragging * {
   flex-direction: column;
   width: 160px;
   background-color: var(--bg-primary);
-  border-radius: 20px;
+  border-radius: 21px;
   box-shadow: var(--shadow-menu-dialog);
   padding: 4px;
   opacity: 0;
