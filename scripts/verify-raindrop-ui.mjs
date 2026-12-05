@@ -119,7 +119,7 @@ check('link request reached the background', (await savedRoots()).includes(seede
 // Synced folder dropped into the local group: sync stops, Raindrop keeps the collection.
 await drag(seeded.linked, seeded.big, 'before');
 const toast = await lastToast();
-check('unlink notice shown', /no longer synced/.test(toast), toast);
+check('unlink notice shown', /stopped syncing/.test(toast), toast);
 
 // Nothing goes above Unsorted, and folders cannot go inside it.
 await drag(seeded.local, seeded.unsorted, 'inside');

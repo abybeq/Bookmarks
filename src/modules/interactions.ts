@@ -24,10 +24,10 @@ import {
   setInlineBookmarkTargetId, setInlineBookmarkParentId, setInlineBookmarkDraftUrl,
   setInlineBookmarkDraftTitle, resetInlineBookmarkState
 } from './state';
-import { escapeHtml, showNotification, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
+import { escapeHtml, showNotification, toastName, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
 import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, removeFolderFromRaindrop,
-  stopSyncingFolder, confirmUpload, countLinks } from './raindrop';
+  stopSyncingFolder, confirmUpload, countLinks, setFolderLinkedLocally } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
   getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
@@ -261,7 +261,7 @@ function setDeleteModalContent({ title, bookmarkCount, iconName }: {title:string
 }
 
 export async function openDeleteModal(itemId:string) {
-  if (isPinnedFolder(itemId)) { showNotification('This Raindrop folder cannot be deleted'); return; }
+  if (isPinnedFolder(itemId)) { showNotification('This folder can\'t be deleted'); return; }
   const item = await getBookmarkById(itemId);
   if (!item) return;
 
@@ -635,9 +635,9 @@ async function createFolderFromSelectedLinks() {
     if (renderItemsCallback) await renderItemsCallback();
     if (renderBreadcrumbCallback) await renderBreadcrumbCallback();
   }
-  if (failed) { showNotification('Could not move all items. Please try again.'); return; }
+  if (failed) { showNotification('Could not move all items'); return; }
   if (currentFolderId === parentId) enterInlineFolderRename(newFolder, { undoEnabled: false });
-  showNotification(`Created "${newFolder.title}"`);
+  showNotification(`Created "${toastName(newFolder.title)}"`);
 }
 
 export async function showContextMenu(x:number, y:number, itemId:string, anchorElement:HTMLElement | null = null) {
@@ -923,7 +923,7 @@ async function showFolderIconMenu(anchorRect:DOMRect, folderId:string) {
   try { await loadFolderIconCatalog(); } catch(error) {
     if(version===folderIconMenuVersion) {
       console.error('Could not load folder icons:',error);
-      showNotification('Could not load folder icons. Please try again.');
+      showNotification('Could not load icons');
     }
     return;
   } finally {
@@ -1300,7 +1300,7 @@ export async function moveFocusedItems(direction:number, focusedIds:string[], be
     return true;
   } catch(error) {
     console.error('Error moving selected items:',error);
-    showNotification('Could not move all items. Please try again.');
+    showNotification('Could not move all items');
     if(renderItemsCallback) await renderItemsCallback();
     if(currentFolderId===folderId && !isSearchMode) beforeAnimation?.();
     return false;
@@ -2094,9 +2094,10 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
 }
 
 function applyRaindropPlan(plan:{ link:string[]; unlink:string[]; unlinkedByMove:boolean }) {
-  for (const id of plan.link) void addFolderToRaindrop(id, { confirmed: true });
-  for (const id of plan.unlink) void stopSyncingFolder(id);
-  if (plan.unlinkedByMove) showNotification('Folder is no longer synced. Raindrop keeps the collection');
+  // Redraw the groups at once so the landing row is already in its new group.
+  for (const id of plan.link) { setFolderLinkedLocally(id, true); void addFolderToRaindrop(id, { confirmed: true }); }
+  for (const id of plan.unlink) { setFolderLinkedLocally(id, false); void stopSyncingFolder(id); }
+  if (plan.unlinkedByMove) showNotification('Folder stopped syncing');
 }
 
 async function finishDrag(e:DragEvent) {
@@ -2167,7 +2168,7 @@ async function finishDrag(e:DragEvent) {
     if (didMove) applyRaindropPlan(raindropPlan);
   } catch (error) {
     console.error('Error moving bookmarks:', error);
-    showNotification('Could not move all items. Please try again.');
+    showNotification('Could not move all items');
   } finally {
     const hiddenRows:HTMLElement[] = [];
     try {
@@ -2195,8 +2196,14 @@ async function finishDrag(e:DragEvent) {
       if (expandedMultiple) {
         await expandRenderedRows(session, hiddenRows);
       }
-      const destination = hiddenRows.find(row => row.dataset.itemId! === session.primaryId);
-      if (destination && !expandedMultiple) {
+      // A later redraw (for example the sync status arriving) can replace the row
+      // node; look it up again rather than flying to a detached node at (0, 0).
+      let destination = hiddenRows.find(row => row.dataset.itemId! === session.primaryId);
+      if (destination && !destination.isConnected) {
+        destination = itemsGrid.querySelector<HTMLElement>(`.list-item[data-item-id="${CSS.escape(session.primaryId)}"]`) ?? undefined;
+        if (destination) { destination.style.visibility = 'hidden'; hiddenRows.push(destination); }
+      }
+      if (destination?.isConnected && !expandedMultiple) {
         const actual = destination.getBoundingClientRect();
         const shown = session.preview.getBoundingClientRect();
         // A failed move lands back at the real, unchanged position.

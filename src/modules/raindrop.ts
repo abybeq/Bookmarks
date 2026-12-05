@@ -26,6 +26,15 @@ export function isPinnedFolder(id: string) {
   return status.connected && (status.unsortedFolderId === id || Boolean(status.readOnlyFolderIds?.includes(id)));
 }
 
+/**
+ * Moves a folder between the groups right away, before the background confirms.
+ * Without this the row would render in its old group first and jump a moment later.
+ */
+export function setFolderLinkedLocally(folderId: string, linked: boolean) {
+  const others = status.linkedFolderIds.filter(id => id !== folderId);
+  status = { ...status, linkedFolderIds: linked ? [...others, folderId] : others };
+}
+
 function applyStatus(next: SyncStatus) {
   status = next;
   setFixedFolderIcon(status.connected ? status.unsortedFolderId : undefined, 'inbox');
@@ -38,10 +47,16 @@ async function send(message: RaindropMessage): Promise<RaindropReply> {
     // No listener: the files on disk were updated, but the browser still runs the
     // old background script (or this tab belongs to an earlier load). A reload fixes it.
     if (/Receiving end does not exist|context invalidated/i.test(text)) {
-      return { ok: false, error: 'Reload the extension in chrome://extensions, then reopen this tab' };
+      return { ok: false, error: 'Reload the extension first' };
     }
     return { ok: false, error: text };
   }
+}
+
+/** Toasts hold about 30 characters. Longer error texts go to the console instead. */
+function errorToast(error: string | undefined, fallback: string) {
+  if (error && error.length > 30) console.warn('Raindrop:', error);
+  showNotification(error && error.length <= 30 ? error : fallback);
 }
 
 // ---------- Status at the right end of the "N bookmarks" row ----------
@@ -99,17 +114,17 @@ export function handleRaindropStatusClick(action: string | undefined) {
 async function connect() {
   showNotification('Connecting to Raindrop…');
   const reply = await send({ type: 'raindrop:connect' });
-  showNotification(reply.ok ? 'Connected to Raindrop' : reply.error || 'Could not connect to Raindrop');
+  if (reply.ok) showNotification('Connected to Raindrop'); else errorToast(reply.error, 'Could not connect to Raindrop');
 }
 
 async function syncNow() {
   const reply = await send({ type: 'raindrop:sync', reason: 'manual' });
-  if (!reply.ok) showNotification(reply.error || 'Sync failed');
+  if (!reply.ok) errorToast(reply.error, 'Sync failed');
 }
 
 async function disconnect() {
   const reply = await send({ type: 'raindrop:disconnect' });
-  showNotification(reply.ok ? 'Disconnected from Raindrop' : reply.error || 'Could not disconnect');
+  if (reply.ok) showNotification('Disconnected from Raindrop'); else errorToast(reply.error, 'Could not disconnect');
 }
 
 /** Links (not folders) inside a bookmark folder, all levels down. */
@@ -138,13 +153,13 @@ export async function confirmUpload(count: number): Promise<boolean> {
 export async function addFolderToRaindrop(folderId: string, { confirmed = false } = {}) {
   if (!confirmed && !await confirmUpload(await countLinks(folderId))) return;
   const reply = await send({ type: 'raindrop:link', folderId });
-  if (!reply.ok) showNotification(reply.error || 'Could not add to Raindrop');
+  if (!reply.ok) errorToast(reply.error, 'Could not add to Raindrop');
 }
 
 /** Stops syncing a top-level folder; Raindrop keeps the collection. Used by drag and drop. */
 export async function stopSyncingFolder(folderId: string) {
   const reply = await send({ type: 'raindrop:unlink', folderId, deleteInRaindrop: false });
-  showNotification(reply.ok ? 'Folder is no longer synced. Raindrop keeps the collection' : reply.error || 'Could not remove from Raindrop');
+  if (reply.ok) showNotification('Folder stopped syncing'); else errorToast(reply.error, 'Could not remove from Raindrop');
 }
 
 export async function removeFolderFromRaindrop(folderId: string, title: string) {
@@ -158,7 +173,7 @@ export async function removeFolderFromRaindrop(folderId: string, title: string) 
   });
   if (!answer) return;
   const reply = await send({ type: 'raindrop:unlink', folderId, deleteInRaindrop: answer === 'danger' });
-  if (!reply.ok) showNotification(reply.error || 'Could not remove from Raindrop');
+  if (!reply.ok) errorToast(reply.error, 'Could not remove from Raindrop');
 }
 
 async function askAboutLargeDeletion() {

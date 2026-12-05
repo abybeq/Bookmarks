@@ -369,12 +369,17 @@ export function showNotification(message: string) {
   }, 3500);
 }
 
+/** A name inside a toast, shortened so the whole message fits. */
+export function toastName(name: string, max = 20) {
+  return name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name;
+}
+
 export function showPasteNotification(title: string) {
-  showNotification(`Added "${title}"`);
+  showNotification(`Added "${toastName(title)}"`);
 }
 
 export function showExportNotification(folderName: string | null = null) {
-  showNotification(folderName ? `"${folderName}" exported` : 'Bookmarks exported');
+  showNotification(folderName ? `"${toastName(folderName)}" exported` : 'Bookmarks exported');
 }
 
 export function showImportNotification(count: number, isError = false) {

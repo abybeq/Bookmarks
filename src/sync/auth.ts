@@ -46,7 +46,7 @@ export async function signIn(): Promise<AuthTokens> {
   const error = params.get('error');
   if (error) throw new Error(error === 'access_denied' ? 'Access was not allowed' : `Raindrop sign-in failed: ${error}`);
   const code = params.get('code');
-  if (!code) throw new Error('Raindrop did not return a sign-in code');
+  if (!code) throw new Error('Sign-in failed');
   return toTokens(await post('/token', { code }));
 }
 

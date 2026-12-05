@@ -685,4 +685,4 @@ async function init() {
 }
 
 // Start the app
-void init().catch(error => { console.error('Startup failed:', error); document.body.style.visibility = ''; showNotification('Could not load bookmarks. Please reload.'); });
+void init().catch(error => { console.error('Startup failed:', error); document.body.style.visibility = ''; showNotification('Could not load bookmarks'); });
