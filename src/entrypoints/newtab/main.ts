@@ -546,6 +546,19 @@ async function reconcileNavigation() {
 // account from 9 s to 15 s, so these events redraw right away once, then at
 // most every 150 ms while they keep coming.
 const EXTERNAL_RENDER_GAP_MS = 150;
+// Raindrop status changes (a sync run finished, a folder changed group) redraw
+// the list, but never in the middle of a drag: rebuilding the rows under the
+// pointer dropped the drag now and then. The redraw waits until the drop is done.
+let raindropRenderTimer: ReturnType<typeof setTimeout> | null = null;
+function renderAfterRaindropChange() {
+  if (isDragging) {
+    raindropRenderTimer ??= setTimeout(() => { raindropRenderTimer = null; renderAfterRaindropChange(); }, 100);
+    return;
+  }
+  void renderItems();
+  void renderBreadcrumb();
+}
+
 let externalRenderTimer: ReturnType<typeof setTimeout> | null = null;
 let externalRenderPending = false;
 function renderAfterExternalChange() {
@@ -666,7 +679,7 @@ async function init() {
   initImportExport();
   initMoreMenu();
   // Raindrop: clouds on linked folders and the status line refresh when sync changes.
-  initRaindrop(() => { void renderItems(); void renderBreadcrumb(); });
+  initRaindrop(renderAfterRaindropChange);
 
   // Initialize modal listeners and bookmark listeners
   initModalEventListeners();

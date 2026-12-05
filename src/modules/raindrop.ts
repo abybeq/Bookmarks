@@ -267,12 +267,14 @@ export async function confirmUpload(count: number): Promise<boolean> {
   return answer === 'danger';
 }
 
-/** "Sync" in a local folder's menu. */
-export async function addFolderToRaindrop(folderId: string) {
-  if (!await confirmUpload(await countLinks(folderId))) return;
-  setFolderLinkedLocally(folderId, true);
-  onChange?.();
-  await addFoldersToRaindrop([folderId]);
+/** "Sync" in the menu, for one local folder or several selected ones. */
+export async function addFoldersFromMenu(folderIds: string[]) {
+  if (!folderIds.length) return;
+  const links = (await Promise.all(folderIds.map(countLinks))).reduce((sum, count) => sum + count, 0);
+  if (!await confirmUpload(links)) return;
+  for (const id of folderIds) setFolderLinkedLocally(id, true);
+  onChange?.(); // redraw now: the folders move to the synced group at once
+  await addFoldersToRaindrop(folderIds);
 }
 
 /** Starts syncing top-level folders (after confirmUpload). One toast for all. */
@@ -345,12 +347,12 @@ export async function deleteFoldersFromRaindrop(folderIds: string[], origins?: M
   if (failed !== null) groupChangeFailedToast('Could not stop syncing', failed); else showNotification(folderIds.length === 1 ? 'Folder stopped syncing' : 'Folders stopped syncing');
 }
 
-/** "Stop syncing" in a synced folder's menu. */
-export async function removeFolderFromRaindrop(folderId: string) {
-  if (!await confirmRaindropDeletion([folderId])) return;
-  setFolderLinkedLocally(folderId, false);
-  onChange?.(); // redraw now: the folder moves to the local group at once
-  await deleteFoldersFromRaindrop([folderId]);
+/** "Stop syncing" in the menu, for one synced folder or several selected ones. */
+export async function removeFoldersFromMenu(folderIds: string[]) {
+  if (!folderIds.length || !await confirmRaindropDeletion(folderIds)) return;
+  for (const id of folderIds) setFolderLinkedLocally(id, false);
+  onChange?.(); // redraw now: the folders move to the local group at once
+  await deleteFoldersFromRaindrop(folderIds);
 }
 
 async function askAboutLargeDeletion() {

@@ -26,7 +26,7 @@ import {
 } from './state';
 import { escapeHtml, showNotification, toastName, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
-import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, addFoldersToRaindrop, removeFolderFromRaindrop,
+import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFoldersFromMenu, addFoldersToRaindrop, removeFoldersFromMenu,
   deleteFoldersFromRaindrop, confirmRaindropDeletion, setFolderLinkedLocally,
   syncedRootOf, syncedGroupEnd, raindropCollectionIdOf, openFolderInRaindrop } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
@@ -341,11 +341,15 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
     if (closest(event.target, '.context-menu-item')) hideContextMenu();
   });
 
-  // Raindrop: link a local top-level folder, or remove a linked one.
-  required('context-raindrop-add').addEventListener('click', () => {
+  // Raindrop: link local top-level folders, or remove linked ones. With several
+  // rows selected, each button takes the selected folders it applies to.
+  required('context-raindrop-add').addEventListener('click', async () => {
     const itemId = contextMenuItemId;
     hideContextMenu();
-    if (itemId) void addFolderToRaindrop(itemId);
+    if (!itemId) return;
+    const { local } = await raindropMenuTargets(itemId);
+    if (local.length > 1) clearSelection();
+    await addFoldersFromMenu(local);
   });
   required('context-raindrop-open').addEventListener('click', () => {
     const itemId = contextMenuItemId;
@@ -355,8 +359,10 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
   required('context-raindrop-remove').addEventListener('click', async () => {
     const itemId = contextMenuItemId;
     hideContextMenu();
-    const item = itemId ? await getBookmarkById(itemId) : null;
-    if (item) await removeFolderFromRaindrop(item.id);
+    if (!itemId) return;
+    const { synced } = await raindropMenuTargets(itemId);
+    if (synced.length > 1) clearSelection();
+    await removeFoldersFromMenu(synced);
   });
 
   // Open all menu item
@@ -646,6 +652,25 @@ async function createFolderFromSelectedLinks() {
   showNotification(`Created "${toastName(newFolder.title)}"`);
 }
 
+/**
+ * The folders that Sync and Stop syncing in the menu act on: the clicked row,
+ * or every selected row when several are selected. Only top-level folders
+ * sync; Unsorted and read-only collections always stay synced.
+ */
+async function raindropMenuTargets(itemId: string) {
+  const ids = getSelectionSize() > 1 && hasSelection(itemId) ? getSelectedIdsArray() : [itemId];
+  const local: string[] = [];
+  const synced: string[] = [];
+  if (isSearchMode || !isRaindropConnected()) return { local, synced };
+  for (const id of ids) {
+    const item = await getBookmarkById(id);
+    if (!item || item.url || item.parentId !== ROOT_FOLDER_ID) continue;
+    if (!isRaindropFolder(id)) local.push(id);
+    else if (!isPinnedFolder(id)) synced.push(id);
+  }
+  return { local, synced };
+}
+
 export async function showContextMenu(x:number, y:number, itemId:string, anchorElement:HTMLElement | null = null) {
   hideContextMenu();
 
@@ -672,10 +697,11 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
   const deleteBtn = required('context-delete');
   const raindropAddBtn = required('context-raindrop-add');
   const raindropRemoveBtn = required('context-raindrop-remove');
-  // Only top-level folders sync with Raindrop; Unsorted always stays linked.
-  const isTopFolder = Boolean(item && !item.url && item.parentId === ROOT_FOLDER_ID && !isSearchMode && !isMultiSelect);
-  raindropAddBtn.style.display = isTopFolder && isRaindropConnected() && !isRaindropFolder(itemId) ? 'flex' : 'none';
-  raindropRemoveBtn.style.display = isTopFolder && isRaindropFolder(itemId) && !isRaindropUnsorted(itemId) ? 'flex' : 'none';
+  // Sync shows when the clicked folder (or any selected one) is local, Stop
+  // syncing when any is synced. A mixed selection shows both.
+  const raindropTargets = isHistory ? { local: [], synced: [] } : await raindropMenuTargets(itemId);
+  raindropAddBtn.style.display = raindropTargets.local.length ? 'flex' : 'none';
+  raindropRemoveBtn.style.display = raindropTargets.synced.length ? 'flex' : 'none';
   // Any synced folder, nested ones too, once its collection exists in Raindrop.
   const raindropOpenBtn = required('context-raindrop-open');
   const singleFolder = Boolean(!isHistory && item && !item.url && !isMultiSelect);

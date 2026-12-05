@@ -303,6 +303,68 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(300);
 check('Escape keeps Raindrop connected', (await page.evaluate(async () => (await chrome.storage.local.get('raindropStatus')).raindropStatus.connected)) === true);
 
+// ---------- Several folders selected: Sync and Stop syncing in one go ----------
+{
+  await page.evaluate(() => { location.hash = ''; });
+  const bulk = await page.evaluate(async () => {
+    const ids = [];
+    for (const title of ['Bulk A', 'Bulk B']) {
+      const folder = await chrome.bookmarks.create({ parentId: '2', title });
+      await chrome.bookmarks.create({ parentId: folder.id, title: `${title} link`, url: `https://bulk.test/${title.at(-1)}` });
+      ids.push(folder.id);
+    }
+    return ids;
+  });
+  await page.reload();
+  await page.waitForSelector(`.list-item[data-item-id="${bulk[1]}"]`);
+  // Rows are selected by dragging a box from the empty space beside them.
+  const selectBoth = async ids => {
+    const first = await (await page.$(`.list-item[data-item-id="${ids[0]}"]`)).boundingBox();
+    const last = await (await page.$(`.list-item[data-item-id="${ids[1]}"]`)).boundingBox();
+    await page.mouse.move(first.x - 24, first.y + first.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(first.x + 120, last.y + last.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+  };
+  const openMenuOn = async id => {
+    await page.click(`.list-item[data-item-id="${id}"]`, { button: 'right' });
+    return page.$$eval('#context-menu .context-menu-item', all => all.filter(i => i.style.display !== 'none').map(i => i.textContent));
+  };
+  await selectBoth(bulk);
+  const localMenu = await openMenuOn(bulk[0]);
+  check('two local folders: the menu has Sync', localMenu.includes('Sync') && !localMenu.includes('Stop syncing'), localMenu);
+  await page.click('#context-raindrop-add');
+  await page.waitForTimeout(150);
+  check('Sync moves both to the synced group at once', (await section('synced')).filter(id => bulk.includes(id)).length === 2, await section('synced'));
+  await page.waitForTimeout(800);
+  check('both start syncing', (await savedRoots()).filter(id => bulk.includes(id)).length === 2 && /Folders started syncing/.test(await lastToast()),
+    { roots: await savedRoots(), toast: await lastToast() });
+  await page.waitForTimeout(3600);
+
+  await selectBoth([bulk[1], seeded.big]);
+  const mixedMenu = await openMenuOn(bulk[1]);
+  check('a mixed selection shows both Sync and Stop syncing', mixedMenu.includes('Sync') && mixedMenu.includes('Stop syncing'), mixedMenu);
+  await page.keyboard.press('Escape'); // closes the menu
+  await page.keyboard.press('Escape'); // clears the selection
+  await page.waitForTimeout(200);
+
+  await selectBoth(bulk);
+  const syncedMenu = await openMenuOn(bulk[1]);
+  check('two synced folders: the menu has Stop syncing', syncedMenu.includes('Stop syncing') && !syncedMenu.includes('Sync'), syncedMenu);
+  await page.click('#context-raindrop-remove');
+  await page.waitForTimeout(300);
+  const askedStop = await question();
+  check('Stop syncing asks once for both', askedStop?.title === 'Stop syncing 2 folders?', askedStop);
+  await page.click('#choice-danger-btn').catch(() => {});
+  await page.waitForTimeout(150);
+  check('Stop syncing moves both to the local group at once', (await section('folders')).filter(id => bulk.includes(id)).length === 2, await section('folders'));
+  await page.waitForTimeout(800);
+  check('both stop syncing', !(await savedRoots()).some(id => bulk.includes(id)) && /Folders stopped syncing/.test(await lastToast()),
+    { roots: await savedRoots(), toast: await lastToast() });
+  await shot('15-bulk-stop-syncing');
+}
+
 // ---------- Statuses that need attention stay visible ----------
 for (const [phase, expected] of [['error', 'Sync failedSync now'], ['signin', 'Sign in to Raindrop'], ['confirm', 'Sync pausedReview']]) {
   await page.evaluate(async phase => {
