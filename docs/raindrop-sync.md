@@ -19,7 +19,7 @@ Raindrop is the main copy. Each Raindrop root collection is a top-level folder i
 
 Moves follow from the model: a bookmark or subfolder moved out of linked folders goes to Raindrop's Trash (in this UI that only happens through the breadcrumb or the browser's own bookmark manager); moved in, it is uploaded; between linked folders, it moves in Raindrop. A linked top-level folder moved into a local folder deletes its collection in Raindrop (more than 50 bookmarks wait for a yes). A subfolder dragged to the root becomes a root collection.
 
-Status: hovering the "N bookmarks" row shows "Synced 2m ago" and **Sync now** at its right end. "Sync failed", "Sign in to Raindrop" and "Sync paused" stay visible without hovering.
+Status: hovering the "N bookmarks" row shows "Synced 2m ago" at its right end; that text is the Sync now button and reads "Syncing…" while a sync runs. "Sync failed", "Sign in to Raindrop" and "Sync paused" stay visible without hovering.
 
 ## Disconnect
 

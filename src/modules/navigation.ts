@@ -116,7 +116,8 @@ export async function renderBreadcrumb() {
       const sync = isAtRoot ? getRaindropStatusView() : null;
       const syncHtml = sync ? `<span class="breadcrumb-sync"${sync.attention ? ' data-attention=""' : ''}>`
         + (sync.text ? `<span class="breadcrumb-sync-text"${sync.title ? ` title="${escapeHtml(sync.title)}"` : ''}>${escapeHtml(sync.text)}</span>` : '')
-        + (sync.button ? `<button type="button" class="breadcrumb-sync-button" data-action="${sync.button.action}">${escapeHtml(sync.button.label)}</button>` : '')
+        + (sync.button ? `<button type="button" class="breadcrumb-sync-button" data-action="${sync.button.action}"`
+          + `${sync.title && !sync.text ? ` title="${escapeHtml(sync.title)}"` : ''}${sync.button.disabled ? ' disabled' : ''}>${escapeHtml(sync.button.label)}</button>` : '')
         + '</span>' : '';
       return `<span class="breadcrumb-current${nonInteractiveClass}" data-folder-id="${item.id}">${escapeHtml(item.title)}</span>${syncHtml}`;
     }

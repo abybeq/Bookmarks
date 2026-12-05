@@ -90,8 +90,8 @@ function errorToast(error: string | undefined, fallback: string) {
 
 export interface RaindropStatusView {
   text: string;
-  /** Button label and what it does; no button while a sync runs. */
-  button?: { label: string; action: 'sync' | 'connect' | 'confirm' };
+  /** Button label and what it does. Disabled while a sync runs. */
+  button?: { label: string; action: 'sync' | 'connect' | 'confirm'; disabled?: boolean };
   title?: string;
   /** Shown without hovering. */
   attention: boolean;
@@ -109,23 +109,24 @@ export function timeAgo(timestamp: number, now = Date.now()) {
 export function getRaindropStatusView(): RaindropStatusView | null {
   if (!status.connected) return null;
   switch (status.phase) {
-    case 'syncing': return { text: 'Syncing…', attention: false };
+    // The time itself is the Sync now button; while it runs it reads "Syncing…".
+    case 'syncing': return { text: '', button: { label: 'Syncing…', action: 'sync', disabled: true }, attention: false };
     case 'signin': return { text: '', button: { label: 'Sign in to Raindrop', action: 'connect' }, attention: true };
     case 'confirm': return { text: 'Sync paused', title: 'Sync wants to delete many bookmarks',
       button: { label: 'Review', action: 'confirm' }, attention: true };
     case 'error': return { text: 'Sync failed', title: status.error, button: { label: 'Sync now', action: 'sync' }, attention: true };
     default: return {
-      text: status.lastSyncAt ? `Synced ${timeAgo(status.lastSyncAt)}` : '',
-      title: status.lastSyncAt ? new Date(status.lastSyncAt).toLocaleString() : undefined,
-      button: { label: 'Sync now', action: 'sync' }, attention: false
+      text: '',
+      title: status.lastSyncAt ? `Sync now. Last synced ${new Date(status.lastSyncAt).toLocaleString()}` : undefined,
+      button: { label: status.lastSyncAt ? `Synced ${timeAgo(status.lastSyncAt)}` : 'Sync now', action: 'sync' }, attention: false
     };
   }
 }
 
 /** Keeps "2m ago" current: called when the pointer enters the row. */
 export function refreshRaindropStatusTime(element: HTMLElement | null) {
-  const text = element?.querySelector('.breadcrumb-sync-text');
-  if (text && status.phase === 'idle' && status.lastSyncAt) text.textContent = `Synced ${timeAgo(status.lastSyncAt)}`;
+  const button = element?.querySelector('.breadcrumb-sync-button[data-action="sync"]:not(:disabled)');
+  if (button && status.phase === 'idle' && status.lastSyncAt) button.textContent = `Synced ${timeAgo(status.lastSyncAt)}`;
 }
 
 export function handleRaindropStatusClick(action: string | undefined) {

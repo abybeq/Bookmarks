@@ -66,9 +66,24 @@ check('status hidden without hover', (await page.$eval('.breadcrumb-sync', el =>
 await page.mouse.move(10, 10);
 await page.hover('.breadcrumb');
 await page.waitForTimeout(150);
-const hoverText = await page.$eval('.breadcrumb-sync', el => ({ opacity: getComputedStyle(el).opacity, text: el.textContent }));
-check('hover shows "Synced 2m ago" and Sync now', hoverText.opacity === '1' && hoverText.text === 'Synced 2m agoSync now', hoverText);
+const hoverText = await page.$eval('.breadcrumb-sync', el => ({ opacity: getComputedStyle(el).opacity, text: el.textContent,
+  isButton: el.querySelector('.breadcrumb-sync-button')?.textContent === 'Synced 2m ago' }));
+check('hover shows "Synced 2m ago" as the Sync now button', hoverText.opacity === '1' && hoverText.text === 'Synced 2m ago' && hoverText.isButton, hoverText);
+await page.hover('.breadcrumb-sync-button');
+await page.waitForTimeout(150);
 await shot('7-hover-status');
+await page.evaluate(async () => {
+  const { raindropStatus } = await chrome.storage.local.get('raindropStatus');
+  await chrome.storage.local.set({ raindropStatus: { ...raindropStatus, phase: 'syncing' } });
+});
+await page.waitForTimeout(300);
+const syncingView = await page.$eval('.breadcrumb-sync-button', el => ({ text: el.textContent, disabled: el.disabled }));
+check('while syncing the same button reads "Syncing…"', syncingView.text === 'Syncing…' && syncingView.disabled, syncingView);
+await page.evaluate(async () => {
+  const { raindropStatus } = await chrome.storage.local.get('raindropStatus');
+  await chrome.storage.local.set({ raindropStatus: { ...raindropStatus, phase: 'idle' } });
+});
+await page.waitForTimeout(300);
 await page.mouse.move(10, 600);
 await shot('8-groups');
 

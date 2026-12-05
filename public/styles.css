@@ -1929,10 +1929,16 @@ body.theme-picker-open .container {
   cursor: pointer;
 }
 
-.breadcrumb-sync-button:hover,
-.breadcrumb-sync-button:focus-visible {
+.breadcrumb-sync-button:not(:disabled):hover,
+.breadcrumb-sync-button:not(:disabled):focus-visible {
   background-color: var(--bg-secondary);
   color: var(--text-primary);
+}
+
+/* "Syncing…" sits in the same button, so the text does not jump; it just
+   does not react while the sync runs. */
+.breadcrumb-sync-button:disabled {
+  cursor: default;
 }
 
 /* The Raindrop question can open in the middle of a drop, while the dragged
