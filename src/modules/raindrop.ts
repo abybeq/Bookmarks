@@ -73,13 +73,50 @@ export async function syncedGroupEnd(): Promise<number> {
  * Moves a folder between the groups right away, before the background confirms.
  * Without this the row would render in its old group first and jump a moment later.
  */
-export function setFolderLinkedLocally(folderId: string, linked: boolean) {
-  const others = status.linkedFolderIds.filter(id => id !== folderId);
-  status = { ...status, linkedFolderIds: linked ? [...others, folderId] : others };
+export function setFolderLinkedLocally(folderId: string, linked: boolean, { noRequest = false } = {}) {
+  // noRequest: no message follows (the next push makes the change), so there
+  // is no answer to wait for; the change holds until the status agrees.
+  pendingGroups.set(folderId, { linked, settled: noRequest, at: Date.now() });
+  status = withPendingGroups(rawStatus);
+}
+
+// ---------- Group changes shown before the background confirms them ----------
+// The background writes its status after every sync run, and a run that was
+// already going when a folder changed group still lists the old groups. Taking
+// that status as is made the folder jump back for a moment and return later.
+// So the page keeps its own list of group changes and lays it over every status
+// until the background agrees, or until the request failed (then the folder
+// goes back and a toast says so).
+const pendingGroups = new Map<string, { linked: boolean; settled: boolean; at: number }>();
+let rawStatus: SyncStatus = DISCONNECTED;
+const PENDING_GROUP_MAX_MS = 60_000;
+
+function withPendingGroups(next: SyncStatus): SyncStatus {
+  if (!pendingGroups.size || !next.connected) return next;
+  const ids = next.linkedFolderIds.filter(id => pendingGroups.get(id)?.linked !== false);
+  for (const [id, change] of pendingGroups) if (change.linked && !ids.includes(id)) ids.push(id);
+  return { ...next, linkedFolderIds: ids };
+}
+
+/** The background answered a group change. On failure the folder goes back to its group. */
+function settleGroupChanges(folderIds: string[], ok: boolean) {
+  for (const id of folderIds) {
+    if (!ok) pendingGroups.delete(id);
+    else { const change = pendingGroups.get(id); if (change) change.settled = true; }
+  }
+  status = withPendingGroups(rawStatus);
+  if (!ok) onChange?.();
 }
 
 function applyStatus(next: SyncStatus) {
-  status = next;
+  rawStatus = next;
+  // Forget changes the background now agrees with (after it answered), and
+  // any that are a minute old in case an answer never came.
+  for (const [id, change] of pendingGroups) {
+    const agrees = next.linkedFolderIds.includes(id) === change.linked;
+    if ((change.settled && agrees) || Date.now() - change.at > PENDING_GROUP_MAX_MS || !next.connected) pendingGroups.delete(id);
+  }
+  status = withPendingGroups(next);
   setFixedFolderIcon(status.connected ? status.unsortedFolderId : undefined, 'inbox');
 }
 
@@ -100,6 +137,14 @@ async function send(message: RaindropMessage): Promise<RaindropReply> {
 function errorToast(error: string | undefined, fallback: string) {
   if (error && error.length > 30) console.warn('Raindrop:', error);
   showNotification(error && error.length <= 30 ? error : fallback);
+}
+
+/**
+ * A group change failed and the folder went back to its group. The toast says
+ * what failed and why in one line, so the jump back makes sense.
+ */
+function groupChangeFailedToast(action: string, error: string | undefined) {
+  showNotification(error ? `${action}: ${error}` : action);
 }
 
 // ---------- Status at the right end of the "N bookmarks" row ----------
@@ -235,9 +280,10 @@ export async function addFoldersToRaindrop(folderIds: string[]) {
   let failed: string | undefined | null = null;
   for (const folderId of folderIds) {
     const reply = await send({ type: 'raindrop:link', folderId });
+    settleGroupChanges([folderId], reply.ok);
     if (!reply.ok) failed = reply.error;
   }
-  if (failed !== null) errorToast(failed, 'Could not add to Raindrop');
+  if (failed !== null) groupChangeFailedToast('Could not start syncing', failed);
   else showNotification(folderIds.length === 1 ? 'Folder started syncing' : 'Folders started syncing');
 }
 
@@ -267,20 +313,38 @@ export async function confirmRaindropDeletion(folderIds: string[]): Promise<bool
   return answer === 'danger';
 }
 
+/** Puts a folder back at a spot read before it moved. */
+async function moveBack(folderId: string, origin: { parentId: string; index: number }) {
+  const [node] = await chrome.bookmarks.get(folderId).catch(() => []);
+  if (!node) return;
+  // Within one folder the browser counts the target index before taking the
+  // folder out, so moving it further down needs one more.
+  const index = node.parentId === origin.parentId && (node.index ?? 0) < origin.index ? origin.index + 1 : origin.index;
+  await chrome.bookmarks.move(folderId, { parentId: origin.parentId, index }).catch(() => {});
+}
+
 /** Deletes the collections of folders that left the synced group (after confirmRaindropDeletion). */
-export async function deleteFoldersFromRaindrop(folderIds: string[]) {
+export async function deleteFoldersFromRaindrop(folderIds: string[], origins?: Map<string, { parentId: string; index: number }>) {
   let failed: string | undefined | null = null;
   for (const folderId of folderIds) {
     const reply = await send({ type: 'raindrop:unlink', folderId });
-    if (!reply.ok) failed = reply.error;
+    if (!reply.ok) {
+      failed = reply.error;
+      // The folder still syncs, so it goes back to where it was before the drop
+      // (a dragged folder may now sit among local folders, or inside one).
+      const origin = origins?.get(folderId);
+      if (origin) await moveBack(folderId, origin);
+    }
+    settleGroupChanges([folderId], reply.ok);
   }
-  if (failed !== null) errorToast(failed, 'Could not stop syncing'); else showNotification(folderIds.length === 1 ? 'Folder stopped syncing' : 'Folders stopped syncing');
+  if (failed !== null) groupChangeFailedToast('Could not stop syncing', failed); else showNotification(folderIds.length === 1 ? 'Folder stopped syncing' : 'Folders stopped syncing');
 }
 
 /** "Stop syncing" in a synced folder's menu. */
 export async function removeFolderFromRaindrop(folderId: string) {
   if (!await confirmRaindropDeletion([folderId])) return;
   setFolderLinkedLocally(folderId, false);
+  onChange?.(); // redraw now: the folder moves to the local group at once
   await deleteFoldersFromRaindrop([folderId]);
 }
 
@@ -374,7 +438,11 @@ export function initRaindrop(refresh: () => void) {
       if (!status.connected) return;
       for (const id of change.link) setFolderLinkedLocally(id, true);
       for (const id of change.unlink) setFolderLinkedLocally(id, false);
-      void send({ type: 'raindrop:restore', ...change }).then(reply => { if (!reply.ok) errorToast(reply.error, 'Could not sync the undo'); });
+      onChange?.();
+      void send({ type: 'raindrop:restore', ...change }).then(reply => {
+        settleGroupChanges([...change.link, ...change.unlink], reply.ok);
+        if (!reply.ok) groupChangeFailedToast('Could not sync the undo', reply.error);
+      });
     }
   });
   required('raindrop-sync-now').addEventListener('click', () => void syncNow());

@@ -170,8 +170,24 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(900);
 check('Escape keeps the folder local', (await section('folders')).includes(seeded.big) && !(await savedRoots()).includes(seeded.big), await section('folders'));
 
-// Small local folder dropped after Unsorted: linked without a question.
+// Small local folder dropped after Unsorted: linked without a question. Meanwhile
+// a sync run that started earlier keeps writing the old groups (simulated here);
+// the folder must stay in the synced group the whole time, without jumping back.
+await page.evaluate(async () => {
+  const stale = (await chrome.storage.local.get('raindropStatus')).raindropStatus;
+  window.__staleWriter = setInterval(() => chrome.storage.local.set({ raindropStatus: { ...stale, lastSyncAt: Date.now() } }), 120);
+});
 await drag(seeded.local, seeded.unsorted, 'after');
+const groupSamples = [];
+for (let i = 0; i < 12; i++) { groupSamples.push((await section('synced')).includes(seeded.local)); await page.waitForTimeout(100); }
+await page.evaluate(() => clearInterval(window.__staleWriter));
+check('moved folder stays in the synced group while older statuses arrive', groupSamples.every(Boolean), groupSamples);
+// The background's own answer brings the right groups back into storage.
+await page.evaluate(async () => {
+  const state = (await chrome.storage.local.get('raindropState')).raindropState;
+  const current = (await chrome.storage.local.get('raindropStatus')).raindropStatus;
+  await chrome.storage.local.set({ raindropStatus: { ...current, linkedFolderIds: [...state.roots] } });
+});
 check('small folder linked without a question', !(await page.$('#choice-modal-overlay.active')));
 check('start-syncing toast shown', /Folder started syncing/.test(await lastToast()), await lastToast());
 check('link request reached the background', (await savedRoots()).includes(seeded.local), { roots: await savedRoots(), synced: await section('synced'), folders: await section('folders'), toast: await lastToast(), order: await page.evaluate(async () => (await chrome.bookmarks.getChildren('2')).map(n => n.title)) });
@@ -188,16 +204,29 @@ check('delete question has one button', !(await page.isVisible('#choice-keep-btn
 await page.mouse.click(40, 40); // outside the dialog
 await page.waitForTimeout(900);
 check('clicking outside keeps the folder synced', (await section('synced')).includes(seeded.linked) && (await savedRoots()).includes(seeded.linked), await section('synced'));
+// This test browser is not signed in, so the background cannot delete the
+// collection. That shows both halves: the folder moves down at once, then
+// comes back with a toast when the request fails. (The live script checks the
+// successful delete and its Undo against the real test account.)
+await page.evaluate(id => {
+  window.__seenInLocal = false;
+  const look = () => { if (document.querySelector(`.list-section[data-section="folders"] .list-item[data-item-id="${id}"]`)) window.__seenInLocal = true; };
+  window.__groupWatcher = new MutationObserver(look);
+  window.__groupWatcher.observe(document.body, { childList: true, subtree: true, attributes: true });
+}, seeded.linked);
+const rootIds = () => page.evaluate(async () => (await chrome.bookmarks.getChildren('2')).map(n => n.id));
+const orderBeforeDelete = await rootIds();
+await page.evaluate(() => { window.__moves = []; chrome.bookmarks.onMoved.addListener((id, info) => window.__moves.push({ id, ...info, t: performance.now() | 0 })); });
 await drag(seeded.linked, seeded.big, 'before');
 await page.click('#choice-danger-btn').catch(() => {});
 await page.waitForTimeout(900);
-check('Delete moves the folder to the local group', (await section('folders')).includes(seeded.linked), await section('folders'));
-await page.waitForTimeout(400);
-await page.evaluate(() => document.activeElement?.blur());
-await page.keyboard.press('Meta+z');
-await page.waitForTimeout(900);
-check('Undo puts the folder back into the synced group', (await section('synced')).includes(seeded.linked) && (await savedRoots()).includes(seeded.linked),
-  { synced: await section('synced'), roots: await savedRoots() });
+check('Delete moves the folder to the local group at once', await page.evaluate(() => { window.__groupWatcher.disconnect(); return window.__seenInLocal; }));
+check('a failed delete puts the folder back into the synced group', (await section('synced')).includes(seeded.linked) && (await savedRoots()).includes(seeded.linked),
+  { synced: await section('synced'), folders: await section('folders') });
+check('in the same spot as before the drag', JSON.stringify(await rootIds()) === JSON.stringify(orderBeforeDelete), { before: orderBeforeDelete, after: await rootIds(), moves: await page.evaluate(() => window.__moves) });
+check('and says why', (await lastToast()) === 'Could not stop syncing: Not signed in', await lastToast());
+check('the long toast is shown whole', await page.$eval('.paste-notification:last-of-type span', el => el.scrollWidth <= el.clientWidth + 1));
+await shot('11b-failed-delete-toast');
 
 // Nothing goes above Unsorted, and folders cannot go inside it.
 await drag(seeded.local, seeded.unsorted, 'inside');

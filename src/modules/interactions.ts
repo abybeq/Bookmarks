@@ -2104,7 +2104,7 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
   // toSyncedGroup: synced subfolders dropped on the root crumb. They stay in
   // Raindrop as top-level collections, so they belong at the end of the synced group.
   const plan = { link: [] as string[], unlink: [] as string[], leave: [] as string[], toSyncedGroup: [] as string[] };
-  if (!isRaindropConnected()) return plan;
+  if (!isRaindropConnected()) return { ...plan, origins: new Map<string, { parentId: string; index: number }>() };
   const items = (await Promise.all(ids.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
   let upload = 0;
   if (target.classList.contains('breadcrumb-item')) {
@@ -2125,7 +2125,7 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
     }
   } else if (folderId !== ROOT_FOLDER_ID) {
     // Inside a folder, every row and every folder target is on the same side.
-    return plan;
+    return { ...plan, origins: new Map<string, { parentId: string; index: number }>() };
   } else if (mode === 'inside') {
     const targetId = target.dataset.itemId!;
     if (isRaindropUnsorted(targetId) && items.some(item => !item.url)) {
@@ -2150,17 +2150,27 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
   if (upload && !await confirmUpload(upload)) return null;
   // Leaving the synced group deletes the collection in Raindrop, so it asks first.
   if (!await confirmRaindropDeletion([...plan.unlink, ...plan.leave])) return null;
-  return plan;
+  // Where each folder that stops syncing sits now. If the background cannot
+  // delete its collection, the folder goes back to this spot.
+  // Read from the browser itself: the cached copy of the tree can hold an
+  // older index after other moves.
+  const origins = new Map<string, { parentId: string; index: number }>();
+  for (const id of plan.unlink) {
+    const [node] = await chrome.bookmarks.get(id).catch(() => []);
+    if (node?.parentId !== undefined && node.index !== undefined) origins.set(id, { parentId: node.parentId, index: node.index });
+  }
+  return { ...plan, origins };
 }
 
 type RaindropPlan = NonNullable<Awaited<ReturnType<typeof planRaindropDrop>>>;
 
 function applyRaindropPlan(plan:RaindropPlan) {
   // Redraw the groups at once so the landing row is already in its new group.
-  for (const id of [...plan.link, ...plan.toSyncedGroup]) setFolderLinkedLocally(id, true);
+  for (const id of plan.link) setFolderLinkedLocally(id, true);
+  for (const id of plan.toSyncedGroup) setFolderLinkedLocally(id, true, { noRequest: true });
   if (plan.link.length) void addFoldersToRaindrop(plan.link);
   for (const id of plan.unlink) setFolderLinkedLocally(id, false);
-  if (plan.unlink.length) void deleteFoldersFromRaindrop(plan.unlink);
+  if (plan.unlink.length) void deleteFoldersFromRaindrop(plan.unlink, plan.origins);
   // Group changes that did not move a row in the browser still need an Undo.
   commitGroupChangeForUndo([...plan.link, ...plan.unlink]);
 }

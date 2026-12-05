@@ -697,8 +697,11 @@ body.is-dragging * {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
-  height: 40px;
+  padding: 8px 16px;
+  /* At least one line tall (40px); a long reason wraps onto a second line
+     instead of being cut off with "…". */
+  min-height: 40px;
+  box-sizing: border-box;
   background-color: var(--bg-secondary);
   border: none;
   border-radius: 9999px;
@@ -719,10 +722,12 @@ body.is-dragging * {
   color: var(--text-primary);
   font-size: 1rem;
   font-weight: 500;
-  white-space: nowrap;
-  max-width: 300px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.5;
+  text-align: center;
+  /* Names inside toasts are already shortened (toastName). Error reasons are
+     shown whole, so the toast grows up to 480px and then wraps. */
+  max-width: min(480px, calc(100vw - 64px));
+  overflow-wrap: anywhere;
 }
 
 /* Speed: the hover and keyboard-focus pills are positioned by these variables,
