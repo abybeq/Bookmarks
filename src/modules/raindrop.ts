@@ -11,8 +11,8 @@ import { ROOT_FOLDER_ID } from './state';
 import { STATE_KEY, STATUS_KEY, DISCONNECTED, type SyncStatus } from '../sync/store';
 import { LARGE_DELETION_LIMIT, type SyncState } from '../sync/types';
 import type { RaindropMessage, RaindropReply } from '../sync/messages';
-import { showNotification, getFolderIconSvg, prepareFolderIcons, toastName } from './utils';
-import { getFolderIconName, setFixedFolderIcon, setUndoSyncHooks } from './storage';
+import { showNotification, toastName } from './utils';
+import { setFixedFolderIcon, setUndoSyncHooks } from './storage';
 
 let status: SyncStatus = DISCONNECTED;
 let onChange: (() => void) | null = null;
@@ -210,9 +210,10 @@ export async function countLinks(id: string): Promise<number> {
 /** Uploading more than 50 bookmarks at once waits for a yes. Returns false when dismissed. */
 export async function confirmUpload(count: number): Promise<boolean> {
   if (count <= LARGE_DELETION_LIMIT) return true;
-  await prepareFolderIcons(['inbox']);
+  // Every Raindrop question shows the Raindrop logo, so it is clear at a
+  // glance which questions are about Raindrop.
   const answer = await askChoice({
-    icon: getFolderIconSvg('inbox'),
+    icon: RAINDROP_LOGO_SVG,
     title: `Upload ${count} bookmarks to Raindrop?`,
     text: 'They will be added to your Raindrop collections.',
     danger: 'Upload',
@@ -256,10 +257,8 @@ export async function confirmRaindropDeletion(folderIds: string[]): Promise<bool
   const text = links === 0
     ? (one ? 'It stays here and is removed from Raindrop.' : 'They stay here and are removed from Raindrop.')
     : `${one ? 'It stays' : 'They stay'} here. In Raindrop, ${one ? 'its' : 'their'} ${bookmarks} ${links === 1 ? 'moves' : 'move'} to Trash.`;
-  const icon = one ? getFolderIconName(folderIds[0]) : 'folder';
-  await prepareFolderIcons([icon]);
   const answer = await askChoice({
-    icon: getFolderIconSvg(icon),
+    icon: RAINDROP_LOGO_SVG,
     title: one ? `Stop syncing ${toastName(titles[0])}?` : `Stop syncing ${folderIds.length} folders?`,
     text,
     // Red like Delete in other dialogs: the collection is removed in Raindrop.
@@ -294,8 +293,7 @@ async function askAboutLargeDeletion() {
     : pending.inBrowser === 0
       ? 'They were deleted here and will go to Raindrop Trash. Keep them to bring them back.'
       : `${pending.inBrowser} were deleted in Raindrop and ${pending.inRaindrop} here.`;
-  await prepareFolderIcons(['trash-can']);
-  const answer = await askChoice({ icon: getFolderIconSvg('trash-can'), title: `Delete ${total} bookmarks?`, text, keep: 'Keep', danger: 'Delete' });
+  const answer = await askChoice({ icon: RAINDROP_LOGO_SVG, title: `Delete ${total} bookmarks?`, text, keep: 'Keep', danger: 'Delete' });
   if (!answer) return;
   await send({ type: 'raindrop:resolve', confirm: answer === 'danger' });
 }

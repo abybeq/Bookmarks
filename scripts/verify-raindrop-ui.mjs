@@ -40,6 +40,20 @@ await page.reload();
 await page.waitForSelector('.list-section[data-section="synced"]');
 await page.waitForTimeout(300);
 const shot = name => page.screenshot({ path: `output/raindrop/${name}.png` });
+// Every Raindrop question should show the Raindrop logo: record the icon each
+// time the question dialog opens (kept in sessionStorage across reloads).
+const watchQuestions = () => {
+  const overlay = document.getElementById('choice-modal-overlay');
+  if (!overlay) return;
+  new MutationObserver(() => {
+    if (!overlay.classList.contains('active')) return;
+    const list = JSON.parse(sessionStorage.getItem('questionIcons') || '[]');
+    list.push({ title: document.getElementById('choice-modal-title').textContent, logo: Boolean(document.querySelector('#choice-modal-icon svg.raindrop-logo')) });
+    sessionStorage.setItem('questionIcons', JSON.stringify(list));
+  }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+};
+await page.addInitScript(`document.addEventListener('DOMContentLoaded', ${watchQuestions.toString()})`);
+await page.evaluate(watchQuestions);
 const results = [];
 const check = (label, ok, detail) => { results.push({ label, ok: Boolean(ok), detail }); console.log(ok ? '✓' : '✗', label, ok ? '' : JSON.stringify(detail)); };
 const section = name => page.$$eval(`.list-section[data-section="${name}"] .list-item`, rows => rows.map(r => r.dataset.itemId));
@@ -267,6 +281,8 @@ check('disconnected: no synced group', !(await page.$('.list-section[data-sectio
 check('disconnected: no status', !(await page.$('.breadcrumb-sync')));
 
 await save('output/raindrop/ui-report.json', results);
+const questionIcons = await page.evaluate(() => JSON.parse(sessionStorage.getItem('questionIcons') || '[]')).catch(() => []);
+check('every Raindrop question shows the Raindrop logo', questionIcons.length >= 3 && questionIcons.every(q => q.logo), questionIcons);
 console.log(`${results.filter(r => r.ok).length}/${results.length} checks passed`);
 await context.close();
 process.exit(results.every(r => r.ok) ? 0 : 1);
