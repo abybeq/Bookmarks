@@ -146,7 +146,19 @@ async function handle(message: RaindropMessage): Promise<RaindropReply> {
     }
     case 'raindrop:disconnect': {
       await enqueue(async () => {
+        // Raindrop is the main copy, so its folders leave this browser on
+        // Disconnect and come back on the next sign-in (no duplicates). First
+        // send the last browser edits. If that fails for a reason other than
+        // sign-in, stop: removing the folders would lose those edits.
+        if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+        await run('push');
+        if ((await loadStatus()).phase === 'error') throw new Error('Could not sync first');
         connected = false;
+        const state = await loadState();
+        for (const folderId of state.roots) {
+          const [folder] = await chrome.bookmarks.get(folderId).catch(() => []);
+          if (folder && !folder.url && folder.parentId === ROOT_FOLDER_ID) await chrome.bookmarks.removeTree(folderId).catch(() => {});
+        }
         await chrome.alarms.clear(ALARM);
         await saveAuth(null);
         await saveState(null);

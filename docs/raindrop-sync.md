@@ -21,6 +21,10 @@ Moves follow from the model: a bookmark or subfolder moved out of linked folders
 
 Status: hovering the "N bookmarks" row shows "Synced 2m ago" and **Sync now** at its right end. "Sync failed", "Sign in to Raindrop" and "Sync paused" stay visible without hovering.
 
+## Disconnect
+
+Disconnect asks first ("Disconnect Raindrop?"), sends the last browser edits, then removes the synced folders from the browser; they stay in Raindrop and come back on the next sign-in, so reconnecting never makes duplicates. If that last sync fails (other than for sign-in), Disconnect stops and nothing is removed. Local folders are not touched.
+
 ## Undo and the groups
 
 - Undo puts items back where they were, in the same group. A deleted synced folder comes back in the synced group; a folder dragged up or down goes back to its old group, even when the drag did not change its place in the browser.

@@ -194,8 +194,16 @@ await page.waitForTimeout(200);
 const afterEscape = await page.evaluate(() => ({ barOpen: document.getElementById('more-bar').hasAttribute('data-open'),
   menuOpen: document.getElementById('raindrop-menu').classList.contains('active'), focus: document.activeElement?.id }));
 check('Escape closes only the Raindrop menu', afterEscape.barOpen && !afterEscape.menuOpen && afterEscape.focus === 'more-raindrop', afterEscape);
+await page.click('#more-raindrop');
+await page.waitForTimeout(300);
+await page.click('#raindrop-disconnect');
+await page.waitForTimeout(300);
+const askedDisconnect = await page.$eval('#choice-modal-overlay', el => el.classList.contains('active') ? [document.getElementById('choice-modal-title').textContent, document.getElementById('choice-modal-description').textContent] : null);
+check('Disconnect asks first and says folders stay in Raindrop', askedDisconnect?.[0] === 'Disconnect Raindrop?' && /stay in Raindrop/.test(askedDisconnect[1]), askedDisconnect);
+await shot('14-disconnect-question');
 await page.keyboard.press('Escape');
-await page.waitForTimeout(200);
+await page.waitForTimeout(300);
+check('Escape keeps Raindrop connected', (await page.evaluate(async () => (await chrome.storage.local.get('raindropStatus')).raindropStatus.connected)) === true);
 
 // ---------- Statuses that need attention stay visible ----------
 for (const [phase, expected] of [['error', 'Sync failedSync now'], ['signin', 'Sign in to Raindrop'], ['confirm', 'Sync pausedReview']]) {

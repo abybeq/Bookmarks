@@ -148,6 +148,14 @@ async function syncNow() {
 }
 
 async function disconnect() {
+  await prepareFolderIcons(['inbox']);
+  const answer = await askChoice({
+    icon: getFolderIconSvg('inbox'),
+    title: 'Disconnect Raindrop?',
+    text: 'Synced folders will be removed from this browser. They stay in Raindrop.',
+    danger: 'Disconnect'
+  });
+  if (answer !== 'danger') return;
   const reply = await send({ type: 'raindrop:disconnect' });
   if (reply.ok) showNotification('Disconnected from Raindrop'); else errorToast(reply.error, 'Could not disconnect');
 }

@@ -209,6 +209,21 @@ try {
   const snapshot = JSON.stringify(await tree());
   await send({ type: 'raindrop:sync', reason: 'manual' });
   check('second sync is stable', snapshot === JSON.stringify(await tree()));
+
+  // 16. Disconnect removes the synced folders and keeps local ones; signing in
+  // again brings each collection back once
+  const linkedNow = (await status()).linkedFolderIds ?? [];
+  const syncedTitles = (await tree()).filter(n => !n.url && linkedNow.includes(n.id)).map(n => n.title);
+  const disconnectReply = await send({ type: 'raindrop:disconnect' });
+  check('disconnect answered', disconnectReply?.ok, disconnectReply);
+  let rootTitles = (await tree()).map(n => n.title);
+  check('synced folders removed from the browser', !rootTitles.includes('Unsorted') && !rootTitles.includes('Dragged in'), rootTitles);
+  check('local folders kept', rootTitles.includes('Local work'), rootTitles);
+  check('collections still in Raindrop', (await call('GET', '/collections')).items.some(item => item.title === 'Dragged in'));
+  await page.evaluate(token => chrome.storage.local.set({ raindropAuth: { accessToken: token }, raindropStatus: { connected: true, phase: 'idle', linkedFolderIds: [] } }), token);
+  await send({ type: 'raindrop:sync', reason: 'manual' });
+  rootTitles = (await tree()).map(n => n.title);
+  check('signing in again brings each collection back once', syncedTitles.every(title => rootTitles.filter(t => t === title).length === 1), { syncedTitles, rootTitles });
 } finally {
   for (const id of createdCollections) await call('DELETE', `/collection/${id}`).catch(() => {});
   // Remove this run's bookmarks from Trash for good.
