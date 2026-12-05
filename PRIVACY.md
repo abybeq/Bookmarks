@@ -22,9 +22,19 @@ When you add a link, the extension may request that URL to read its page title. 
 
 When you choose Search, Chrome sends your query to the browser's default search provider. When you choose ChatGPT, the extension opens chat.com with your text in the URL to prefill the ChatGPT input without automatically submitting the message. When you open a bookmark, the browser connects to the destination website. These services have their own privacy policies.
 
+## Raindrop sync (optional)
+
+Raindrop sync is off until you choose More → Raindrop and connect your Raindrop.io account.
+
+While connected, the extension sends the titles, URLs and folder structure of the folders you sync to Raindrop.io, and copies your Raindrop collections into your browser's bookmarks. Synced folders are the Raindrop collections themselves and any top-level folder you choose to add to Raindrop. Bookmarks outside those folders are not sent. Deleting a synced bookmark in the browser moves it to Raindrop's Trash. Raindrop.io has its own privacy policy at https://help.raindrop.io/privacy.
+
+Signing in uses a small server operated by the developer at better-bookmarks-auth.abybeq.workers.dev (Cloudflare Workers). Raindrop's sign-in requires an application secret that cannot be stored in the extension, so this server holds that secret and exchanges Raindrop's one-time sign-in code, and later the refresh token, for access tokens. The server passes the tokens back to your browser and does not store them, your bookmarks or your account details. Cloudflare receives ordinary network-request information, including your IP address.
+
+Raindrop access tokens and the list linking your browser folders to Raindrop collections are saved in extension storage on your device. Disconnecting removes them; the folders and bookmarks stay in your browser and in Raindrop.
+
 ## Developer access and use
 
-The extension contains no developer-operated data collection endpoint, analytics SDK or advertising SDK. The developer does not receive your bookmarks, browsing history, search queries or imported files through the extension. Data is not sold or used for personalized advertising.
+The extension contains no developer-operated data collection endpoint, analytics SDK or advertising SDK. The Raindrop sign-in server described above handles sign-in codes and tokens only and keeps none of them. The developer does not receive your bookmarks, browsing history, search queries or imported files through the extension. Data is not sold or used for personalized advertising.
 
 The use of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including its Limited Use requirements. Data is used only to provide the extension's stated features.
 

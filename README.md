@@ -15,6 +15,7 @@ Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/
 - Pick a folder icon from 1,402 Font Awesome icons
 - Choose one of 15 color themes, each with a light and a dark variant
 - Undo bookmark changes made during the current session
+- Optional two-way sync with Raindrop.io: collections appear as folders next to your own
 
 ## Usage
 
@@ -42,6 +43,7 @@ The project uses [WXT](https://wxt.dev), [Svelte 5](https://svelte.dev) and Type
 
 - [Privacy policy](PRIVACY.md) explains how bookmarks, history, settings and website icons are handled.
 - [Third-party notices](THIRD_PARTY_NOTICES.md) list the bundled fonts, icons and libraries.
+- [Raindrop sync](docs/raindrop-sync.md) explains how sync decides what to send, delete and reorder.
 - [Architecture](docs/architecture.md), [performance](docs/performance.md) and [verification](docs/verification.md) describe how the extension is built and tested.
 - [Development notes](docs/development.md) cover the full check suite, Store packaging and browser tests (in Russian).
 

@@ -24,12 +24,15 @@ import {
   setInlineBookmarkTargetId, setInlineBookmarkParentId, setInlineBookmarkDraftUrl,
   setInlineBookmarkDraftTitle, resetInlineBookmarkState
 } from './state';
-import { escapeHtml, showNotification, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
+import { escapeHtml, showNotification, toastName, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
+import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFoldersFromMenu, addFoldersToRaindrop, removeFoldersFromMenu,
+  deleteFoldersFromRaindrop, confirmRaindropDeletion, setFolderLinkedLocally,
+  syncedRootOf, syncedGroupEnd, raindropCollectionIdOf, openFolderInRaindrop } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
   getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
-  getTotalBookmarkCount, isFolderOrDescendant, saveMoveForUndo,
+  getTotalBookmarkCount, isFolderOrDescendant, saveMoveForUndo, commitGroupChangeForUndo,
   saveCreateFolderFromSelectedForUndo, getFolderIconName, setFolderIconName, moveBookmark, createFolder
 } from './storage';
 
@@ -42,6 +45,7 @@ let deleteConfirmBtn:HTMLButtonElement;
 let itemsGrid:HTMLElement, breadcrumb:HTMLElement;
 let keyboardReorderActive = false;
 let folderIconMenu: HTMLElement | null = null;
+let raindropMenu: HTMLElement | null = null;
 let folderIconMenuItemId: string | null = null;
 let folderIconMenuAnchorRect: DOMRect | null = null;
 let folderIconMenuOriginalIconName: string | null = null;
@@ -80,8 +84,9 @@ export function initInteractionElements() {
   setContextMenu(required('context-menu'));
   setBodyContextMenu(required('body-context-menu'));
   folderIconMenu = required('folder-icon-menu');
+  raindropMenu = required('raindrop-menu');
 
-  [contextMenu, bodyContextMenu, folderIconMenu].forEach(bindMenuHighlights);
+  [contextMenu, bodyContextMenu, folderIconMenu, raindropMenu].forEach(bindMenuHighlights);
 }
 
 function ensureMenuHighlights(surface:HTMLElement | null) {
@@ -109,13 +114,16 @@ function showMenuHighlight(item:HTMLElement, kind:string, animate = true) {
 
   const surfaceRect = surface.getBoundingClientRect();
   const itemRect = item.getBoundingClientRect();
+  // A menu that is just opening is still drawn at scale(0.95). Screen rects include that
+  // scale, so convert them back to the menu's own size or the highlight lands off-center.
+  const scale = surface.offsetWidth > 0 && surfaceRect.width > 0 ? surfaceRect.width / surface.offsetWidth : 1;
   const startsFresh = !highlight.classList.contains('active');
   const shouldSnap = startsFresh || !animate;
   if (shouldSnap) highlight.classList.add('menu-highlight-reset');
 
-  highlight.style.width = `${itemRect.width}px`;
-  highlight.style.height = `${itemRect.height}px`;
-  highlight.style.transform = `translate3d(${itemRect.left - surfaceRect.left + surface.scrollLeft}px, ${itemRect.top - surfaceRect.top + surface.scrollTop}px, 0)`;
+  highlight.style.width = `${itemRect.width / scale}px`;
+  highlight.style.height = `${itemRect.height / scale}px`;
+  highlight.style.transform = `translate3d(${(itemRect.left - surfaceRect.left) / scale + surface.scrollLeft}px, ${(itemRect.top - surfaceRect.top) / scale + surface.scrollTop}px, 0)`;
 
   if (shouldSnap) {
     getComputedStyle(highlight).transform;
@@ -192,6 +200,8 @@ export function startInlineFolderCreate() {
 }
 
 export function startInlineFolderRename(folderId:string) {
+  // Raindrop's Unsorted and read-only collections keep their names.
+  if (isPinnedFolder(folderId)) return;
   getBookmarkById(folderId).then(folder => {
     if (!folder) return;
     enterInlineFolderRename(folder);
@@ -255,6 +265,7 @@ function setDeleteModalContent({ title, bookmarkCount, iconName }: {title:string
 }
 
 export async function openDeleteModal(itemId:string) {
+  if (isPinnedFolder(itemId)) { showNotification('This folder can\'t be deleted'); return; }
   const item = await getBookmarkById(itemId);
   if (!item) return;
 
@@ -280,7 +291,10 @@ export async function openDeleteModal(itemId:string) {
 }
 
 export async function openDeleteModalMultiple(itemIds:string[]) {
-  if (!itemIds || itemIds.length === 0) return;
+  // Unsorted and read-only Raindrop folders are skipped, never deleted.
+  itemIds = (itemIds ?? []).filter(id => !isPinnedFolder(id));
+  if (itemIds.length === 0) return;
+  if (itemIds.length === 1) return openDeleteModal(itemIds[0]);
 
   const items = (await Promise.all(itemIds.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
   if (items.length === 0) return;
@@ -323,9 +337,36 @@ export function initContextMenu(deleteItemFn:(id:string)=>Promise<boolean>, navi
     lastPointerPosition = { x: e.clientX, y: e.clientY };
   }, { passive: true });
 
-  for (const menu of [contextMenu, bodyContextMenu]) {
+  for (const menu of [contextMenu, bodyContextMenu, raindropMenu]) {
     menu?.addEventListener('keydown', handleContextMenuKeydown);
   }
+  raindropMenu?.addEventListener('click', event => {
+    if (closest(event.target, '.context-menu-item')) hideContextMenu();
+  });
+
+  // Raindrop: link local top-level folders, or remove linked ones. With several
+  // rows selected, each button takes the selected folders it applies to.
+  required('context-raindrop-add').addEventListener('click', async () => {
+    const itemId = contextMenuItemId;
+    hideContextMenu();
+    if (!itemId) return;
+    const { local } = await raindropMenuTargets(itemId);
+    if (local.length > 1) clearSelection();
+    await addFoldersFromMenu(local);
+  });
+  required('context-raindrop-open').addEventListener('click', () => {
+    const itemId = contextMenuItemId;
+    hideContextMenu();
+    if (itemId) void openFolderInRaindrop(itemId);
+  });
+  required('context-raindrop-remove').addEventListener('click', async () => {
+    const itemId = contextMenuItemId;
+    hideContextMenu();
+    if (!itemId) return;
+    const { synced } = await raindropMenuTargets(itemId);
+    if (synced.length > 1) clearSelection();
+    await removeFoldersFromMenu(synced);
+  });
 
   // Open all menu item
   required('context-open-all').addEventListener('click', async () => {
@@ -609,9 +650,28 @@ async function createFolderFromSelectedLinks() {
     if (renderItemsCallback) await renderItemsCallback();
     if (renderBreadcrumbCallback) await renderBreadcrumbCallback();
   }
-  if (failed) { showNotification('Could not move all items. Please try again.'); return; }
+  if (failed) { showNotification('Could not move all items'); return; }
   if (currentFolderId === parentId) enterInlineFolderRename(newFolder, { undoEnabled: false });
-  showNotification(`Created "${newFolder.title}"`);
+  showNotification(`Created "${toastName(newFolder.title)}"`);
+}
+
+/**
+ * The folders that Sync and Stop syncing in the menu act on: the clicked row,
+ * or every selected row when several are selected. Only top-level folders
+ * sync; Unsorted and read-only collections always stay synced.
+ */
+async function raindropMenuTargets(itemId: string) {
+  const ids = getSelectionSize() > 1 && hasSelection(itemId) ? getSelectedIdsArray() : [itemId];
+  const local: string[] = [];
+  const synced: string[] = [];
+  if (isSearchMode || !isRaindropConnected()) return { local, synced };
+  for (const id of ids) {
+    const item = await getBookmarkById(id);
+    if (!item || item.url || item.parentId !== ROOT_FOLDER_ID) continue;
+    if (!isRaindropFolder(id)) local.push(id);
+    else if (!isPinnedFolder(id)) synced.push(id);
+  }
+  return { local, synced };
 }
 
 export async function showContextMenu(x:number, y:number, itemId:string, anchorElement:HTMLElement | null = null) {
@@ -638,6 +698,17 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
   const editBtn = required('context-edit');
   const changeIconBtn = required('context-change-icon');
   const deleteBtn = required('context-delete');
+  const raindropAddBtn = required('context-raindrop-add');
+  const raindropRemoveBtn = required('context-raindrop-remove');
+  // Sync shows when the clicked folder (or any selected one) is local, Stop
+  // syncing when any is synced. A mixed selection shows both.
+  const raindropTargets = isHistory ? { local: [], synced: [] } : await raindropMenuTargets(itemId);
+  raindropAddBtn.style.display = raindropTargets.local.length ? 'flex' : 'none';
+  raindropRemoveBtn.style.display = raindropTargets.synced.length ? 'flex' : 'none';
+  // Any synced folder, nested ones too, once its collection exists in Raindrop.
+  const raindropOpenBtn = required('context-raindrop-open');
+  const singleFolder = Boolean(!isHistory && item && !item.url && !isMultiSelect);
+  raindropOpenBtn.style.display = singleFolder && await raindropCollectionIdOf(itemId) !== undefined ? 'flex' : 'none';
 
   if (isHistory) {
     for (const button of contextMenu!.querySelectorAll<HTMLElement>('.context-menu-item')) {
@@ -690,9 +761,11 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
     showInFolderBtn.style.display = 'none';
     exportBtn.style.display = 'none';
     editBtn.textContent = 'Rename';
-    editBtn.style.display = isSearchMode ? 'none' : 'flex';
-    changeIconBtn.style.display = isSearchMode ? 'none' : 'flex';
-    deleteBtn.style.display = 'flex';
+    // Unsorted (and read-only collections) stay as Raindrop has them.
+    const pinned = isPinnedFolder(itemId);
+    editBtn.style.display = isSearchMode || pinned ? 'none' : 'flex';
+    changeIconBtn.style.display = isSearchMode || pinned ? 'none' : 'flex';
+    deleteBtn.style.display = pinned ? 'none' : 'flex';
   } else {
     openAllBtn.style.display = 'none';
     createFolderBtn.style.display = 'none';
@@ -705,6 +778,8 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
     deleteBtn.style.display = 'flex';
   }
 
+  updateMenuSeparators(contextMenu!);
+
   contextMenu!.style.left = `${x}px`;
   contextMenu!.style.top = `${y}px`;
   contextMenu!.classList.add('active');
@@ -715,6 +790,29 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
   }
   if (rect.bottom > window.innerHeight) {
     contextMenu!.style.top = `${window.innerHeight - rect.height - 10}px`;
+  }
+}
+
+/**
+ * Shows a line between two groups of a menu only when both groups have a
+ * visible item, so no line sits at the top, at the bottom or next to another
+ * line. Short menus (under 4 items) get no lines: they read fine as one list.
+ */
+const MENU_SEPARATOR_MIN_ITEMS = 4;
+function updateMenuSeparators(menu:HTMLElement) {
+  const children = Array.from(menu.children) as HTMLElement[];
+  const isShownItem = (el:HTMLElement) => el.classList.contains('context-menu-item') && el.style.display !== 'none';
+  const allowed = children.filter(isShownItem).length >= MENU_SEPARATOR_MIN_ITEMS;
+  let pending:HTMLElement | null = null;
+  let itemAbove = false;
+  for (const el of children) {
+    if (el.classList.contains('context-menu-separator')) {
+      el.style.display = 'none';
+      if (allowed && itemAbove) pending = el;
+    } else if (isShownItem(el)) {
+      if (pending) { pending.style.display = 'block'; pending = null; }
+      itemAbove = true;
+    }
   }
 }
 
@@ -889,7 +987,7 @@ async function showFolderIconMenu(anchorRect:DOMRect, folderId:string) {
   try { await loadFolderIconCatalog(); } catch(error) {
     if(version===folderIconMenuVersion) {
       console.error('Could not load folder icons:',error);
-      showNotification('Could not load folder icons. Please try again.');
+      showNotification('Could not load icons');
     }
     return;
   } finally {
@@ -1050,6 +1148,19 @@ export async function showBodyContextMenu(x:number, y:number) {
   }
 }
 
+/** The Raindrop menu (Sync now, Disconnect) opens above its More bar button. */
+export function showRaindropMenu(anchor:HTMLElement, fromKeyboard:boolean) {
+  hideContextMenu();
+  if (!raindropMenu) return;
+  const rect = anchor.getBoundingClientRect();
+  raindropMenu.classList.add('active');
+  const menuRect = raindropMenu.getBoundingClientRect();
+  const left = Math.min(Math.max(8, rect.left + rect.width / 2 - menuRect.width / 2), window.innerWidth - menuRect.width - 8);
+  raindropMenu.style.left = `${left}px`;
+  raindropMenu.style.top = `${Math.max(8, rect.top - menuRect.height - 8)}px`;
+  if (fromKeyboard) focusFirstContextMenuItem(raindropMenu);
+}
+
 export function hideContextMenu() {
   folderIconMenuVersion++;
   folderIconMenuPending=false;
@@ -1067,6 +1178,11 @@ export function hideContextMenu() {
     resetMenuHighlights(bodyContextMenu);
     bodyContextMenu!.classList.remove('active');
     bodyContextMenu!.querySelectorAll<HTMLElement>('.context-menu-item').forEach(item => { item.tabIndex = -1; });
+  }
+  if (raindropMenu) {
+    resetMenuHighlights(raindropMenu);
+    raindropMenu.classList.remove('active');
+    raindropMenu.querySelectorAll<HTMLElement>('.context-menu-item').forEach(item => { item.tabIndex = -1; });
   }
   if (folderIconMenu) {
     resetMenuHighlights(folderIconMenu);
@@ -1090,6 +1206,7 @@ export function isContextMenuActive() {
     folderIconMenuPending ||
     contextMenu?.classList.contains('active') ||
     bodyContextMenu?.classList.contains('active') ||
+    raindropMenu?.classList.contains('active') ||
     folderIconMenu?.classList.contains('active')
   );
 }
@@ -1163,16 +1280,19 @@ export function setItemSelection(itemIds:string[]) {
 }
 
 export function reorderSelectedForKeyboard(items:chrome.bookmarks.BookmarkTreeNode[], selectedIds:string[], direction:number) {
-  const selected = new Set(selectedIds);
+  // Pinned folders never move; synced folders reorder only among themselves.
+  const selected = new Set(selectedIds.filter(id => !isPinnedFolder(id)));
   const reordered = [...items];
-  const itemTypes = ['folder', 'link'];
+  const itemTypes = ['synced', 'folder', 'link'];
+  const typeOf = (item:chrome.bookmarks.BookmarkTreeNode) =>
+    item.url ? 'link' : isPinnedFolder(item.id) ? 'pinned' : isRaindropFolder(item.id) ? 'synced' : 'folder';
 
   for (const type of itemTypes) {
     const positions:number[] = [];
     const typedItems:chrome.bookmarks.BookmarkTreeNode[] = [];
 
     reordered.forEach((item, index) => {
-      const itemType = item.url ? 'link' : 'folder';
+      const itemType = typeOf(item);
       if (itemType === type) {
         positions.push(index);
         typedItems.push(item);
@@ -1244,7 +1364,7 @@ export async function moveFocusedItems(direction:number, focusedIds:string[], be
     return true;
   } catch(error) {
     console.error('Error moving selected items:',error);
-    showNotification('Could not move all items. Please try again.');
+    showNotification('Could not move all items');
     if(renderItemsCallback) await renderItemsCallback();
     if(currentFolderId===folderId && !isSearchMode) beforeAnimation?.();
     return false;
@@ -1727,6 +1847,11 @@ async function returnDraggedItem() {
   const session = dragSession;
   if (!session || session.settling) return;
   beginDragSettlement(session);
+  await landBack(session);
+}
+
+/** Flies the dragged rows back to where they started (the session is already settling). */
+async function landBack(session:DragSession) {
   // Restore layout under the preview, without showing a second copy of the item.
   session.slot.remove();
   session.sources.forEach(row => {
@@ -1861,7 +1986,9 @@ export function handleDragStart(this:HTMLElement, e:DragEvent) {
   const rows = [...itemsGrid.querySelectorAll<HTMLElement>('.list-item.draggable')];
   const id = this.dataset.itemId!;
   const retainSelection = hasSelection(id);
-  const ids = hasSelection(id) && getSelectionSize() > 1 ? getSelectedIdsArray() : [id];
+  // Pinned rows (Raindrop's Unsorted) never move, even inside a multi-row drag.
+  const ids = (hasSelection(id) && getSelectionSize() > 1 ? getSelectedIdsArray() : [id]).filter(item => !isPinnedFolder(item));
+  if (!ids.length) { e.preventDefault(); return; }
   const sources = rows.filter(row => ids.includes(row.dataset.itemId!));
   const types = new Set(sources.map(row => row.dataset.type));
   if (!hasSelection(id)) clearSelection();
@@ -1982,16 +2109,95 @@ function updateDrag(e:DragEvent) {
     const y = e.clientY - rect.top;
     // Retain the active center target slightly beyond its entry boundaries.
     const edge = session.nesting ? 5 : 10;
-    if (row.dataset.type === 'folder' &&
+    // Raindrop's Unsorted stays first and holds links only: folders cannot go
+    // inside it, and nothing can be dropped above it.
+    const pinned = row.hasAttribute('data-pinned');
+    if (row.dataset.type === 'folder' && !(pinned && draggedItemType === 'folder') &&
         (draggedItemType === 'link' || y > edge && y < rect.height - edge)) {
       selectFolderTarget(row);
     } else if (row.dataset.type === draggedItemType) {
-      const position = y < rect.height / 2 ? 'before' : 'after';
+      const position = pinned || y >= rect.height / 2 ? 'after' : 'before';
       if (session.target !== row || session.mode !== position) requestDropIndicator(row, position);
     } else clearDragTarget();
   } else clearDragTarget();
 }
 
+
+/**
+ * What a drop means for Raindrop sync, decided before anything moves.
+ * Returns null when the drop should not happen (folders into Unsorted, or a
+ * cancelled Stop syncing question). Uploads do not ask: the drop is the answer.
+ */
+async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, folderId:string) {
+  // link / unlink: top-level folders entering / leaving the synced group.
+  // leave: synced subfolders moving out of Raindrop (sync deletes them).
+  // toSyncedGroup: synced subfolders dropped on the root crumb. They stay in
+  // Raindrop as top-level collections, so they belong at the end of the synced group.
+  const plan = { link: [] as string[], unlink: [] as string[], leave: [] as string[], toSyncedGroup: [] as string[] };
+  if (!isRaindropConnected()) return { ...plan, origins: new Map<string, { parentId: string; index: number }>() };
+  const items = (await Promise.all(ids.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
+  if (target.classList.contains('breadcrumb-item')) {
+    // A breadcrumb can take items to another side: up to the root, or into a
+    // folder on the other side. The same rules as rows apply.
+    const destId = target.dataset.folderId!;
+    const destSynced = destId !== ROOT_FOLDER_ID && await syncedRootOf(destId) !== null;
+    for (const item of items) {
+      if (item.parentId === destId) continue;
+      const fromSynced = await syncedRootOf(item.id) !== null;
+      if (destId === ROOT_FOLDER_ID) {
+        if (!item.url && fromSynced) plan.toSyncedGroup.push(item.id);
+      } else if (!destSynced && fromSynced && !item.url) {
+        plan.leave.push(item.id);
+      }
+    }
+  } else if (folderId !== ROOT_FOLDER_ID) {
+    // Inside a folder, every row and every folder target is on the same side.
+    return { ...plan, origins: new Map<string, { parentId: string; index: number }>() };
+  } else if (mode === 'inside') {
+    const targetId = target.dataset.itemId!;
+    if (isRaindropUnsorted(targetId) && items.some(item => !item.url)) {
+      showNotification('Unsorted holds bookmarks only');
+      return null;
+    }
+    // Local items dropped into a synced folder get uploaded by the next sync.
+    // A synced folder dropped into a local folder leaves Raindrop.
+    if (!isRaindropFolder(targetId)) {
+      for (const item of items) if (isRaindropFolder(item.id)) plan.unlink.push(item.id);
+    }
+  } else {
+    const group = target.closest<HTMLElement>('.list-section')?.dataset.section;
+    for (const item of items) {
+      if (item.url) continue;
+      if (group === 'synced' && !isRaindropFolder(item.id)) plan.link.push(item.id);
+      else if (group === 'folders' && isRaindropFolder(item.id)) plan.unlink.push(item.id);
+    }
+  }
+  // Leaving the synced group deletes the collection in Raindrop, so it asks first.
+  if (!await confirmRaindropDeletion([...plan.unlink, ...plan.leave])) return null;
+  // Where each folder that changes group sits now. If the background cannot
+  // start or stop syncing it, the folder goes back to this spot.
+  // Read from the browser itself: the cached copy of the tree can hold an
+  // older index after other moves.
+  const origins = new Map<string, { parentId: string; index: number }>();
+  for (const id of [...plan.link, ...plan.unlink]) {
+    const [node] = await chrome.bookmarks.get(id).catch(() => []);
+    if (node?.parentId !== undefined && node.index !== undefined) origins.set(id, { parentId: node.parentId, index: node.index });
+  }
+  return { ...plan, origins };
+}
+
+type RaindropPlan = NonNullable<Awaited<ReturnType<typeof planRaindropDrop>>>;
+
+function applyRaindropPlan(plan:RaindropPlan) {
+  // Redraw the groups at once so the landing row is already in its new group.
+  for (const id of plan.link) setFolderLinkedLocally(id, true);
+  for (const id of plan.toSyncedGroup) setFolderLinkedLocally(id, true, { noRequest: true });
+  if (plan.link.length) void addFoldersToRaindrop(plan.link, plan.origins);
+  for (const id of plan.unlink) setFolderLinkedLocally(id, false);
+  if (plan.unlink.length) void deleteFoldersFromRaindrop(plan.unlink, plan.origins);
+  // Group changes that did not move a row in the browser still need an Undo.
+  commitGroupChangeForUndo([...plan.link, ...plan.unlink]);
+}
 
 async function finishDrag(e:DragEvent) {
   if (!dragSession) return;
@@ -2002,7 +2208,12 @@ async function finishDrag(e:DragEvent) {
   const { ids, target, mode, folderId } = session;
   const targetId = target?.dataset.folderId! || target?.dataset.itemId!;
   if (!targetId || !mode) { await returnDraggedItem(); return; }
+  // Raindrop: dropping into the synced group (or a synced folder) uploads; dropping
+  // a synced folder into the other group stops syncing it (after a question).
+  // Settle first: the native dragend that follows must not return the rows meanwhile.
   beginDragSettlement(session);
+  const raindropPlan = await planRaindropDrop(ids, target!, mode, folderId);
+  if (!raindropPlan) { await landBack(session); return; }
   const landing = animateDragLanding(session,
     (mode === 'inside' ? target : session.slot).getBoundingClientRect(), mode === 'inside');
   let didMove = false;
@@ -2018,7 +2229,12 @@ async function finishDrag(e:DragEvent) {
       }
       if (!moves.length) return;
       await saveMoveForUndo(moves);
-      for (const id of moves) if (!await moveBookmark(id, { parentId: targetId })) throw new Error('Bookmark move failed');
+      for (const id of moves) {
+        // A synced subfolder taken up to the root lands at the end of the synced group.
+        const destination: chrome.bookmarks.MoveDestination = targetId === ROOT_FOLDER_ID && raindropPlan.toSyncedGroup.includes(id)
+          ? { parentId: targetId, index: await syncedGroupEnd() } : { parentId: targetId };
+        if (!await moveBookmark(id, destination)) throw new Error('Bookmark move failed');
+      }
       didMove = true;
     } else {
       const bookmarks = await getBookmarks(folderId);
@@ -2028,7 +2244,14 @@ async function finishDrag(e:DragEvent) {
       const index = remaining.findIndex(item => item.id === targetId);
       if (index < 0 || moving.length !== ids.length) return;
       remaining.splice(index + (mode === 'after' ? 1 : 0), 0, ...moving);
-      if (remaining.every((item, i) => item.id === bookmarks[i].id)) return;
+      if (remaining.every((item, i) => item.id === bookmarks[i].id)) {
+        // The groups are drawn from one browser list, so a folder can change group
+        // without changing its place in the browser. Sync still has to follow,
+        // and Undo has to be able to put it back.
+        await saveMoveForUndo([...raindropPlan.link, ...raindropPlan.unlink]);
+        applyRaindropPlan(raindropPlan);
+        return;
+      }
       await saveMoveForUndo(bookmarks.map(item => item.id));
       const order = bookmarks.map(item => item.id);
       // Move from later to earlier indices, avoiding Chrome's forward-index adjustment.
@@ -2048,9 +2271,10 @@ async function finishDrag(e:DragEvent) {
     // Reordering selected rows should keep them selected. Moving them into a
     // folder removes them from this list, so there is nothing here to retain.
     if (mode === 'inside' || !session.retainSelection) clearSelection();
+    if (didMove) applyRaindropPlan(raindropPlan);
   } catch (error) {
     console.error('Error moving bookmarks:', error);
-    showNotification('Could not move all items. Please try again.');
+    showNotification('Could not move all items');
   } finally {
     const hiddenRows:HTMLElement[] = [];
     try {
@@ -2078,8 +2302,14 @@ async function finishDrag(e:DragEvent) {
       if (expandedMultiple) {
         await expandRenderedRows(session, hiddenRows);
       }
-      const destination = hiddenRows.find(row => row.dataset.itemId! === session.primaryId);
-      if (destination && !expandedMultiple) {
+      // A later redraw (for example the sync status arriving) can replace the row
+      // node; look it up again rather than flying to a detached node at (0, 0).
+      let destination = hiddenRows.find(row => row.dataset.itemId! === session.primaryId);
+      if (destination && !destination.isConnected) {
+        destination = itemsGrid.querySelector<HTMLElement>(`.list-item[data-item-id="${CSS.escape(session.primaryId)}"]`) ?? undefined;
+        if (destination) { destination.style.visibility = 'hidden'; hiddenRows.push(destination); }
+      }
+      if (destination?.isConnected && !expandedMultiple) {
         const actual = destination.getBoundingClientRect();
         const shown = session.preview.getBoundingClientRect();
         // A failed move lands back at the real, unchanged position.

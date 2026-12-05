@@ -27,6 +27,7 @@ import {
   saveEditForUndo, getFolderIconName
 } from './storage';
 import { renderBreadcrumb } from './navigation';
+import { isRaindropFolder, isRaindropUnsorted, isPinnedFolder, getRaindropStatus } from './raindrop';
 
 // DOM elements
 let itemsGrid: HTMLElement | null = null;
@@ -71,8 +72,17 @@ export async function renderItems() {
   // Coalesce synchronous refresh requests before reading browser data.
   await Promise.resolve();
   if (!isCurrent()) return;
-  const bookmarks = await getBookmarks(folderId);
+  let bookmarks = await getBookmarks(folderId);
   if (!isCurrent()) return;
+
+  // Raindrop's Unsorted is pinned first in the synced group. Keeping it first in
+  // the browser too makes "drop after Unsorted" land at the top of the group.
+  const unsortedId = getRaindropStatus().connected ? getRaindropStatus().unsortedFolderId : undefined;
+  if (folderId === ROOT_FOLDER_ID && unsortedId && bookmarks[0]?.id !== unsortedId && bookmarks.some(item => item.id === unsortedId)) {
+    await chrome.bookmarks.move(unsortedId, { parentId: ROOT_FOLDER_ID, index: 0 }).catch(() => {});
+    bookmarks = await getBookmarks(folderId);
+    if (!isCurrent()) return;
+  }
 
   // Separate folders and links based on url property
   const folders = bookmarks.filter(item => !item.url);
@@ -86,6 +96,7 @@ export async function renderItems() {
 // ============================================
 
 export async function renderListView(folders: BookmarkNode[], links: BookmarkNode[], isCurrent = () => true) {
+  // `folders` is reassigned below when the root splits off its synced group.
   itemsGrid ??= document.getElementById('items-grid');
   if (!itemsGrid || !isCurrent()) return;
   const folderId = currentFolderId;
@@ -96,6 +107,24 @@ export async function renderListView(folders: BookmarkNode[], links: BookmarkNod
   const editId = inlineBookmarkMode === 'edit' ? inlineBookmarkTargetId : null;
   const empty = folderId === ROOT_FOLDER_ID && !folders.length && !links.length && !createFolderActive && !createBookmarkActive;
   const sections: ListSection[] = [];
+  // At the root, folders synced with Raindrop form their own group above the
+  // others, with Unsorted first. Dragging between the groups links or unlinks.
+  const atRoot = folderId === ROOT_FOLDER_ID;
+  const syncedFolders = atRoot ? folders.filter(item => isRaindropFolder(item.id))
+    .sort((a, b) => Number(isRaindropUnsorted(b.id)) - Number(isRaindropUnsorted(a.id))) : [];
+  if (syncedFolders.length) folders = folders.filter(item => !isRaindropFolder(item.id));
+  const folderRow = async (item: BookmarkNode): Promise<ListRow> => {
+    const [nestedCount, linkCount] = await Promise.all([getFolderDescendantCount(item.id), getLinkCountInFolder(item.id), iconsReady]);
+    return { id: item.id, type: 'folder' as const, title: item.title, pinned: atRoot && isPinnedFolder(item.id),
+      icon: getFolderIconSvg(getFolderIconName(item.id)), meta: nestedCount > 0 ? `${nestedCount} ⋅ ${linkCount}` : `${linkCount}` };
+  };
+  if (!empty && syncedFolders.length) {
+    sections.push({ id: 'synced', rows: await Promise.all(syncedFolders.map(item =>
+      renameId === item.id && !isPinnedFolder(item.id) ? iconsReady.then(() => ({
+        id: `inline:folder:${item.id}`, type: 'inline' as const, title: '', icon: '', meta: '',
+        html: renderInlineFolderInput({ mode: 'rename', value: inlineFolderDraft, folderId: item.id })
+      })) : folderRow(item))) });
+  }
   if (!empty && (folders.length || createFolderActive)) {
     const rows: ListRow[] = await Promise.all(folders.map(async item => {
       if (renameId === item.id) {
@@ -105,9 +134,7 @@ export async function renderListView(folders: BookmarkNode[], links: BookmarkNod
         html: renderInlineFolderInput({ mode: 'rename', value: inlineFolderDraft, folderId: item.id })
         };
       }
-      const [nestedCount, linkCount] = await Promise.all([getFolderDescendantCount(item.id), getLinkCountInFolder(item.id), iconsReady]);
-      return { id: item.id, type: 'folder' as const, title: item.title,
-        icon: getFolderIconSvg(getFolderIconName(item.id)), meta: nestedCount > 0 ? `${nestedCount} ⋅ ${linkCount}` : `${linkCount}` };
+      return folderRow(item);
     }));
     if (createFolderActive) rows.push({ id: `inline:folder:create:${folderId}`, type: 'inline', title: '', icon: '', meta: '',
       html: renderInlineFolderInput({ mode: 'create', value: inlineFolderDraft }) });

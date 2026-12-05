@@ -57,6 +57,7 @@ import {
 // Import import/export
 import { initImportExport, setImportExportCallbacks } from '../../modules/importExport';
 import { initMoreMenu } from '../../modules/moreMenu';
+import { initRaindrop, handleRaindropStatusClick, refreshRaindropStatusTime } from '../../modules/raindrop';
 
 // ============================================
 // DOM ELEMENTS
@@ -415,7 +416,14 @@ function initEventDelegation() {
   }, true);
 
   // Breadcrumb delegation
+  breadcrumb.addEventListener('pointerenter', () => refreshRaindropStatusTime(breadcrumb));
   breadcrumb.addEventListener('click', (e) => {
+    const syncButton = closest(e.target, '.breadcrumb-sync-button');
+    if (syncButton) {
+      handleRaindropStatusClick(syncButton.dataset.action);
+      return;
+    }
+    if (closest(e.target, '.breadcrumb-sync')) return;
     const breadcrumbItem = closest(e.target, '.breadcrumb-item');
     if (breadcrumbItem) {
       const folderId = breadcrumbItem.dataset.folderId!;
@@ -533,14 +541,42 @@ async function reconcileNavigation() {
   await renderBreadcrumb();
 }
 
+// Raindrop sync can create thousands of bookmarks in a row. Re-reading and
+// redrawing the page for each one slowed the first sync of a 3000-bookmark
+// account from 9 s to 15 s, so these events redraw right away once, then at
+// most every 150 ms while they keep coming.
+const EXTERNAL_RENDER_GAP_MS = 150;
+// Raindrop status changes (a sync run finished, a folder changed group) redraw
+// the list, but never in the middle of a drag: rebuilding the rows under the
+// pointer dropped the drag now and then. The redraw waits until the drop is done.
+let raindropRenderTimer: ReturnType<typeof setTimeout> | null = null;
+function renderAfterRaindropChange() {
+  if (isDragging) {
+    raindropRenderTimer ??= setTimeout(() => { raindropRenderTimer = null; renderAfterRaindropChange(); }, 100);
+    return;
+  }
+  void renderItems();
+  void renderBreadcrumb();
+}
+
+let externalRenderTimer: ReturnType<typeof setTimeout> | null = null;
+let externalRenderPending = false;
+function renderAfterExternalChange() {
+  if (externalRenderTimer) { externalRenderPending = true; return; }
+  void renderItems();
+  void renderBreadcrumb();
+  externalRenderTimer = setTimeout(function flush() {
+    if (!externalRenderPending) { externalRenderTimer = null; return; }
+    externalRenderPending = false;
+    if (!isDragging) { void renderItems(); void renderBreadcrumb(); }
+    externalRenderTimer = setTimeout(flush, EXTERNAL_RENDER_GAP_MS);
+  }, EXTERNAL_RENDER_GAP_MS);
+}
+
 function initBookmarkListeners() {
   // Listen for bookmark changes made outside the extension
-  chrome.bookmarks.onCreated.addListener((id, bookmark) => {
-    // Only refresh if the change is in the current folder or affects visible content
-    if (!isDragging) {
-      renderItems();
-      renderBreadcrumb();
-    }
+  chrome.bookmarks.onCreated.addListener(() => {
+    if (!isDragging) renderAfterExternalChange();
   });
 
   chrome.bookmarks.onRemoved.addListener(() => {
@@ -549,10 +585,7 @@ function initBookmarkListeners() {
 
   chrome.bookmarks.onChildrenReordered.addListener(() => { void renderItems(); void renderBreadcrumb(); });
   chrome.bookmarks.onImportEnded.addListener(() => { void renderItems(); void renderBreadcrumb(); });
-  chrome.bookmarks.onChanged.addListener((id, changeInfo) => {
-    renderItems();
-    renderBreadcrumb();
-  });
+  chrome.bookmarks.onChanged.addListener(() => renderAfterExternalChange());
 
   chrome.bookmarks.onMoved.addListener((id, moveInfo) => {
     // Drag settlement renders once after all native bookmark moves complete.
@@ -645,6 +678,8 @@ async function init() {
   initContextMenu(deleteItem, navigateToFolderWrapper, exitSearchModeWrapper);
   initImportExport();
   initMoreMenu();
+  // Raindrop: clouds on linked folders and the status line refresh when sync changes.
+  initRaindrop(renderAfterRaindropChange);
 
   // Initialize modal listeners and bookmark listeners
   initModalEventListeners();
@@ -675,4 +710,4 @@ async function init() {
 }
 
 // Start the app
-void init().catch(error => { console.error('Startup failed:', error); document.body.style.visibility = ''; showNotification('Could not load bookmarks. Please reload.'); });
+void init().catch(error => { console.error('Startup failed:', error); document.body.style.visibility = ''; showNotification('Could not load bookmarks'); });

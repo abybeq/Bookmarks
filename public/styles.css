@@ -126,7 +126,8 @@ body {
 }
 
 body.search-active #more-import,
-body.search-active #more-export {
+body.search-active #more-export,
+body.search-active #more-raindrop {
   display: none;
 }
 
@@ -297,9 +298,9 @@ body.is-dragging * {
   flex-direction: column;
   width: 160px;
   background-color: var(--bg-primary);
-  border-radius: 24px;
+  border-radius: 21px;
   box-shadow: var(--shadow-menu-dialog);
-  padding: 8px;
+  padding: 4px;
   opacity: 0;
   visibility: hidden;
   transform: scale(0.95);
@@ -373,8 +374,10 @@ body.is-dragging * {
   z-index: 1;
   height: 1px;
   background-color: var(--border-color);
-  margin: 8px -8px;
-  width: calc(100% + 16px);
+  /* 4px above and below; the sides cancel the menu's 4px padding so the
+     line runs from edge to edge. */
+  margin: 4px -4px;
+  width: calc(100% + 8px);
 }
 
 .folder-icon-menu {
@@ -477,6 +480,9 @@ body.is-dragging * {
   z-index: 1;
   width: 32px;
   height: 32px;
+  /* ~1,400 icons: let the browser skip drawing the ones scrolled out of view. */
+  content-visibility: auto;
+  contain-intrinsic-size: 32px 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -610,6 +616,9 @@ body.is-dragging * {
 
 .delete-modal-copy {
   width: 100%;
+  /* Extra room so the title and text do not run to the dialog's edges. */
+  padding: 0 12px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -648,6 +657,26 @@ body.is-dragging * {
   background-color: var(--bg-tertiary);
 }
 
+/* Two answers stacked, e.g. "Keep in Raindrop" above "Delete in Raindrop" */
+.modal-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-action-btn.btn-neutral {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.modal-action-btn.btn-neutral:hover,
+.modal-action-btn.btn-neutral:focus-visible,
+.modal-action-btn.btn-danger:focus-visible {
+  background-color: var(--bg-tertiary);
+  outline: none;
+}
+
 /* Modal variations */
 .modal-small {
   max-width: 280px;
@@ -671,8 +700,11 @@ body.is-dragging * {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
-  height: 40px;
+  padding: 8px 16px;
+  /* At least one line tall (40px); a long reason wraps onto a second line
+     instead of being cut off with "…". */
+  min-height: 40px;
+  box-sizing: border-box;
   background-color: var(--bg-secondary);
   border: none;
   border-radius: 9999px;
@@ -693,10 +725,12 @@ body.is-dragging * {
   color: var(--text-primary);
   font-size: 1rem;
   font-weight: 500;
-  white-space: nowrap;
-  max-width: 300px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.5;
+  text-align: center;
+  /* Names inside toasts are already shortened (toastName). Error reasons are
+     shown whole, so the toast grows up to 480px and then wraps. */
+  max-width: min(480px, calc(100vw - 64px));
+  overflow-wrap: anywhere;
 }
 
 /* Speed: the hover and keyboard-focus pills are positioned by these variables,
@@ -1865,5 +1899,69 @@ body.theme-picker-open .container {
 .search-favicon {
   opacity: 1;
   filter: none;
+  mix-blend-mode: normal;
+}
+
+/* Raindrop status at the right end of the "N bookmarks" row. Hidden until the
+   row is hovered or focused; problems that need the person stay visible. */
+.breadcrumb.breadcrumb-has-sync {
+  align-self: stretch;
+}
+
+.breadcrumb-sync {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  opacity: 0;
+}
+
+.breadcrumb:hover .breadcrumb-sync,
+.breadcrumb-sync:focus-within,
+.breadcrumb-sync[data-attention] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .breadcrumb-sync { opacity: 1; }
+}
+
+.breadcrumb-sync-button {
+  font: inherit;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.breadcrumb-sync-button:not(:disabled):hover,
+.breadcrumb-sync-button:not(:disabled):focus-visible {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* "Syncing…" sits in the same button, so the text does not jump; it just
+   does not react while the sync runs. */
+.breadcrumb-sync-button:disabled {
+  cursor: default;
+}
+
+/* The Raindrop question can open in the middle of a drop, while the dragged
+   row is still floating (z-index 10000). The dialog and its dimmed backdrop
+   sit above it, so the row never covers the question. */
+#choice-modal-overlay {
+  z-index: 10001;
+}
+
+/* The Raindrop logo keeps its own colours (other dialog icons are greyed by
+   the blend mode) and is drawn a little smaller so it weighs like them. */
+.delete-modal-icon svg.raindrop-logo {
+  width: 40px;
+  height: 40px;
   mix-blend-mode: normal;
 }

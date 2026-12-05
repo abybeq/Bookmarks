@@ -10,6 +10,6 @@
   </div>
 {:else}
   {#each model.sections as section (section.id)}
-    <div class="list-section" use:listRows={section.rows}></div>
+    <div class="list-section" data-section={section.id} use:listRows={section.rows}></div>
   {/each}
 {/if}

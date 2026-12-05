@@ -2,8 +2,14 @@ export type Bookmark = chrome.bookmarks.BookmarkTreeNode;
 export interface DeletedBookmark {
   id: string; parentId?: string; index?: number; title: string;
   url: string | null; children: DeletedBookmark[]; iconName?: string; restoredId?: string;
+  /** A top-level folder that was in the Raindrop synced group. */
+  linked?: boolean;
 }
-export interface OriginalLocation { id: string; originalParentId?: string; originalIndex?: number }
+export interface OriginalLocation {
+  id: string; originalParentId?: string; originalIndex?: number;
+  /** For top-level folders: whether it was in the Raindrop synced group before the move. */
+  linked?: boolean;
+}
 export type PendingUndoAction =
   | { type: 'delete'; items: DeletedBookmark[] }
   | { type: 'create'; items: { id: string; title: string }[] }

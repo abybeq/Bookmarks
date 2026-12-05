@@ -6,6 +6,8 @@ export interface ListRow {
   url?: string;
   meta: string;
   html?: string;
+  /** Stays in place: cannot be dragged (Raindrop's Unsorted, read-only collections). */
+  pinned?: boolean;
 }
 export interface ListSection { id: string; rows: ListRow[] }
 export interface SearchRowData {
