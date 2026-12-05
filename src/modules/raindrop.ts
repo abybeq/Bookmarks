@@ -159,7 +159,10 @@ export function handleRaindropStatusClick(action: string | undefined) {
 async function connect() {
   showNotification('Connecting to Raindrop…');
   const reply = await send({ type: 'raindrop:connect' });
-  if (reply.ok) showNotification('Connected to Raindrop'); else errorToast(reply.error, 'Could not connect to Raindrop');
+  if (reply.ok) showNotification('Connected to Raindrop');
+  // The reason is shown in full: a failed sign-in is rare, and without the
+  // reason nobody can tell which step broke.
+  else showNotification(reply.error ? `Could not connect to Raindrop: ${reply.error}` : 'Could not connect to Raindrop');
 }
 
 async function syncNow() {
