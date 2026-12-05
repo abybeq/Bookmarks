@@ -102,6 +102,9 @@ export async function renderBreadcrumb() {
 
   const path = await getBreadcrumbPath();
   if (!isCurrent()) return;
+  // A rename may have started while this redraw waited for bookmark data:
+  // redrawing now would throw away the open field and what was typed in it.
+  if (breadcrumb.querySelector<HTMLInputElement>('.breadcrumb-edit-input')?.dataset.folderId === folderId) return;
   breadcrumb.style.display = '';
   const isAtRoot = path.length === 1;
 
@@ -144,17 +147,21 @@ export function startInlineFolderEdit(element: HTMLElement, renderItems: RenderC
     input.className = 'breadcrumb-edit-input';
     input.dataset.folderId = folderId;
 
-    const resizeInput = () => {
-      input.style.width = '0';
-      input.style.width = `${input.scrollWidth}px`;
-    };
-
     element.replaceWith(input);
-    resizeInput();
+    // The field grows with its text through CSS (field-sizing: content). Sizing
+    // it by hand from scrollWidth left out the side padding, so the start of the
+    // name was cut off and the text jumped while typing.
+    if (!CSS.supports('field-sizing', 'content')) {
+      const resizeInput = () => {
+        const style = getComputedStyle(input);
+        input.style.width = '0';
+        input.style.width = `${input.scrollWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)}px`;
+      };
+      resizeInput();
+      input.addEventListener('input', resizeInput);
+    }
     input.focus();
     input.select();
-
-    input.addEventListener('input', resizeInput);
 
     const saveEdit = async () => {
       const newTitle = input.value.trim();

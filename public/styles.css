@@ -271,6 +271,7 @@ body.theme-picker-open .more-bar {
 
 .breadcrumb-edit-input {
   box-sizing: border-box;
+  field-sizing: content;
   flex-shrink: 0;
   min-width: calc(1ch + 0.9rem);
   max-width: 100%;
