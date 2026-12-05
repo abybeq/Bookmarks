@@ -114,13 +114,16 @@ function showMenuHighlight(item:HTMLElement, kind:string, animate = true) {
 
   const surfaceRect = surface.getBoundingClientRect();
   const itemRect = item.getBoundingClientRect();
+  // A menu that is just opening is still drawn at scale(0.95). Screen rects include that
+  // scale, so convert them back to the menu's own size or the highlight lands off-center.
+  const scale = surface.offsetWidth > 0 && surfaceRect.width > 0 ? surfaceRect.width / surface.offsetWidth : 1;
   const startsFresh = !highlight.classList.contains('active');
   const shouldSnap = startsFresh || !animate;
   if (shouldSnap) highlight.classList.add('menu-highlight-reset');
 
-  highlight.style.width = `${itemRect.width}px`;
-  highlight.style.height = `${itemRect.height}px`;
-  highlight.style.transform = `translate3d(${itemRect.left - surfaceRect.left + surface.scrollLeft}px, ${itemRect.top - surfaceRect.top + surface.scrollTop}px, 0)`;
+  highlight.style.width = `${itemRect.width / scale}px`;
+  highlight.style.height = `${itemRect.height / scale}px`;
+  highlight.style.transform = `translate3d(${(itemRect.left - surfaceRect.left) / scale + surface.scrollLeft}px, ${(itemRect.top - surfaceRect.top) / scale + surface.scrollTop}px, 0)`;
 
   if (shouldSnap) {
     getComputedStyle(highlight).transform;
