@@ -95,11 +95,20 @@ export interface SyncState {
   roots: string[];
   collections: Record<string, CollectionEntry>;
   raindrops: Record<string, RaindropEntry>;
+  /**
+   * Bookmarks this extension recently sent to Raindrop Trash, by browser id.
+   * If Undo brings such a bookmark back, sync moves the same Raindrop item out
+   * of Trash (tags and notes kept) instead of uploading a copy.
+   */
+  trashed?: Record<string, { remoteId: number; at: number }>;
 }
 
 export function emptySyncState(): SyncState {
   return { version: 1, roots: [], collections: {}, raindrops: {} };
 }
+
+/** How long sync remembers bookmarks it sent to Trash (Undo lasts 10 seconds). */
+export const TRASH_MEMORY_MS = 10 * 60_000;
 
 /** Raindrop's built-in collection for bookmarks without a collection. */
 export const UNSORTED_ID = -1;

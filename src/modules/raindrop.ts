@@ -7,11 +7,12 @@
 //   - the delete dialog layout for questions with two answers
 // ============================================
 import { required } from '../dom';
+import { ROOT_FOLDER_ID } from './state';
 import { STATUS_KEY, DISCONNECTED, type SyncStatus } from '../sync/store';
 import { LARGE_DELETION_LIMIT } from '../sync/types';
 import type { RaindropMessage, RaindropReply } from '../sync/messages';
 import { showNotification, getFolderIconSvg, prepareFolderIcons, toastName } from './utils';
-import { getFolderIconName, setFixedFolderIcon } from './storage';
+import { getFolderIconName, setFixedFolderIcon, setUndoSyncHooks } from './storage';
 
 let status: SyncStatus = DISCONNECTED;
 let onChange: (() => void) | null = null;
@@ -24,6 +25,30 @@ export function isRaindropUnsorted(id: string) { return status.connected && stat
 /** Unsorted and read-only collections: cannot be dragged, renamed or deleted. */
 export function isPinnedFolder(id: string) {
   return status.connected && (status.unsortedFolderId === id || Boolean(status.readOnlyFolderIds?.includes(id)));
+}
+
+/**
+ * The synced top-level folder that holds this item (or is it), else null.
+ * Walks up through the item's parents.
+ */
+export async function syncedRootOf(id: string): Promise<string | null> {
+  if (!status.connected) return null;
+  let current: string | undefined = id;
+  for (let depth = 0; current && depth < 100; depth++) {
+    if (status.linkedFolderIds.includes(current)) return current;
+    const [node]: chrome.bookmarks.BookmarkTreeNode[] = await chrome.bookmarks.get(current).catch(() => []);
+    if (!node?.parentId || node.parentId === ROOT_FOLDER_ID) return null;
+    current = node.parentId;
+  }
+  return null;
+}
+
+/** Browser index right after the last synced top-level folder: the end of the synced group. */
+export async function syncedGroupEnd(): Promise<number> {
+  const children = await chrome.bookmarks.getChildren(ROOT_FOLDER_ID);
+  let end = 0;
+  children.forEach((child, index) => { if (status.linkedFolderIds.includes(child.id)) end = index + 1; });
+  return end;
 }
 
 /**
@@ -149,10 +174,23 @@ export async function confirmUpload(count: number): Promise<boolean> {
   return answer === 'danger';
 }
 
-export async function addFolderToRaindrop(folderId: string, { confirmed = false } = {}) {
-  if (!confirmed && !await confirmUpload(await countLinks(folderId))) return;
-  const reply = await send({ type: 'raindrop:link', folderId });
-  if (!reply.ok) errorToast(reply.error, 'Could not add to Raindrop');
+/** "Add to Raindrop" in a local folder's menu. */
+export async function addFolderToRaindrop(folderId: string) {
+  if (!await confirmUpload(await countLinks(folderId))) return;
+  setFolderLinkedLocally(folderId, true);
+  onChange?.();
+  await addFoldersToRaindrop([folderId]);
+}
+
+/** Starts syncing top-level folders (after confirmUpload). One toast for all. */
+export async function addFoldersToRaindrop(folderIds: string[]) {
+  let failed: string | undefined | null = null;
+  for (const folderId of folderIds) {
+    const reply = await send({ type: 'raindrop:link', folderId });
+    if (!reply.ok) failed = reply.error;
+  }
+  if (failed !== null) errorToast(failed, 'Could not add to Raindrop');
+  else showNotification(folderIds.length === 1 ? 'Folder started syncing' : 'Folders started syncing');
 }
 
 /**
@@ -283,6 +321,17 @@ export async function onRaindropButton(anchor: HTMLElement, fromKeyboard: boolea
 
 export function initRaindrop(refresh: () => void) {
   onChange = refresh;
+  // Undo puts synced folders back into the synced group and lets sync take
+  // the same Raindrop items out of Trash instead of uploading copies.
+  setUndoSyncHooks({
+    isLinkedRoot: isRaindropFolder,
+    afterUndo: change => {
+      if (!status.connected) return;
+      for (const id of change.link) setFolderLinkedLocally(id, true);
+      for (const id of change.unlink) setFolderLinkedLocally(id, false);
+      void send({ type: 'raindrop:restore', ...change }).then(reply => { if (!reply.ok) errorToast(reply.error, 'Could not sync the undo'); });
+    }
+  });
   required('raindrop-sync-now').addEventListener('click', () => void syncNow());
   required('raindrop-disconnect').addEventListener('click', () => void disconnect());
 

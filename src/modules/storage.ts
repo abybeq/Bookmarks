@@ -149,7 +149,8 @@ export async function moveBookmark(id: string, destination: chrome.bookmarks.Mov
     if (pending) {
       const previous = (await chrome.bookmarks.get(id))[0];
       if (!previous) throw new Error('Bookmark no longer exists');
-      pending.item = {id,originalParentId:previous.parentId,originalIndex:previous.index};
+      // Keep the rest of the saved item, such as which Raindrop group it was in.
+      pending.item = {...pending.item,originalParentId:previous.parentId,originalIndex:previous.index};
     }
     const node = await chrome.bookmarks.move(id, destination);
     invalidateBookmarkSnapshot();
@@ -176,6 +177,33 @@ export async function isFolderOrDescendant(folderId: string, targetFolderId: str
   let node = nodes.get(targetFolderId); const seen = new Set<string>();
   while (node) { if (node.id === folderId) return true; if (seen.has(node.id)) throw new Error('Invalid bookmark ancestry'); seen.add(node.id); node = node.parentId ? nodes.get(node.parentId) : undefined; }
   return false;
+}
+
+// ---------- Raindrop groups and Undo ----------
+// Undo must put a top-level folder back into the group it came from (synced or
+// not), and tell Raindrop sync which items came back. Storage does not load the
+// Raindrop module; that module plugs in here at startup.
+export interface UndoSyncChange { pairs: [string, string][]; link: string[]; unlink: string[] }
+const undoSync = {
+  isLinkedRoot: (_id: string) => false,
+  afterUndo: (_change: UndoSyncChange) => {}
+};
+export function setUndoSyncHooks(hooks: typeof undoSync) { Object.assign(undoSync, hooks); }
+
+/**
+ * A drag can move a folder into the other group without changing its place in
+ * the browser. Such folders still belong in the move's Undo. They go first in
+ * the list, so Undo handles them last, after the other rows are back in place.
+ */
+export function commitGroupChangeForUndo(ids: string[]) {
+  for (const id of ids) {
+    const pending = pendingMoves.get(id);
+    if (!pending || pending.committed) continue;
+    pendingMoves.delete(id);
+    if (pending.action.items.length === 0) { pending.action.timestamp = Date.now(); pushToUndoStack(pending.action); }
+    pending.action.items.unshift(pending.item);
+    pending.committed = true;
+  }
 }
 
 // A prepared undo is invisible until a browser write succeeds. A batch contains only completed writes.
@@ -208,6 +236,7 @@ function commitPendingItem(pending: PendingDelete | PendingMove) {
 async function collectBookmarkData(bookmark: Bookmark): Promise<DeletedBookmark> {
   const data: DeletedBookmark = { id: bookmark.id, parentId: bookmark.parentId, index: bookmark.index, title: bookmark.title, url: bookmark.url || null, children: [] };
   if (!bookmark.url) {
+    if (bookmark.parentId === ROOT_FOLDER_ID && undoSync.isLinkedRoot(bookmark.id)) data.linked = true;
     data.iconName = getFolderIconName(bookmark.id);
     // Direct reads must not silently turn an API failure into a restorable empty folder.
     for (const child of await chrome.bookmarks.getChildren(bookmark.id)) data.children.push(await collectBookmarkData(child));
@@ -233,7 +262,10 @@ export async function saveMoveForUndo(itemIds: string | string[]) {
   pendingMoves.clear(); const action: Extract<UndoAction, {type: 'move'}> = {type: 'move',items: [],timestamp: 0};
   for (const id of Array.isArray(itemIds) ? itemIds : [itemIds]) {
     const node = await getBookmarkById(id);
-    if (node) pendingMoves.set(id, {action,item: {id,originalParentId:node.parentId,originalIndex:node.index},committed:false});
+    if (!node) continue;
+    const item: OriginalLocation = {id,originalParentId:node.parentId,originalIndex:node.index};
+    if (!node.url && node.parentId === ROOT_FOLDER_ID) item.linked = undoSync.isLinkedRoot(id);
+    pendingMoves.set(id, {action,item,committed:false});
   }
 }
 export async function saveCreateFolderFromSelectedForUndo(folderId: string, originalItemsData: OriginalLocation[]) {
@@ -302,6 +334,17 @@ export async function performUndo(): Promise<UndoResult> {
             break;
           }
         }
+        // Tell Raindrop sync which restored item replaces which deleted one, and
+        // put synced folders back into the synced group.
+        const change: UndoSyncChange = { pairs: [], link: [], unlink: [] };
+        const collect = (data: DeletedBookmark) => {
+          if (!data.restoredId) return;
+          change.pairs.push([data.id, data.restoredId]);
+          if (data.linked) change.link.push(data.restoredId);
+          data.children.forEach(collect);
+        };
+        ordered.slice(0, ordered.length - remaining.length).forEach(collect);
+        if (change.pairs.length) undoSync.afterUndo(change);
         const total = action.items.length;
         const name = action.items[0]?.title || (!action.items[0]?.url ? 'Folder' : 'Bookmark');
         action.items = remaining;
@@ -326,14 +369,20 @@ export async function performUndo(): Promise<UndoResult> {
       }
       case 'move': {
         // Invert the actual write sequence. Stop on failure so retries preserve the inverse order.
+        const change: UndoSyncChange = { pairs: [], link: [], unlink: [] };
         while (action.items.length) {
           const item = action.items[action.items.length - 1];
           try {
             await restoreOriginalLocation(item);
             action.items.pop();
             completed++;
+            // A top-level folder goes back into the group it was in.
+            if (item.linked !== undefined && item.linked !== undoSync.isLinkedRoot(item.id)) {
+              (item.linked ? change.link : change.unlink).push(item.id);
+            }
           } catch { failures++; break; }
         }
+        if (change.link.length || change.unlink.length) undoSync.afterUndo(change);
         break;
       }
       case 'createFolderFromSelected': {

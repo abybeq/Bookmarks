@@ -9,7 +9,7 @@
 //   - about a second after a browser edit, push only (no download)
 // ============================================
 import { ROOT_FOLDER_ID } from '../modules/state';
-import { reconcile, unlinkFolder, keepInsteadOfDeleting, RemoteNotFoundError } from './engine';
+import { reconcile, unlinkFolder, renameLocalIds, keepInsteadOfDeleting, RemoteNotFoundError } from './engine';
 import { RaindropApi, RaindropAuthError } from './raindropApi';
 import { renewTokens, signIn } from './auth';
 import {
@@ -58,6 +58,21 @@ function enqueue<T>(job: () => Promise<T>): Promise<T> {
   const result = queue.then(job, job);
   queue = result.catch(() => {});
   return result;
+}
+
+/**
+ * Takes a top-level folder out of the synced group: deletes its collection in
+ * Raindrop (bookmarks go to Raindrop Trash) and forgets the link. The browser
+ * folder stays. Trash is remembered so Undo can bring the same items back.
+ */
+async function stopSyncing(state: SyncState, folderId: string) {
+  const entry = state.collections[folderId];
+  if (entry && (entry.readOnly || entry.remoteId === UNSORTED_ID)) throw new Error("This folder can't be removed");
+  if (entry) {
+    try { await api.deleteCollection(entry.remoteId); }
+    catch (error) { if (!(error instanceof RemoteNotFoundError)) throw error; }
+  }
+  unlinkFolder(state, folderId, Date.now());
 }
 
 async function updateStatus(changes: Partial<SyncStatus>, state?: SyncState) {
@@ -156,15 +171,26 @@ async function handle(message: RaindropMessage): Promise<RaindropReply> {
         const state = await loadState();
         // Taking a folder out of the synced group deletes its collection in
         // Raindrop (bookmarks go to Raindrop Trash). The browser folder stays.
-        const entry = state.collections[message.folderId];
-        if (entry && (entry.readOnly || entry.remoteId === UNSORTED_ID)) throw new Error("This folder can't be removed");
-        if (entry) {
-          try { await api.deleteCollection(entry.remoteId); }
-          catch (error) { if (!(error instanceof RemoteNotFoundError)) throw error; }
-        }
-        unlinkFolder(state, message.folderId);
+        await stopSyncing(state, message.folderId);
         await saveState(state);
         await updateStatus({}, state);
+      });
+      return { ok: true };
+    }
+    case 'raindrop:restore': {
+      await enqueue(async () => {
+        const state = await loadState();
+        renameLocalIds(state, message.pairs);
+        for (const folderId of message.unlink) {
+          if (state.roots.includes(folderId)) await stopSyncing(state, folderId);
+        }
+        for (const folderId of message.link) {
+          const [folder] = await chrome.bookmarks.get(folderId).catch(() => []);
+          if (folder && !folder.url && folder.parentId === ROOT_FOLDER_ID && !state.roots.includes(folderId)) state.roots.push(folderId);
+        }
+        await saveState(state);
+        await updateStatus({}, state);
+        await run('push');
       });
       return { ok: true };
     }

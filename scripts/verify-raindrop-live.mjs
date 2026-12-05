@@ -22,7 +22,9 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const before = { roots: (await call('GET', '/collections')).items, children: (await call('GET', '/collections/childrens')).items };
 const total = (await call('GET', '/raindrops/0?perpage=50')).count ?? 0;
-if (before.roots.length + before.children.length > 5 || total > 25) {
+// Raindrop's "childrens" list can repeat top-level collections; count each once.
+const collectionCount = new Set([...before.roots, ...before.children].map(item => item._id)).size;
+if (collectionCount > 5 || total > 25) {
   console.error('This does not look like a test account. Stopping without changes.');
   process.exit(1);
 }
@@ -174,6 +176,8 @@ try {
   check('dragged folder shown in the synced group', (await page.$$eval('.list-section[data-section="synced"] .list-item', rows => rows.map(r => r.dataset.itemId))).includes(dragged));
   await page.screenshot({ path: 'output/raindrop/live-dragged.png' });
 
+  const draggedLinkId = draggedCollection && (await call('GET', `/raindrops/${draggedCollection._id}?perpage=50`)).items.find(item => item.title === 'Dragged link')?._id;
+
   // 13. Dragging it back down asks, then deletes the collection
   const droppedRow = await (await page.$(`.list-item[data-item-id="${dragged}"]`)).boundingBox();
   const localRow = await (await page.$('.list-section[data-section="folders"] .list-item')).boundingBox();
@@ -191,7 +195,17 @@ try {
   check('dragged-down folder deleted in Raindrop', !(await call('GET', '/collections')).items.some(item => item._id === draggedCollection?._id));
   check('dragged-down folder kept locally', (await page.$$eval('.list-section[data-section="folders"] .list-item', rows => rows.map(r => r.dataset.itemId))).includes(dragged));
 
-  // 14. A second sync writes nothing new
+  // 14. Undo puts it back up, with the same Raindrop bookmark taken out of Trash
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Meta+z');
+  await sleep(4000);
+  const back = (await call('GET', '/collections')).items.find(item => item.title === 'Dragged in');
+  if (back) createdCollections.push(back._id);
+  check('Undo brings the folder back to Raindrop', back);
+  check('with the same bookmark, taken out of Trash', back && (await call('GET', `/raindrops/${back._id}?perpage=50`)).items.some(item => item._id === draggedLinkId), { draggedLinkId });
+  check('and shows it in the synced group again', (await page.$$eval('.list-section[data-section="synced"] .list-item', rows => rows.map(r => r.dataset.itemId))).includes(dragged));
+
+  // 15. A second sync writes nothing new
   const snapshot = JSON.stringify(await tree());
   await send({ type: 'raindrop:sync', reason: 'manual' });
   check('second sync is stable', snapshot === JSON.stringify(await tree()));

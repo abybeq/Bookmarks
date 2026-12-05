@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { reconcile, unlinkFolder } from '../src/sync/engine';
+import { reconcile, unlinkFolder, renameLocalIds } from '../src/sync/engine';
 import { planMoves, fillSlots } from '../src/sync/order';
 import { emptySyncState, type SyncState } from '../src/sync/types';
 import { FakeBookmarks, FakeRaindrop } from './sync-fakes';
@@ -280,6 +280,106 @@ describe('linking and unlinking folders', () => {
     await sync('push');
     expect(remote.collections.get(icons)!.parentId).toBeNull();
     expect(linkedIds()).toContain(folder('Icons').id);
+  });
+});
+
+describe('undo', () => {
+  // What the page's Undo does: recreate the deleted items (new browser ids)
+  // and tell sync which old id became which new one.
+  async function recreate(parentId: string, items: { title: string; url?: string; children?: { title: string; url: string }[] }[]) {
+    const pairs: [string, string][] = [];
+    const made: string[] = [];
+    for (const item of items) {
+      const node = await local.create({ parentId, title: item.title, url: item.url });
+      made.push(node.id);
+      for (const child of item.children ?? []) await local.create({ parentId: node.id, title: child.title, url: child.url });
+    }
+    return { pairs, made };
+  }
+
+  it('brings a deleted bookmark back from Raindrop Trash, keeping its Raindrop item', async () => {
+    const design = remote.addCollection('Design');
+    const a = remote.addDrop(design, 'A', 'https://a.example/');
+    remote.addDrop(design, 'B', 'https://b.example/');
+    await sync();
+    const oldA = folder('A');
+    await local.remove(oldA.id);
+    await sync('push');
+    expect(remote.titlesIn(design)).toEqual(['B']);
+    // Undo: same place, new browser id.
+    const restored = await local.create({ parentId: folder('Design').id, title: 'A', url: 'https://a.example/', index: 0 });
+    renameLocalIds(state, [[oldA.id, restored.id]]);
+    remote.calls = [];
+    await sync('push');
+    expect(remote.calls.some(call => call.startsWith('createRaindrops'))).toBe(false);
+    expect(remote.drops.get(a)?.collectionId).toBe(design);
+    expect(remote.titlesIn(design)).toEqual(['A', 'B']);
+  });
+
+  it('changes nothing in Raindrop when Undo comes before the deletion was synced', async () => {
+    const design = remote.addCollection('Design');
+    remote.addDrop(design, 'A', 'https://a.example/');
+    await sync();
+    const oldA = folder('A');
+    await local.remove(oldA.id);
+    const restored = await local.create({ parentId: folder('Design').id, title: 'A', url: 'https://a.example/', index: 0 });
+    renameLocalIds(state, [[oldA.id, restored.id]]);
+    remote.calls = [];
+    await sync('push');
+    expect(remote.calls).toEqual([]);
+    expect(remote.titlesIn(design)).toEqual(['A']);
+  });
+
+  it('brings a deleted synced folder back into the synced group with the same Raindrop items', async () => {
+    const design = remote.addCollection('Design');
+    const a = remote.addDrop(design, 'A', 'https://a.example/');
+    const b = remote.addDrop(design, 'B', 'https://b.example/');
+    await sync();
+    const old = folder('Design');
+    const oldIds = local.childIds(old.id);
+    await local.removeTree(old.id);
+    await sync('push');
+    expect(remote.collections.has(design)).toBe(false);
+    const { made } = await recreate(ROOT, [{ title: 'Design', children: [{ title: 'A', url: 'https://a.example/' }, { title: 'B', url: 'https://b.example/' }] }]);
+    const newIds = local.childIds(made[0]);
+    renameLocalIds(state, [[old.id, made[0]], [oldIds[0], newIds[0]], [oldIds[1], newIds[1]]]);
+    state.roots.push(made[0]); // the page asks to link it again
+    remote.calls = [];
+    await sync('push');
+    const col = remote.findCollection('Design')!;
+    expect(remote.calls.some(call => call.startsWith('createRaindrops'))).toBe(false);
+    expect(remote.titlesIn(col.id)).toEqual(['A', 'B']);
+    expect([remote.drops.get(a)?.collectionId, remote.drops.get(b)?.collectionId]).toEqual([col.id, col.id]);
+  });
+
+  it('brings back the same items when a folder that stopped syncing goes back up', async () => {
+    const design = remote.addCollection('Design');
+    const a = remote.addDrop(design, 'A', 'https://a.example/');
+    await sync();
+    const id = folder('Design').id;
+    // What the background does on "Stop syncing".
+    await remote.deleteCollection(design);
+    unlinkFolder(state, id, Date.now());
+    await sync();
+    // Undo of the move: the folder is linked again.
+    state.roots.push(id);
+    await sync('push');
+    const col = remote.findCollection('Design')!;
+    expect(remote.drops.get(a)?.collectionId).toBe(col.id);
+    expect(remote.titlesIn(col.id)).toEqual(['A']);
+  });
+
+  it('forgets Trash after ten minutes and uploads a copy instead', async () => {
+    const design = remote.addCollection('Design');
+    remote.addDrop(design, 'A', 'https://a.example/');
+    await sync();
+    const oldA = folder('A');
+    await local.remove(oldA.id);
+    await sync('push');
+    const restored = await local.create({ parentId: folder('Design').id, title: 'A', url: 'https://a.example/', index: 0 });
+    renameLocalIds(state, [[oldA.id, restored.id]]);
+    await reconcile({ local, remote, state, rootFolderId: ROOT, mode: 'push', now: Date.now() + 11 * 60_000 });
+    expect(remote.calls.some(call => call.startsWith('createRaindrops'))).toBe(true);
   });
 });
 

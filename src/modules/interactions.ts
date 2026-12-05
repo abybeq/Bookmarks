@@ -26,12 +26,13 @@ import {
 } from './state';
 import { escapeHtml, showNotification, toastName, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
-import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, removeFolderFromRaindrop,
-  deleteFoldersFromRaindrop, confirmRaindropDeletion, confirmUpload, countLinks, setFolderLinkedLocally } from './raindrop';
+import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, addFoldersToRaindrop, removeFolderFromRaindrop,
+  deleteFoldersFromRaindrop, confirmRaindropDeletion, confirmUpload, countLinks, setFolderLinkedLocally,
+  syncedRootOf, syncedGroupEnd } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
   getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
-  getTotalBookmarkCount, isFolderOrDescendant, saveMoveForUndo,
+  getTotalBookmarkCount, isFolderOrDescendant, saveMoveForUndo, commitGroupChangeForUndo,
   saveCreateFolderFromSelectedForUndo, getFolderIconName, setFolderIconName, moveBookmark, createFolder
 } from './storage';
 
@@ -2064,11 +2065,34 @@ function updateDrag(e:DragEvent) {
  * Returns null when the drop should not happen (cancelled upload, or folders into Unsorted).
  */
 async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, folderId:string) {
-  const plan = { link: [] as string[], unlink: [] as string[] };
-  if (!isRaindropConnected() || folderId !== ROOT_FOLDER_ID || target.classList.contains('breadcrumb-item')) return plan;
+  // link / unlink: top-level folders entering / leaving the synced group.
+  // leave: synced subfolders moving out of Raindrop (sync deletes them).
+  // toSyncedGroup: synced subfolders dropped on the root crumb. They stay in
+  // Raindrop as top-level collections, so they belong at the end of the synced group.
+  const plan = { link: [] as string[], unlink: [] as string[], leave: [] as string[], toSyncedGroup: [] as string[] };
+  if (!isRaindropConnected()) return plan;
   const items = (await Promise.all(ids.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
   let upload = 0;
-  if (mode === 'inside') {
+  if (target.classList.contains('breadcrumb-item')) {
+    // A breadcrumb can take items to another side: up to the root, or into a
+    // folder on the other side. The same rules as rows apply.
+    const destId = target.dataset.folderId!;
+    const destSynced = destId !== ROOT_FOLDER_ID && await syncedRootOf(destId) !== null;
+    for (const item of items) {
+      if (item.parentId === destId) continue;
+      const fromSynced = await syncedRootOf(item.id) !== null;
+      if (destId === ROOT_FOLDER_ID) {
+        if (!item.url && fromSynced) plan.toSyncedGroup.push(item.id);
+      } else if (destSynced && !fromSynced) {
+        upload += item.url ? 1 : await countLinks(item.id);
+      } else if (!destSynced && fromSynced && !item.url) {
+        plan.leave.push(item.id);
+      }
+    }
+  } else if (folderId !== ROOT_FOLDER_ID) {
+    // Inside a folder, every row and every folder target is on the same side.
+    return plan;
+  } else if (mode === 'inside') {
     const targetId = target.dataset.itemId!;
     if (isRaindropUnsorted(targetId) && items.some(item => !item.url)) {
       showNotification('Unsorted holds bookmarks only');
@@ -2091,15 +2115,20 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
   }
   if (upload && !await confirmUpload(upload)) return null;
   // Leaving the synced group deletes the collection in Raindrop, so it asks first.
-  if (!await confirmRaindropDeletion(plan.unlink)) return null;
+  if (!await confirmRaindropDeletion([...plan.unlink, ...plan.leave])) return null;
   return plan;
 }
 
-function applyRaindropPlan(plan:{ link:string[]; unlink:string[] }) {
+type RaindropPlan = NonNullable<Awaited<ReturnType<typeof planRaindropDrop>>>;
+
+function applyRaindropPlan(plan:RaindropPlan) {
   // Redraw the groups at once so the landing row is already in its new group.
-  for (const id of plan.link) { setFolderLinkedLocally(id, true); void addFolderToRaindrop(id, { confirmed: true }); }
+  for (const id of [...plan.link, ...plan.toSyncedGroup]) setFolderLinkedLocally(id, true);
+  if (plan.link.length) void addFoldersToRaindrop(plan.link);
   for (const id of plan.unlink) setFolderLinkedLocally(id, false);
   if (plan.unlink.length) void deleteFoldersFromRaindrop(plan.unlink);
+  // Group changes that did not move a row in the browser still need an Undo.
+  commitGroupChangeForUndo([...plan.link, ...plan.unlink]);
 }
 
 async function finishDrag(e:DragEvent) {
@@ -2132,7 +2161,12 @@ async function finishDrag(e:DragEvent) {
       }
       if (!moves.length) return;
       await saveMoveForUndo(moves);
-      for (const id of moves) if (!await moveBookmark(id, { parentId: targetId })) throw new Error('Bookmark move failed');
+      for (const id of moves) {
+        // A synced subfolder taken up to the root lands at the end of the synced group.
+        const destination: chrome.bookmarks.MoveDestination = targetId === ROOT_FOLDER_ID && raindropPlan.toSyncedGroup.includes(id)
+          ? { parentId: targetId, index: await syncedGroupEnd() } : { parentId: targetId };
+        if (!await moveBookmark(id, destination)) throw new Error('Bookmark move failed');
+      }
       didMove = true;
     } else {
       const bookmarks = await getBookmarks(folderId);
@@ -2144,7 +2178,9 @@ async function finishDrag(e:DragEvent) {
       remaining.splice(index + (mode === 'after' ? 1 : 0), 0, ...moving);
       if (remaining.every((item, i) => item.id === bookmarks[i].id)) {
         // The groups are drawn from one browser list, so a folder can change group
-        // without changing its place in the browser. Sync still has to follow.
+        // without changing its place in the browser. Sync still has to follow,
+        // and Undo has to be able to put it back.
+        await saveMoveForUndo([...raindropPlan.link, ...raindropPlan.unlink]);
         applyRaindropPlan(raindropPlan);
         return;
       }

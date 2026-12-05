@@ -8,7 +8,7 @@ Raindrop is the main copy. Each Raindrop root collection is a top-level folder i
 
 - Connecting adds every root collection as its own folder, plus Unsorted. Nothing is merged; a local folder with the same name stays separate.
 - Only top-level folders sync, with everything inside.
-- Dragging a folder from the local group into the synced group (or using **Add to Raindrop**) uploads it. The extension works as a way to manage Raindrop: the synced group always shows every Raindrop collection. Dragging a synced folder into the local group (or into a local folder, or **Stop syncing** in its menu) asks first ("Stop syncing Design?"), then deletes the collection in Raindrop; its bookmarks go to Raindrop Trash and the folder stays in the browser as a local folder. Cancel puts the folder back. Earlier builds could keep a collection in Raindrop while hiding it, which made a new collection each time the folder was dragged back up; that option is gone.
+- Dragging a folder from the local group into the synced group (or using **Add to Raindrop**) uploads it. The extension works as a way to manage Raindrop: the synced group always shows every Raindrop collection. Dragging a synced folder into the local group (or into a local folder, or **Stop syncing** in its menu) asks first ("Stop syncing Design?"), then deletes the collection in Raindrop; its bookmarks go to Raindrop Trash and the folder stays in the browser as a local folder. Clicking outside the question or Escape puts the folder back. Moving a folder up shows "Folder started syncing". Earlier builds could keep a collection in Raindrop while hiding it, which made a new collection each time the folder was dragged back up; that option is gone.
 - Uploading more than 50 bookmarks at once (by drag or Add to Raindrop) asks first.
 - Unsorted is pinned first with the inbox icon. It cannot be dragged, renamed, re-iconed or deleted, and folders cannot be dropped into it (Raindrop's Unsorted holds bookmarks only). Read-only shared collections are pinned the same way, and browser edits inside them are reverted.
 - A collection deleted in Raindrop deletes its browser folder. A bookmark or folder deleted in the browser goes to Raindrop's Trash. Trash is not shown.
@@ -20,6 +20,13 @@ Raindrop is the main copy. Each Raindrop root collection is a top-level folder i
 Moves follow from the model: a bookmark or subfolder moved out of linked folders goes to Raindrop's Trash (in this UI that only happens through the breadcrumb or the browser's own bookmark manager); moved in, it is uploaded; between linked folders, it moves in Raindrop. A linked top-level folder moved into a local folder deletes its collection in Raindrop (more than 50 bookmarks wait for a yes). A subfolder dragged to the root becomes a root collection.
 
 Status: hovering the "N bookmarks" row shows "Synced 2m ago" and **Sync now** at its right end. "Sync failed", "Sign in to Raindrop" and "Sync paused" stay visible without hovering.
+
+## Undo and the groups
+
+- Undo puts items back where they were, in the same group. A deleted synced folder comes back in the synced group; a folder dragged up or down goes back to its old group, even when the drag did not change its place in the browser.
+- Sync remembers for 10 minutes which bookmarks it sent to Raindrop Trash (`state.trashed`). When Undo brings one back, sync moves the same Raindrop item out of Trash (`PUT /raindrop/{id}` with a collection, checked live: tags and notes are kept) instead of uploading a copy. A deleted collection itself cannot come back, so a new one with the same name is made.
+- Undo recreates deleted items with new browser ids. The page sends the old and new ids (`raindrop:restore`) and sync renames its records (`renameLocalIds`), so an Undo before the deletion was synced changes nothing in Raindrop.
+- Breadcrumb drops follow the same rules as rows: a synced subfolder dropped on the root crumb lands at the end of the synced group (it stays in Raindrop as a top-level collection); local items dropped on a synced folder's crumb upload (more than 50 ask first); a synced subfolder dropped on a local folder's crumb asks "Stop syncing …?".
 
 ## When it runs
 

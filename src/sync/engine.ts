@@ -17,7 +17,7 @@ import type {
   BookmarksPort, CollectionEntry, RaindropEntry, RemoteCollection, RemoteData,
   RemotePort, RemoteRaindrop, SyncState
 } from './types';
-import { LARGE_DELETION_LIMIT, UNSORTED_ID } from './types';
+import { LARGE_DELETION_LIMIT, TRASH_MEMORY_MS, UNSORTED_ID } from './types';
 import { fillSlots, onlyIn, planMoves, sameOrder } from './order';
 
 type Node = chrome.bookmarks.BookmarkTreeNode;
@@ -33,6 +33,8 @@ export interface ReconcileOptions {
   allowLargeDeletion?: boolean;
   /** Saves progress now and then, so a restart does not create duplicates. */
   checkpoint?: () => Promise<void>;
+  /** Current time, for tests. */
+  now?: number;
 }
 
 export interface ReconcileResult {
@@ -105,6 +107,12 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
     if (sinceCheckpoint >= 20 && options.checkpoint) { sinceCheckpoint = 0; await options.checkpoint(); }
   };
 
+  const now = options.now ?? Date.now();
+  // Old Trash memories are of no use to Undo any more.
+  if (state.trashed) {
+    for (const [key, item] of Object.entries(state.trashed)) if (now - item.at > TRASH_MEMORY_MS) delete state.trashed[key];
+  }
+
   // ---------- Read both sides ----------
   const remoteData = mode === 'full' ? await remote.fetchAll() : remoteFromState(state);
   const remoteCols = new Map(remoteData.collections.map(col => [col.id, col]));
@@ -118,18 +126,17 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
   const colByRemote = () => new Map(Object.values(state.collections).map(entry => [entry.remoteId, entry]));
   const dropByRemote = () => new Map(Object.values(state.raindrops).map(entry => [entry.remoteId, entry]));
 
-  /** Forgets a collection, its subcollections and their bookmarks (by saved Raindrop structure). */
-  const forgetSubtree = (remoteId: number) => {
-    const doomed = new Set<number>([remoteId]);
-    let grew = true;
-    while (grew) {
-      grew = false;
-      for (const entry of Object.values(state.collections)) {
-        if (entry.remoteParent !== null && doomed.has(entry.remoteParent) && !doomed.has(entry.remoteId)) { doomed.add(entry.remoteId); grew = true; }
-      }
-    }
-    for (const [key, entry] of Object.entries(state.collections)) if (doomed.has(entry.remoteId)) delete state.collections[key];
-    for (const [key, entry] of Object.entries(state.raindrops)) if (doomed.has(entry.remoteCollection)) delete state.raindrops[key];
+  /**
+   * Forgets a collection, its subcollections and their bookmarks (by saved
+   * Raindrop structure). `trashed`: this run deleted the collection, so its
+   * bookmarks are in Raindrop Trash and Undo may want them back.
+   */
+  const forgetSubtree = (remoteId: number, trashed = false) => {
+    forgetCollectionTree(state, remoteId, trashed ? now : null);
+  };
+  /** Remembers a bookmark this run sent to Raindrop Trash. */
+  const rememberTrashed = (localId: string, remoteId: number) => {
+    (state.trashed ??= {})[localId] = { remoteId, at: now };
   };
 
   /** Links (not folders) inside a local folder, recursively. */
@@ -233,12 +240,13 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
     }
     if (!node || node.url) {
       // Deleted in the browser: delete the collection (Raindrop moves its bookmarks to Trash).
-      if (!remoteAncestorDeleted(col.parentId) && !col.readOnly && col.id !== UNSORTED_ID) {
+      const trashed = !remoteAncestorDeleted(col.parentId) && !col.readOnly && col.id !== UNSORTED_ID;
+      if (trashed) {
         await tolerateGone(() => remote.deleteCollection(col.id));
         await wrote();
       }
       deletedRemote.add(col.id);
-      forgetSubtree(entry.remoteId);
+      forgetSubtree(entry.remoteId, trashed || remoteAncestorDeleted(col.parentId));
       state.roots = state.roots.filter(id => id !== entry.localId);
       continue;
     }
@@ -282,12 +290,13 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
         // is deleted and its bookmarks go to Raindrop Trash. The browser folder
         // stays where it was put, as a local folder. Unsorted and shared
         // collections cannot be deleted; they come back on the next full sync.
-        if (!col.readOnly && col.id !== UNSORTED_ID) {
+        const trashed = !col.readOnly && col.id !== UNSORTED_ID;
+        if (trashed) {
           await tolerateGone(() => remote.deleteCollection(col.id));
           await wrote();
           deletedRemote.add(col.id);
         }
-        forgetSubtree(col.id);
+        forgetSubtree(col.id, trashed);
         state.roots = state.roots.filter(id => id !== node.id);
         continue;
       }
@@ -383,6 +392,7 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
       if (!remoteAncestorDeleted(drop.collectionId) && !isReadOnly(drop.collectionId)) {
         await tolerateGone(() => remote.deleteRaindrop(drop.id));
         await wrote();
+        rememberTrashed(entry.localId, drop.id);
       }
       delete state.raindrops[entry.localId];
       continue;
@@ -428,6 +438,7 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
         // Moved out of Raindrop folders: Raindrop moves it to Trash.
         await tolerateGone(() => remote.deleteRaindrop(drop.id));
         await wrote();
+        rememberTrashed(entry.localId, drop.id);
         delete state.raindrops[entry.localId];
         continue;
       }
@@ -482,7 +493,29 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
   for (const folder of Object.values(state.collections)) {
     const node = index.nodes.get(folder.localId);
     if (!node || !index.linked.has(node.id) || folder.readOnly) continue;
-    const fresh = (node.children ?? []).filter(child => child.url && !state.raindrops[child.id]);
+    const fresh: Node[] = [];
+    for (const child of node.children ?? []) {
+      if (!child.url || state.raindrops[child.id]) continue;
+      // Brought back by Undo: move the same Raindrop item out of Trash, so its
+      // tags and notes come back too. If Trash no longer has it, upload anew.
+      const memory = state.trashed?.[child.id];
+      if (memory) {
+        delete state.trashed![child.id];
+        const restored = await tolerateGone(async () => {
+          const drop = await remote.updateRaindrop(memory.remoteId, { collectionId: folder.remoteId, title: child.title, link: child.url! });
+          state.raindrops[child.id] = {
+            localId: child.id, remoteId: drop.id, localTitle: child.title, localUrl: child.url!,
+            remoteTitle: drop.title, remoteLink: drop.link, localParent: node.id, remoteCollection: folder.remoteId
+          };
+          const list = remoteData.raindrops.get(folder.remoteId) ?? [];
+          list.push({ ...drop, collectionId: folder.remoteId });
+          remoteData.raindrops.set(folder.remoteId, list);
+        });
+        await wrote();
+        if (restored) { dirtyOrder.add(folder.remoteId); continue; }
+      }
+      fresh.push(child);
+    }
     for (let start = 0; start < fresh.length; start += 100) {
       const batch = fresh.slice(start, start + 100);
       const created = await remote.createRaindrops(batch.map(child => ({ title: child.title, link: child.url!, collectionId: folder.remoteId })));
@@ -578,12 +611,12 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
   return { outcome: 'done', writes };
 }
 
-/** Removes the link of one top-level folder. Raindrop keeps the collection. */
-export function unlinkFolder(state: SyncState, localId: string): number | null {
-  const entry = state.collections[localId];
-  state.roots = state.roots.filter(id => id !== localId);
-  if (!entry) return null;
-  const doomed = new Set<number>([entry.remoteId]);
+/**
+ * Forgets a collection, its subcollections and their bookmarks. With
+ * `trashedAt`, the bookmarks are remembered as sent to Raindrop Trash.
+ */
+function forgetCollectionTree(state: SyncState, remoteId: number, trashedAt: number | null) {
+  const doomed = new Set<number>([remoteId]);
   let grew = true;
   while (grew) {
     grew = false;
@@ -592,8 +625,47 @@ export function unlinkFolder(state: SyncState, localId: string): number | null {
     }
   }
   for (const [key, other] of Object.entries(state.collections)) if (doomed.has(other.remoteId)) delete state.collections[key];
-  for (const [key, drop] of Object.entries(state.raindrops)) if (doomed.has(drop.remoteCollection)) delete state.raindrops[key];
+  for (const [key, drop] of Object.entries(state.raindrops)) {
+    if (!doomed.has(drop.remoteCollection)) continue;
+    if (trashedAt !== null) (state.trashed ??= {})[key] = { remoteId: drop.remoteId, at: trashedAt };
+    delete state.raindrops[key];
+  }
+}
+
+/**
+ * Removes the link of one top-level folder. The caller deletes the
+ * collection; pass `trashedAt` so Undo can bring its bookmarks back.
+ */
+export function unlinkFolder(state: SyncState, localId: string, trashedAt: number | null = null): number | null {
+  const entry = state.collections[localId];
+  state.roots = state.roots.filter(id => id !== localId);
+  if (!entry) return null;
+  forgetCollectionTree(state, entry.remoteId, trashedAt);
   return entry.remoteId;
+}
+
+/**
+ * Undo recreated deleted bookmarks and folders, which gives them new browser
+ * ids. This moves everything sync knew about the old ids to the new ones, so
+ * the next sync sees the same items back in place instead of new ones.
+ */
+export function renameLocalIds(state: SyncState, pairs: [string, string][]) {
+  const map = new Map(pairs.filter(([from, to]) => from !== to));
+  if (!map.size) return;
+  const swap = (id: string) => map.get(id) ?? id;
+  const rekey = <T extends { localId: string; localParent: string }>(record: Record<string, T>) => {
+    for (const [key, entry] of Object.entries(record)) {
+      entry.localId = swap(entry.localId);
+      entry.localParent = swap(entry.localParent);
+      if (map.has(key)) { delete record[key]; record[swap(key)] = entry; }
+    }
+  };
+  rekey(state.collections);
+  rekey(state.raindrops);
+  if (state.trashed) {
+    for (const [key, item] of Object.entries(state.trashed)) if (map.has(key)) { delete state.trashed[key]; state.trashed[swap(key)] = item; }
+  }
+  state.roots = state.roots.map(swap);
 }
 
 /**

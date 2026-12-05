@@ -69,6 +69,7 @@ export class FakeBookmarks implements BookmarksPort {
   childrenOf(id: string) { return this.nodes.get(id)!.children!.map(child => this.nodes.get(child)!); }
   find(title: string) { return [...this.nodes.values()].find(node => node.title === title); }
   titles(id: string) { return this.childrenOf(id).map(node => node.title); }
+  childIds(id: string) { return [...this.nodes.get(id)!.children!]; }
 }
 
 /** Behaves like the parts of Raindrop the engine uses. New raindrops land first, like order 0. */
@@ -154,6 +155,14 @@ export class FakeRaindrop implements RemotePort {
   }
   async updateRaindrop(id: number, changes: { title?: string; link?: string; collectionId?: number; order?: number }) {
     this.calls.push(`updateRaindrop ${id}${changes.order !== undefined ? ' order' : ''}`);
+    // Like Raindrop, moving a trashed item to a collection takes it out of Trash.
+    const trashed = this.trash.findIndex(item => item.id === id);
+    if (!this.drops.has(id) && trashed >= 0 && changes.collectionId !== undefined && this.collections.has(changes.collectionId)) {
+      const [item] = this.trash.splice(trashed, 1);
+      this.drops.set(id, item);
+      item.collectionId = changes.collectionId;
+      this.linkOrder.get(item.collectionId)!.unshift(id);
+    }
     const drop = this.drops.get(id);
     if (!drop) throw new RemoteNotFoundError('gone');
     if (changes.title !== undefined) drop.title = changes.title;
