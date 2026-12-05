@@ -1,4 +1,4 @@
-import { ICONS, FOLDER_ICON_NAMES } from './startup-icons';
+import { ICONS, FOLDER_ICON_NAMES, type IconDefinition } from './startup-icons';
 
 // ============================================
 // UTILITY FUNCTIONS
@@ -154,12 +154,27 @@ export async function loadFolderIconCatalog(): Promise<void> {
   if (!catalogPromise) {
     catalogPromise = fetch(chrome.runtime.getURL('/folder-icon-catalog.json')).then(async response => {
       if (!response.ok) throw new Error('Unable to load folder icons');
-      const catalog = await response.json() as { searchTerms: Record<string, string[]> };
+      const catalog = await response.json() as { searchTerms: Record<string, string[]>; icons?: Record<string, string[]> };
       searchTerms = catalog.searchTerms;
+      // Keep the geometry of every picker icon in memory, so the picker draws inline SVGs at once
+      // instead of starting a separate image load for each of the ~1,400 icons.
+      for (const [name, [viewBox = '', ...paths] = []] of Object.entries(catalog.icons || {})) {
+        if (ICONS[name] || !isKnownFolderIcon(name)) continue;
+        const icon = toIconDefinition(viewBox, paths);
+        if (icon) ICONS[name] = icon;
+      }
       folderIconOptions = FOLDER_ICON_NAMES;
     }).catch(error => { catalogPromise = null; throw error; });
   }
   return catalogPromise;
+}
+
+// Copy only inert geometry from trusted bundled files; never insert fetched markup.
+function toIconDefinition(viewBox: string, paths: string[]): IconDefinition | null {
+  const dimensions = viewBox.trim().split(/\s+/).map(Number);
+  if (dimensions.length !== 4 || dimensions.some(value => !Number.isFinite(value)) || dimensions[2] <= 0 || dimensions[3] <= 0) return null;
+  if (!paths.length || paths.some(d => !d || !/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/.test(d))) return null;
+  return { viewBox, paths: paths.map(d => ({ d })) };
 }
 
 const pendingFolderIcons = new Map<string, Promise<void>>();
@@ -182,13 +197,12 @@ export async function prepareFolderIcons(iconNames: readonly string[]): Promise<
         if (!response.ok) throw new Error('Bundled folder icon unavailable');
         const doc = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
         if (doc.documentElement.localName !== 'svg' || doc.querySelector('parsererror')) throw new Error('Invalid folder icon SVG');
-        const viewBox = doc.documentElement.getAttribute('viewBox') || '';
-        const dimensions = viewBox.trim().split(/\s+/).map(Number);
-        if (dimensions.length !== 4 || dimensions.some(value => !Number.isFinite(value)) || dimensions[2] <= 0 || dimensions[3] <= 0) throw new Error('Invalid folder icon viewBox');
-        const paths = [...doc.querySelectorAll('path')].map(path => ({ d: path.getAttribute('d') || '' }));
-        if (!paths.length || paths.some(path => !path.d || !/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/.test(path.d))) throw new Error('Invalid folder icon paths');
-        // Copy only inert geometry from trusted bundled SVGs; never insert fetched markup.
-        ICONS[name] = { viewBox, paths };
+        const icon = toIconDefinition(
+          doc.documentElement.getAttribute('viewBox') || '',
+          [...doc.querySelectorAll('path')].map(path => path.getAttribute('d') || '')
+        );
+        if (!icon) throw new Error('Invalid folder icon geometry');
+        ICONS[name] = icon;
         failedFolderIcons.delete(name);
       } catch (error) {
         failedFolderIcons.add(name);

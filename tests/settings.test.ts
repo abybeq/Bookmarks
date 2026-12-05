@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 let data: Record<string, unknown>;
 let changeListener: (changes: Record<string,chrome.storage.StorageChange>, area: string) => void;
 let rejectWrite = false;
@@ -47,6 +48,14 @@ it('loads picker search terms on demand and retries a failed catalog request',as
   const fetch=vi.fn().mockRejectedValueOnce(new Error('temporary')).mockResolvedValue({ok:true,json:async()=>({searchTerms:{cat:['kitten']}})});vi.stubGlobal('fetch',fetch);
   const utils=await import('../src/modules/utils');const search=await import('../src/modules/icon-search');
   await expect(utils.loadFolderIconCatalog()).rejects.toThrow('temporary');await Promise.all([utils.loadFolderIconCatalog(),utils.loadFolderIconCatalog()]);expect(fetch).toHaveBeenCalledTimes(2);expect(utils.folderIconOptions.length).toBeGreaterThan(1000);expect(search.searchFolderIcons('kitten')).toEqual(['cat']);
+});
+it('draws every picker icon inline from the catalog and skips unsafe geometry',async () => {
+  const catalog=JSON.parse(readFileSync('public/folder-icon-catalog.json','utf8'));
+  const fetch=vi.fn().mockResolvedValue({ok:true,json:async()=>({searchTerms:{},icons:{cat:catalog.icons.cat,dog:['0 0 10 10','M0 0"/><script>'],'not-an-icon':['0 0 10 10','M0 0']}})});vi.stubGlobal('fetch',fetch);
+  const utils=await import('../src/modules/utils');await utils.loadFolderIconCatalog();
+  expect(utils.getFolderIconSvg('cat')).toContain(`<path d="${catalog.icons.cat[1]}"/>`);expect(utils.getFolderIconSvg('cat')).not.toContain('mask:');
+  expect(utils.getFolderIconSvg('dog')).toContain('/folder-icons/dog.svg');expect(utils.getFolderIconSvg('dog')).not.toContain('<script>');
+  expect(Object.keys(catalog.icons).sort()).toEqual([...catalog.names].sort());
 });
 it('keeps faviconCache schema version two and seven-day expiration',async () => {
   let requestedName='',requestedVersion=0;
