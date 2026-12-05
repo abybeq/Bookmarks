@@ -29,11 +29,39 @@ export interface RemoteData {
   collections: RemoteCollection[];
   /** Raindrops of each collection, in the collection's manual order. */
   raindrops: Map<number, RemoteRaindrop[]>;
+  /** "Last changed" markers seen during this download, for a quick check next time. */
+  marks?: RemoteMarks;
+  /** Collections whose bookmarks were actually downloaded (the rest came from `cached`). */
+  read?: number[];
+}
+
+/**
+ * Raindrop's own "last changed" markers. A live test (2026-12-05) showed that
+ * every bookmark change (add, edit, reorder, move in or out, delete, restore)
+ * updates the collection's lastAction, and every change in the account updates
+ * the user's lastUpdate. So a collection whose marker is the same as last time
+ * has the same bookmarks, and its download can be skipped.
+ */
+export interface RemoteMarks {
+  /** The user's lastUpdate. Stands in for Unsorted, which has no marker of its own. */
+  user: string;
+  /** Collection id → "lastAction|lastUpdate|count". */
+  collections: Record<string, string>;
+  /** When every collection was last downloaded in full (a safety net, see FULL_READ_EVERY_MS). */
+  fullAt: number;
+}
+
+/** Asks for a quick download: only collections whose markers changed are read. */
+export interface FetchOptions {
+  /** Markers from the last complete run. Without them, everything is read. */
+  since?: RemoteMarks;
+  /** Bookmarks of a collection as last seen. A collection without them is always read. */
+  cached?: (collectionId: number) => RemoteRaindrop[] | undefined;
 }
 
 /** What the engine needs from Raindrop. The real one is in raindropApi.ts; tests use a fake. */
 export interface RemotePort {
-  fetchAll(): Promise<RemoteData>;
+  fetchAll(options?: FetchOptions): Promise<RemoteData>;
   createCollection(input: { title: string; parentId: number | null }): Promise<RemoteCollection>;
   updateCollection(id: number, changes: { title?: string; parentId?: number | null }): Promise<RemoteCollection>;
   deleteCollection(id: number): Promise<void>;
@@ -43,6 +71,10 @@ export interface RemotePort {
   updateRaindrop(id: number, changes: { title?: string; link?: string; collectionId?: number; order?: number }): Promise<RemoteRaindrop>;
   /** Moves the raindrop to Raindrop's Trash. */
   deleteRaindrop(id: number): Promise<void>;
+  /** Moves many raindrops to Raindrop's Trash in one request. Missing ones are skipped. */
+  deleteRaindrops(ids: number[]): Promise<void>;
+  /** Moves many raindrops into one collection in one request. */
+  moveRaindrops(ids: number[], collectionId: number): Promise<void>;
   /** Raindrop ids of one collection in its current manual order. */
   fetchOrder(collectionId: number): Promise<number[]>;
 }
@@ -101,6 +133,8 @@ export interface SyncState {
    * of Trash (tags and notes kept) instead of uploading a copy.
    */
   trashed?: Record<string, { remoteId: number; at: number }>;
+  /** Raindrop's markers from the last complete download (see RemoteMarks). */
+  marks?: RemoteMarks;
 }
 
 export function emptySyncState(): SyncState {
@@ -112,6 +146,13 @@ export const TRASH_MEMORY_MS = 10 * 60_000;
 
 /** Raindrop's built-in collection for bookmarks without a collection. */
 export const UNSORTED_ID = -1;
+
+/**
+ * Most syncs only download collections that changed. Once in this long, every
+ * collection is downloaded anyway, in case Raindrop missed updating a marker
+ * (for example for a collection someone else shares with this account).
+ */
+export const FULL_READ_EVERY_MS = 60 * 60_000;
 
 /** Above this many bookmark deletions in one run, sync stops and asks. */
 export const LARGE_DELETION_LIMIT = 50;

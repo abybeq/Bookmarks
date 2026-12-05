@@ -1,5 +1,5 @@
 // In-memory stand-ins for chrome.bookmarks and Raindrop, used by the sync tests.
-import type { BookmarksPort, RemoteCollection, RemoteData, RemotePort, RemoteRaindrop } from '../src/sync/types';
+import type { BookmarksPort, FetchOptions, RemoteCollection, RemoteData, RemoteMarks, RemotePort, RemoteRaindrop } from '../src/sync/types';
 import { RemoteNotFoundError } from '../src/sync/engine';
 
 type Node = chrome.bookmarks.BookmarkTreeNode;
@@ -83,6 +83,15 @@ export class FakeRaindrop implements RemotePort {
   linkOrder = new Map<number, number[]>();
   trash: RemoteRaindrop[] = [];
   calls: string[] = [];
+  /** Like Raindrop's markers: bumped on every bookmark change in a collection, and on any change at all. */
+  versions = new Map<number, number>();
+  userVersion = 0;
+  /** Collections whose bookmarks the last fetchAll downloaded. */
+  lastRead: number[] = [];
+  touch(...collectionIds: number[]) {
+    this.userVersion++;
+    for (const id of collectionIds) this.versions.set(id, (this.versions.get(id) ?? 0) + 1);
+  }
   constructor() {
     this.collections.set(-1, { id: -1, title: 'Unsorted', parentId: null, readOnly: false });
     this.childOrder.set(null, [-1]);
@@ -99,18 +108,28 @@ export class FakeRaindrop implements RemotePort {
     const id = this.nextId++;
     this.drops.set(id, { id, title, link, collectionId });
     this.linkOrder.get(collectionId)!.push(id);
+    this.touch(collectionId);
     return id;
   }
-  async fetchAll(): Promise<RemoteData> {
+  async fetchAll(options: FetchOptions = {}): Promise<RemoteData> {
     this.calls.push('fetchAll');
     const collections: RemoteCollection[] = [];
     const walk = (parent: number | null) => {
       for (const id of this.childOrder.get(parent) ?? []) { collections.push({ ...this.collections.get(id)! }); walk(id); }
     };
     walk(null);
+    const marks: RemoteMarks = { user: String(this.userVersion), collections: {}, fullAt: 0 };
+    for (const col of collections) if (col.id !== -1) marks.collections[col.id] = String(this.versions.get(col.id) ?? 0);
     const raindrops = new Map<number, RemoteRaindrop[]>();
-    for (const col of collections) raindrops.set(col.id, (this.linkOrder.get(col.id) ?? []).map(id => ({ ...this.drops.get(id)! })));
-    return { collections, raindrops };
+    this.lastRead = [];
+    for (const col of collections) {
+      const cached = options.since && !col.readOnly ? options.cached?.(col.id) : undefined;
+      const same = col.id === -1 ? options.since?.user === marks.user : options.since?.collections[col.id] === marks.collections[col.id];
+      if (cached && same) { raindrops.set(col.id, cached); continue; }
+      this.lastRead.push(col.id);
+      raindrops.set(col.id, (this.linkOrder.get(col.id) ?? []).map(id => ({ ...this.drops.get(id)! })));
+    }
+    return { collections, raindrops, marks, read: this.lastRead };
   }
   async createCollection({ title, parentId }: { title: string; parentId: number | null }) {
     this.calls.push(`createCollection ${title}`);
@@ -137,6 +156,7 @@ export class FakeRaindrop implements RemotePort {
     this.childOrder.set(col.parentId, this.childOrder.get(col.parentId)!.filter(other => other !== id));
     this.collections.delete(id);
     this.linkOrder.delete(id);
+    this.touch();
   }
   async reorderCollections(parentId: number, orderedIds: number[]) {
     this.calls.push(`reorderCollections ${parentId}`);
@@ -150,6 +170,7 @@ export class FakeRaindrop implements RemotePort {
       const drop = { id, title: item.title, link: item.link, collectionId: item.collectionId };
       this.drops.set(id, drop);
       this.linkOrder.get(item.collectionId)!.unshift(id);
+      this.touch(item.collectionId);
       return { ...drop };
     });
   }
@@ -165,6 +186,7 @@ export class FakeRaindrop implements RemotePort {
     }
     const drop = this.drops.get(id);
     if (!drop) throw new RemoteNotFoundError('gone');
+    this.touch(drop.collectionId, ...(changes.collectionId !== undefined ? [changes.collectionId] : []));
     if (changes.title !== undefined) drop.title = changes.title;
     if (changes.link !== undefined) drop.link = changes.link;
     if (changes.collectionId !== undefined && changes.collectionId !== drop.collectionId) {
@@ -176,6 +198,7 @@ export class FakeRaindrop implements RemotePort {
       const list = this.linkOrder.get(drop.collectionId)!.filter(other => other !== id);
       list.splice(changes.order, 0, id);
       this.linkOrder.set(drop.collectionId, list);
+      this.touch(drop.collectionId);
     }
     return { ...drop };
   }
@@ -186,6 +209,29 @@ export class FakeRaindrop implements RemotePort {
     this.linkOrder.set(drop.collectionId, this.linkOrder.get(drop.collectionId)!.filter(other => other !== id));
     this.drops.delete(id);
     this.trash.push(drop);
+    this.touch(drop.collectionId);
+  }
+  async deleteRaindrops(ids: number[]) {
+    this.calls.push(`deleteRaindrops ${ids.length}`);
+    for (const id of ids) {
+      const drop = this.drops.get(id);
+      if (!drop) continue; // Raindrop skips missing ones
+      this.linkOrder.set(drop.collectionId, this.linkOrder.get(drop.collectionId)!.filter(other => other !== id));
+      this.drops.delete(id);
+      this.trash.push(drop);
+      this.touch(drop.collectionId);
+    }
+  }
+  async moveRaindrops(ids: number[], collectionId: number) {
+    this.calls.push(`moveRaindrops ${ids.length} ${collectionId}`);
+    for (const id of ids) {
+      const drop = this.drops.get(id);
+      if (!drop || drop.collectionId === collectionId) continue;
+      this.linkOrder.set(drop.collectionId, this.linkOrder.get(drop.collectionId)!.filter(other => other !== id));
+      this.touch(drop.collectionId, collectionId);
+      drop.collectionId = collectionId;
+      this.linkOrder.get(collectionId)!.unshift(id);
+    }
   }
   async fetchOrder(collectionId: number) {
     this.calls.push(`fetchOrder ${collectionId}`);

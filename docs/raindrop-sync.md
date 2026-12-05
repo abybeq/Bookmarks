@@ -36,10 +36,19 @@ Disconnect asks first ("Disconnect Raindrop?"), sends the last browser edits, th
 
 | Trigger | Mode | What happens |
 | --- | --- | --- |
-| Every 5 minutes (`chrome.alarms`) | full | Downloads the account, syncs both ways |
-| New tab opened (at most once a minute) | full | Same |
-| More → Raindrop → Sync now, or **Sync now** on the "N bookmarks" row | full | Same |
-| Any browser bookmark event | push, 0.8 s after the last event | No download; sends browser edits only |
+| Every minute (`chrome.alarms`) | quick | Downloads only collections that changed, syncs both ways, no "Syncing…" |
+| New tab opened or brought back into view (at most every 15 s) | quick | Same |
+| More → Raindrop → Sync now, or the "Synced 1m ago" button | quick | Same, with "Syncing…" on screen |
+| Connecting, and the first run after an hour | full | Downloads every collection |
+| Any browser bookmark event | push, 0.5 s after the last event | No download; sends browser edits only |
+
+## Speed
+
+- Up to 6 requests run at once (`PARALLEL_REQUESTS`); 6 parallel requests answer in about the time of one. Pages of a long collection are requested together once the first page gives the total.
+- Quick runs compare Raindrop's markers with the ones saved after the last complete run (`state.marks`): the collection's `lastAction|lastUpdate|count`, and the user's `lastUpdate` for Unsorted. A collection with the same marker is taken from the saved state instead of downloaded. Collections shared by someone else are always downloaded. Every hour a run downloads everything anyway (`FULL_READ_EVERY_MS`).
+- When reading everything with `/raindrops/0` takes fewer requests than reading collections one by one, it is used for this account's own collections. Each bookmark carries its collection and `sort` (larger comes first). A collection whose bookmarks do not add up to its count is read on its own.
+- Deletions and plain moves go out in one request per 100 bookmarks (`DELETE` / `PUT /raindrops/0` with `ids`).
+- Raindrop allows 120 requests a minute. A quick run with no news costs 4.
 
 If one run would delete more than 50 bookmarks on either side, nothing is written and the page asks "Delete N bookmarks?". **Delete** runs the sync with the deletions. **Keep** forgets the links of the missing items, so the next sync restores them on the side where they were deleted.
 
@@ -90,9 +99,15 @@ On 2026-12-04, with `scripts/probe-raindrop-api.mjs` and `scripts/verify-raindro
 
 The real sign-in also works (`scripts/verify-raindrop-signin.mjs`, a person signs in to the test account): `launchWebAuthFlow` in Helium, the worker's cookie and `state` check, and the token exchange. Raindrop returns a refresh token and an access token valid for 14 days.
 
+On 2026-12-05, with `scripts/probe-raindrop-changes.mjs`:
+
+- Every bookmark change in a collection (add, rename, new link, note, reorder, move in or out, delete, restore from Trash) changes the collection's `lastAction`. Every change in the account, including deleting from Trash and renaming a collection, changes the user's `lastUpdate`. Changes in Unsorted change only the user's `lastUpdate`.
+- `/raindrops/0` includes Unsorted and nested collections; sorting its items by `sort` (largest first) gives the same order as `/raindrops/{id}?sort=-sort`.
+- `PUT /raindrops/0` with `ids` and `collection` moves them; `DELETE /raindrops/0` with `ids` sends them to Trash. A collection id in the path skips ids from other collections.
+
 ## Known limits
 
 - Root folder order is local; Raindrop's sidebar group order is not changed.
-- Push mode does not re-read Raindrop before sending a browser edit; a Raindrop edit to the same field made in the few minutes since the last full sync is overwritten. The next full sync applies Raindrop-wins again for later changes.
-- If the service worker stops between creating items in Raindrop and saving the state, up to 20 items can be created twice (state is saved every 20 writes).
+- Push mode does not re-read Raindrop before sending a browser edit; a Raindrop edit to the same field made in the minute since the last sync is overwritten. The next full sync applies Raindrop-wins again for later changes.
+- If the service worker stops between creating items and saving the state, those items can be created twice. State is saved every 20 writes, at most every 300 ms, so that is usually under 20 items and at most a few hundred during the first sync of a big account.
 - One computer: browser bookmark sync from a second machine running the extension would create duplicates.

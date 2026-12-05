@@ -373,8 +373,12 @@ export function initRaindrop(refresh: () => void) {
     applyStatus((result[STATUS_KEY] as SyncStatus | undefined) ?? DISCONNECTED);
     if (!status.connected) return;
     onChange?.();
-    // Opening a tab is one of the moments to check Raindrop for news.
+    // Opening a tab, or coming back to it, is a moment to check Raindrop for
+    // news. The background skips the check if one ran in the last 15 seconds.
     void send({ type: 'raindrop:sync', reason: 'open' });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && status.connected) void send({ type: 'raindrop:sync', reason: 'open' });
+    });
     if (status.phase === 'confirm') void askAboutLargeDeletion();
   });
 }

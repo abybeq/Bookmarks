@@ -14,10 +14,10 @@
 //         only browser edits go out. Used right after a browser edit.
 // ============================================
 import type {
-  BookmarksPort, CollectionEntry, RaindropEntry, RemoteCollection, RemoteData,
+  BookmarksPort, CollectionEntry, FetchOptions, RaindropEntry, RemoteCollection, RemoteData,
   RemotePort, RemoteRaindrop, SyncState
 } from './types';
-import { LARGE_DELETION_LIMIT, TRASH_MEMORY_MS, UNSORTED_ID } from './types';
+import { FULL_READ_EVERY_MS, LARGE_DELETION_LIMIT, TRASH_MEMORY_MS, UNSORTED_ID } from './types';
 import { fillSlots, onlyIn, planMoves, sameOrder } from './order';
 
 type Node = chrome.bookmarks.BookmarkTreeNode;
@@ -35,6 +35,12 @@ export interface ReconcileOptions {
   checkpoint?: () => Promise<void>;
   /** Current time, for tests. */
   now?: number;
+  /**
+   * Full mode only: download just the Raindrop collections whose markers
+   * changed since the last complete run. Ignored when there are no markers yet
+   * or the last full download is older than FULL_READ_EVERY_MS.
+   */
+  quick?: boolean;
 }
 
 export interface ReconcileResult {
@@ -87,24 +93,47 @@ function remoteFromState(state: SyncState): RemoteData {
   collections.sort((a, b) => (orderOf.get(a.id) ?? 0) - (orderOf.get(b.id) ?? 0));
   const drops = Object.values(state.raindrops);
   const raindrops = new Map<number, RemoteRaindrop[]>();
-  for (const entry of entries) {
-    const position = new Map(entry.linkOrder.map((id, index) => [id, index]));
-    raindrops.set(entry.remoteId, drops
-      .filter(drop => drop.remoteCollection === entry.remoteId)
-      .sort((a, b) => (position.get(a.remoteId) ?? Infinity) - (position.get(b.remoteId) ?? Infinity))
-      .map(drop => ({ id: drop.remoteId, title: drop.remoteTitle, link: drop.remoteLink, collectionId: drop.remoteCollection })));
-  }
+  for (const entry of entries) raindrops.set(entry.remoteId, savedDrops(entry, drops));
   return { collections, raindrops };
+}
+
+/** A collection's bookmarks as Raindrop had them at the end of the last run. */
+function savedDrops(entry: CollectionEntry, drops: RaindropEntry[]): RemoteRaindrop[] {
+  const position = new Map(entry.linkOrder.map((id, index) => [id, index]));
+  return drops
+    .filter(drop => drop.remoteCollection === entry.remoteId)
+    .sort((a, b) => (position.get(a.remoteId) ?? Infinity) - (position.get(b.remoteId) ?? Infinity))
+    .map(drop => ({ id: drop.remoteId, title: drop.remoteTitle, link: drop.remoteLink, collectionId: drop.remoteCollection }));
+}
+
+/** Download options for a quick full run, or none when everything must be read. */
+function quickFetch(state: SyncState, now: number): FetchOptions | undefined {
+  const since = state.marks;
+  if (!since || now - since.fullAt >= FULL_READ_EVERY_MS) return undefined;
+  const byRemote = new Map(Object.values(state.collections).map(entry => [entry.remoteId, entry]));
+  const drops = Object.values(state.raindrops);
+  return {
+    since,
+    cached: id => { const entry = byRemote.get(id); return entry ? savedDrops(entry, drops) : undefined; }
+  };
 }
 
 export async function reconcile(options: ReconcileOptions): Promise<ReconcileResult> {
   const { local, remote, state, rootFolderId, mode } = options;
   let writes = 0;
   let sinceCheckpoint = 0;
+  let lastCheckpoint = Date.now();
+  // Progress is saved every 20 writes, but at most every 300 ms: the saved
+  // state of a big account is several hundred KB, and saving it after every
+  // 20 of 3000 new bookmarks took seconds on its own.
   const wrote = async (count = 1) => {
     writes += count;
     sinceCheckpoint += count;
-    if (sinceCheckpoint >= 20 && options.checkpoint) { sinceCheckpoint = 0; await options.checkpoint(); }
+    if (sinceCheckpoint >= 20 && options.checkpoint && Date.now() - lastCheckpoint >= 300) {
+      sinceCheckpoint = 0;
+      await options.checkpoint();
+      lastCheckpoint = Date.now();
+    }
   };
 
   const now = options.now ?? Date.now();
@@ -114,7 +143,8 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
   }
 
   // ---------- Read both sides ----------
-  const remoteData = mode === 'full' ? await remote.fetchAll() : remoteFromState(state);
+  const quick = mode === 'full' && options.quick ? quickFetch(state, now) : undefined;
+  const remoteData = mode === 'full' ? await remote.fetchAll(quick ?? {}) : remoteFromState(state);
   const remoteCols = new Map(remoteData.collections.map(col => [col.id, col]));
   // A shared collection may name a parent this account cannot see: treat it as a root.
   for (const col of remoteData.collections) if (col.parentId !== null && !remoteCols.has(col.parentId)) col.parentId = null;
@@ -377,6 +407,12 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
 
   // ---------- 4. Linked bookmarks ----------
   await refreshLocal();
+  // Deletions and plain moves are collected and sent together after the loop:
+  // one request per 100 bookmarks instead of one each. Their saved entries
+  // stay until Raindrop has answered, so a failed request is simply retried
+  // by the next run.
+  const toTrash: string[] = [];
+  const toMove: { localId: string; collectionId: number; parentId: string }[] = [];
   for (const entry of Object.values(state.raindrops)) {
     const drop = remoteDrops.get(entry.remoteId);
     const node = index.nodes.get(entry.localId);
@@ -389,11 +425,7 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
     }
     if (!node || !node.url) {
       // Deleted in the browser: send to Raindrop's Trash.
-      if (!remoteAncestorDeleted(drop.collectionId) && !isReadOnly(drop.collectionId)) {
-        await tolerateGone(() => remote.deleteRaindrop(drop.id));
-        await wrote();
-        rememberTrashed(entry.localId, drop.id);
-      }
+      if (!remoteAncestorDeleted(drop.collectionId) && !isReadOnly(drop.collectionId)) { toTrash.push(entry.localId); continue; }
       delete state.raindrops[entry.localId];
       continue;
     }
@@ -436,10 +468,7 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
       const place = localPlace(node);
       if (place === 'outside' || place === null) {
         // Moved out of Raindrop folders: Raindrop moves it to Trash.
-        await tolerateGone(() => remote.deleteRaindrop(drop.id));
-        await wrote();
-        rememberTrashed(entry.localId, drop.id);
-        delete state.raindrops[entry.localId];
+        toTrash.push(entry.localId);
         continue;
       }
       if (isReadOnly(place)) {
@@ -450,6 +479,10 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
       collectionChange = place;
     }
 
+    if (collectionChange !== undefined && changes.title === undefined && changes.link === undefined) {
+      toMove.push({ localId: entry.localId, collectionId: collectionChange, parentId: node.parentId! });
+      continue;
+    }
     if (changes.title !== undefined || changes.link !== undefined || collectionChange !== undefined) {
       const ok = await tolerateGone(async () => {
         const updated = await remote.updateRaindrop(drop.id, { ...changes, ...(collectionChange !== undefined ? { collectionId: collectionChange } : {}) });
@@ -464,6 +497,26 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
       });
       await wrote();
       if (!ok) delete state.raindrops[entry.localId];
+    }
+  }
+
+  if (toTrash.length) {
+    await remote.deleteRaindrops(toTrash.map(id => state.raindrops[id].remoteId));
+    await wrote(toTrash.length);
+    for (const id of toTrash) { rememberTrashed(id, state.raindrops[id].remoteId); delete state.raindrops[id]; }
+  }
+  const moveTargets = new Map<number, typeof toMove>();
+  for (const move of toMove) moveTargets.set(move.collectionId, [...(moveTargets.get(move.collectionId) ?? []), move]);
+  for (const [collectionId, moves] of moveTargets) {
+    await remote.moveRaindrops(moves.map(move => state.raindrops[move.localId].remoteId), collectionId);
+    await wrote(moves.length);
+    dirtyOrder.add(collectionId);
+    for (const move of moves) {
+      const entry = state.raindrops[move.localId];
+      entry.remoteCollection = collectionId;
+      entry.localParent = move.parentId;
+      const drop = remoteDrops.get(entry.remoteId);
+      if (drop) drop.collectionId = collectionId;
     }
   }
 
@@ -608,6 +661,11 @@ export async function reconcile(options: ReconcileOptions): Promise<ReconcileRes
 
   // ---------- Tidy up ----------
   state.roots = state.roots.filter((id, position, list) => list.indexOf(id) === position && index.nodes.has(id));
+  // Saved only now, when every Raindrop change seen in this download is applied.
+  // Markers are from before this run's own writes, so the next quick run reads
+  // the collections this run changed once more. That costs a little, but it can
+  // never skip a change.
+  if (mode === 'full' && remoteData.marks) state.marks = { ...remoteData.marks, fullAt: quick ? quick.since!.fullAt : now };
   return { outcome: 'done', writes };
 }
 

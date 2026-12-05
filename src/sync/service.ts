@@ -4,9 +4,12 @@
 // is open. Every job goes through one queue: two syncs never run at once.
 //
 // When sync runs:
-//   - every 5 minutes (chrome.alarms), full
-//   - when a new tab opens and on Sync now, full
-//   - about a second after a browser edit, push only (no download)
+//   - every minute (chrome.alarms), quick: only collections whose Raindrop
+//     markers changed are downloaded, so a check with no news costs 4 requests
+//   - when a new tab opens or comes back into view, quick (at most every 15 s)
+//   - on Sync now, quick, with "Syncing…" on screen
+//   - after connecting and once an hour, everything is downloaded
+//   - half a second after a browser edit, push only (no download)
 // ============================================
 import { ROOT_FOLDER_ID } from '../modules/state';
 import { reconcile, unlinkFolder, renameLocalIds, keepInsteadOfDeleting, RemoteNotFoundError } from './engine';
@@ -20,8 +23,12 @@ import { UNSORTED_ID } from './types';
 import type { RaindropMessage, RaindropReply } from './messages';
 
 const ALARM = 'raindrop-sync';
-const PUSH_DELAY_MS = 800;
-const OPEN_SYNC_MIN_GAP_MS = 60_000;
+// Waits this long after the last browser edit, so a drag or a multi-select
+// move goes out as one push.
+const PUSH_DELAY_MS = 500;
+// A quick check costs about 4 of Raindrop's 120 requests a minute.
+const ALARM_MINUTES = 1;
+const OPEN_SYNC_MIN_GAP_MS = 15_000;
 const RENEW_BEFORE_MS = 24 * 60 * 60 * 1000;
 
 
@@ -34,22 +41,33 @@ const bookmarks: BookmarksPort = {
   removeTree: id => chrome.bookmarks.removeTree(id)
 };
 
+// Requests run in parallel, so several may ask for a new token at the same
+// moment. They all share one renewal instead of each sending its own.
+let renewing: Promise<string | null> | null = null;
+function renewOnce(): Promise<string | null> {
+  renewing ??= (async () => {
+    try {
+      const auth = await loadAuth();
+      const renewed = auth ? await renewTokens(auth) : null;
+      if (renewed) await saveAuth(renewed);
+      return renewed?.accessToken ?? null;
+    } finally { renewing = null; }
+  })();
+  return renewing;
+}
+
 const api = new RaindropApi({
   async get() {
+    if (renewing) { const token = await renewing; if (token) return token; }
     const auth = await loadAuth();
     if (!auth) return null;
     if (auth.expiresAt && auth.expiresAt - Date.now() < RENEW_BEFORE_MS) {
-      const renewed = await renewTokens(auth);
-      if (renewed) { await saveAuth(renewed); return renewed.accessToken; }
+      const renewed = await renewOnce();
+      if (renewed) return renewed;
     }
     return auth.accessToken;
   },
-  async renew() {
-    const auth = await loadAuth();
-    const renewed = auth ? await renewTokens(auth) : null;
-    if (renewed) await saveAuth(renewed);
-    return renewed?.accessToken ?? null;
-  }
+  renew: renewOnce
 });
 
 // ---------- Queue ----------
@@ -86,16 +104,27 @@ async function updateStatus(changes: Partial<SyncStatus>, state?: SyncState) {
   return status;
 }
 
+interface RunOptions {
+  /** Set after the user confirmed a large deletion. */
+  allowLargeDeletion?: boolean;
+  /** Download only collections that changed in Raindrop. */
+  quick?: boolean;
+  /** A background check: no "Syncing…" label. */
+  quiet?: boolean;
+}
+
 /** One sync run, full or push. Always saves what was done, even on failure. */
-async function run(mode: 'full' | 'push', allowLargeDeletion = false) {
+async function run(mode: 'full' | 'push', { allowLargeDeletion = false, quick = false, quiet = false }: RunOptions = {}) {
   if (!await loadAuth()) return;
   const state = await loadState();
   const before = await loadStatus();
   if (before.phase === 'confirm' && !allowLargeDeletion) return; // waits for the user's answer
-  if (mode === 'full') await updateStatus({ phase: 'syncing', error: undefined });
+  // "Syncing…" is for runs the user started. Background checks run quietly:
+  // most find nothing, and a label blinking every minute would be noise.
+  if (mode === 'full' && !quiet) await updateStatus({ phase: 'syncing', error: undefined });
   try {
     const result = await reconcile({
-      local: bookmarks, remote: api, state, rootFolderId: ROOT_FOLDER_ID, mode, allowLargeDeletion,
+      local: bookmarks, remote: api, state, rootFolderId: ROOT_FOLDER_ID, mode, allowLargeDeletion, quick,
       checkpoint: () => saveState(state)
     });
     await saveState(state);
@@ -132,7 +161,7 @@ async function handle(message: RaindropMessage): Promise<RaindropReply> {
       await saveState(null);
       connected = true;
       await saveStatus({ ...DISCONNECTED, connected: true, phase: 'syncing' });
-      await chrome.alarms.create(ALARM, { periodInMinutes: 5 });
+      await chrome.alarms.create(ALARM, { periodInMinutes: ALARM_MINUTES });
       await enqueue(() => run('full'));
       return { ok: true };
     }
@@ -141,7 +170,10 @@ async function handle(message: RaindropMessage): Promise<RaindropReply> {
         const status = await loadStatus();
         if (status.lastSyncAt && Date.now() - status.lastSyncAt < OPEN_SYNC_MIN_GAP_MS) return { ok: true };
       }
-      await enqueue(() => run('full'));
+      // Sync now is quick too: reading every collection of a big account costs
+      // more than half of Raindrop's per-minute limit, and the hourly full
+      // download is the safety net either way.
+      await enqueue(() => run('full', { quick: true, quiet: message.reason === 'open' }));
       return { ok: true };
     }
     case 'raindrop:disconnect': {
@@ -219,7 +251,7 @@ async function handle(message: RaindropMessage): Promise<RaindropReply> {
           await saveState(state);
         }
         await updateStatus({ phase: 'idle', pendingDeletion: undefined });
-        await run('full', true);
+        await run('full', { allowLargeDeletion: true });
       });
       return { ok: true };
     }
@@ -237,7 +269,7 @@ export function initRaindropSync() {
     return true; // the reply comes later
   });
 
-  chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === ALARM) void enqueue(() => run('full')); });
+  chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === ALARM) void enqueue(() => run('full', { quick: true, quiet: true })); });
 
   for (const event of [chrome.bookmarks.onCreated, chrome.bookmarks.onRemoved, chrome.bookmarks.onChanged,
     chrome.bookmarks.onMoved, chrome.bookmarks.onChildrenReordered]) {
@@ -252,6 +284,8 @@ export function initRaindropSync() {
   // A restarted service worker forgets variables: read the saved status again.
   void loadAuth().then(async auth => {
     connected = Boolean(auth);
-    if (connected && !await chrome.alarms.get(ALARM)) await chrome.alarms.create(ALARM, { periodInMinutes: 5 });
+    // Older versions checked every 5 minutes; switch them to the new interval.
+    const alarm = connected ? await chrome.alarms.get(ALARM) : undefined;
+    if (connected && alarm?.periodInMinutes !== ALARM_MINUTES) await chrome.alarms.create(ALARM, { periodInMinutes: ALARM_MINUTES });
   });
 }

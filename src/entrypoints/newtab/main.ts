@@ -541,14 +541,29 @@ async function reconcileNavigation() {
   await renderBreadcrumb();
 }
 
+// Raindrop sync can create thousands of bookmarks in a row. Re-reading and
+// redrawing the page for each one slowed the first sync of a 3000-bookmark
+// account from 9 s to 15 s, so these events redraw right away once, then at
+// most every 150 ms while they keep coming.
+const EXTERNAL_RENDER_GAP_MS = 150;
+let externalRenderTimer: ReturnType<typeof setTimeout> | null = null;
+let externalRenderPending = false;
+function renderAfterExternalChange() {
+  if (externalRenderTimer) { externalRenderPending = true; return; }
+  void renderItems();
+  void renderBreadcrumb();
+  externalRenderTimer = setTimeout(function flush() {
+    if (!externalRenderPending) { externalRenderTimer = null; return; }
+    externalRenderPending = false;
+    if (!isDragging) { void renderItems(); void renderBreadcrumb(); }
+    externalRenderTimer = setTimeout(flush, EXTERNAL_RENDER_GAP_MS);
+  }, EXTERNAL_RENDER_GAP_MS);
+}
+
 function initBookmarkListeners() {
   // Listen for bookmark changes made outside the extension
-  chrome.bookmarks.onCreated.addListener((id, bookmark) => {
-    // Only refresh if the change is in the current folder or affects visible content
-    if (!isDragging) {
-      renderItems();
-      renderBreadcrumb();
-    }
+  chrome.bookmarks.onCreated.addListener(() => {
+    if (!isDragging) renderAfterExternalChange();
   });
 
   chrome.bookmarks.onRemoved.addListener(() => {
@@ -557,10 +572,7 @@ function initBookmarkListeners() {
 
   chrome.bookmarks.onChildrenReordered.addListener(() => { void renderItems(); void renderBreadcrumb(); });
   chrome.bookmarks.onImportEnded.addListener(() => { void renderItems(); void renderBreadcrumb(); });
-  chrome.bookmarks.onChanged.addListener((id, changeInfo) => {
-    renderItems();
-    renderBreadcrumb();
-  });
+  chrome.bookmarks.onChanged.addListener(() => renderAfterExternalChange());
 
   chrome.bookmarks.onMoved.addListener((id, moveInfo) => {
     // Drag settlement renders once after all native bookmark moves complete.

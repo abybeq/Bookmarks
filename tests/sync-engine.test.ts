@@ -406,3 +406,72 @@ describe('order helpers', () => {
     expect(fillSlots(['a', 'F', 'b', 'c'], id => id !== 'F', ['c', 'b', 'a'])).toEqual(['c', 'F', 'b', 'a']);
   });
 });
+
+describe('speed', () => {
+  let design: number;
+  let reading: number;
+  const quick = (now = Date.now()) => reconcile({ local, remote, state, rootFolderId: ROOT, mode: 'full', quick: true, now });
+  beforeEach(async () => {
+    design = remote.addCollection('Design');
+    reading = remote.addCollection('Reading');
+    for (const name of ['A', 'B', 'C']) remote.addDrop(design, name, `https://${name.toLowerCase()}.example/`);
+    remote.addDrop(reading, 'R', 'https://r.example/');
+    await sync();
+    remote.calls = [];
+  });
+
+  it('skips collections that did not change in Raindrop', async () => {
+    const result = await quick();
+    expect(result.writes).toBe(0);
+    expect(remote.lastRead).toEqual([]);
+  });
+
+  it('downloads only the collection that changed, and applies the change', async () => {
+    const id = remote.linkOrder.get(reading)![0];
+    await remote.updateRaindrop(id, { title: 'R renamed' });
+    await quick();
+    // Unsorted has no marker of its own, so any change in the account reads it too.
+    expect(remote.lastRead).toEqual([-1, reading]);
+    expect(local.find('R renamed')).toBeTruthy();
+  });
+
+  it('reads Unsorted again after any change in the account', async () => {
+    await remote.updateRaindrop(remote.linkOrder.get(design)![0], { title: 'A2' });
+    await quick();
+    expect(remote.lastRead.sort()).toEqual([-1, design].sort());
+  });
+
+  it('reads the collections it wrote to once more on the next quick run', async () => {
+    await local.update(folder('A').id, { title: 'A from browser' });
+    await sync('push');
+    await quick();
+    expect(remote.lastRead).toContain(design);
+    expect(remote.lastRead).not.toContain(reading);
+    await quick();
+    expect(remote.lastRead).toEqual([]);
+  });
+
+  it('downloads everything once the last full download is an hour old', async () => {
+    await quick();
+    await quick(Date.now() + 61 * 60_000);
+    expect(remote.lastRead.length).toBe(3); // Unsorted, Design, Reading
+  });
+
+  it('sends many deletions in one request', async () => {
+    for (const name of ['A', 'B', 'C']) await local.remove(folder(name).id);
+    await sync('push');
+    expect(remote.calls.filter(call => call.startsWith('delete'))).toEqual(['deleteRaindrops 3']);
+    expect(remote.titlesIn(design)).toEqual([]);
+    expect(remote.trash.map(drop => drop.title).sort()).toEqual(['A', 'B', 'C']);
+  });
+
+  it('sends many moves to one folder in one request', async () => {
+    const target = folder('Reading').id;
+    for (const name of ['A', 'B']) await local.move(folder(name).id, { parentId: target });
+    await sync('push');
+    expect(remote.calls.filter(call => call.startsWith('move') || call.startsWith('updateRaindrop') && !call.endsWith('order'))).toEqual([`moveRaindrops 2 ${reading}`]);
+    expect(remote.titlesIn(reading).sort()).toEqual(['A', 'B', 'R']);
+    expect(local.titles(target)).toEqual(remote.titlesIn(reading));
+    expect((await sync()).writes).toBe(0);
+  });
+});
