@@ -27,7 +27,7 @@ import {
 import { escapeHtml, showNotification, toastName, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
 import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, addFoldersToRaindrop, removeFolderFromRaindrop,
-  deleteFoldersFromRaindrop, confirmRaindropDeletion, confirmUpload, countLinks, setFolderLinkedLocally,
+  deleteFoldersFromRaindrop, confirmRaindropDeletion, setFolderLinkedLocally,
   syncedRootOf, syncedGroupEnd, raindropCollectionIdOf, openFolderInRaindrop } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
@@ -2096,7 +2096,8 @@ function updateDrag(e:DragEvent) {
 
 /**
  * What a drop means for Raindrop sync, decided before anything moves.
- * Returns null when the drop should not happen (cancelled upload, or folders into Unsorted).
+ * Returns null when the drop should not happen (folders into Unsorted, or a
+ * cancelled Stop syncing question). Uploads do not ask: the drop is the answer.
  */
 async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, folderId:string) {
   // link / unlink: top-level folders entering / leaving the synced group.
@@ -2106,7 +2107,6 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
   const plan = { link: [] as string[], unlink: [] as string[], leave: [] as string[], toSyncedGroup: [] as string[] };
   if (!isRaindropConnected()) return { ...plan, origins: new Map<string, { parentId: string; index: number }>() };
   const items = (await Promise.all(ids.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
-  let upload = 0;
   if (target.classList.contains('breadcrumb-item')) {
     // A breadcrumb can take items to another side: up to the root, or into a
     // folder on the other side. The same rules as rows apply.
@@ -2117,8 +2117,6 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
       const fromSynced = await syncedRootOf(item.id) !== null;
       if (destId === ROOT_FOLDER_ID) {
         if (!item.url && fromSynced) plan.toSyncedGroup.push(item.id);
-      } else if (destSynced && !fromSynced) {
-        upload += item.url ? 1 : await countLinks(item.id);
       } else if (!destSynced && fromSynced && !item.url) {
         plan.leave.push(item.id);
       }
@@ -2132,30 +2130,27 @@ async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, f
       showNotification('Unsorted holds bookmarks only');
       return null;
     }
-    if (isRaindropFolder(targetId)) {
-      // Local items dropped into a synced folder get uploaded.
-      for (const item of items) if (!isRaindropFolder(item.id)) upload += item.url ? 1 : await countLinks(item.id);
-    } else {
-      // A synced folder dropped into a local folder leaves Raindrop.
+    // Local items dropped into a synced folder get uploaded by the next sync.
+    // A synced folder dropped into a local folder leaves Raindrop.
+    if (!isRaindropFolder(targetId)) {
       for (const item of items) if (isRaindropFolder(item.id)) plan.unlink.push(item.id);
     }
   } else {
     const group = target.closest<HTMLElement>('.list-section')?.dataset.section;
     for (const item of items) {
       if (item.url) continue;
-      if (group === 'synced' && !isRaindropFolder(item.id)) { plan.link.push(item.id); upload += await countLinks(item.id); }
+      if (group === 'synced' && !isRaindropFolder(item.id)) plan.link.push(item.id);
       else if (group === 'folders' && isRaindropFolder(item.id)) plan.unlink.push(item.id);
     }
   }
-  if (upload && !await confirmUpload(upload)) return null;
   // Leaving the synced group deletes the collection in Raindrop, so it asks first.
   if (!await confirmRaindropDeletion([...plan.unlink, ...plan.leave])) return null;
-  // Where each folder that stops syncing sits now. If the background cannot
-  // delete its collection, the folder goes back to this spot.
+  // Where each folder that changes group sits now. If the background cannot
+  // start or stop syncing it, the folder goes back to this spot.
   // Read from the browser itself: the cached copy of the tree can hold an
   // older index after other moves.
   const origins = new Map<string, { parentId: string; index: number }>();
-  for (const id of plan.unlink) {
+  for (const id of [...plan.link, ...plan.unlink]) {
     const [node] = await chrome.bookmarks.get(id).catch(() => []);
     if (node?.parentId !== undefined && node.index !== undefined) origins.set(id, { parentId: node.parentId, index: node.index });
   }
@@ -2168,7 +2163,7 @@ function applyRaindropPlan(plan:RaindropPlan) {
   // Redraw the groups at once so the landing row is already in its new group.
   for (const id of plan.link) setFolderLinkedLocally(id, true);
   for (const id of plan.toSyncedGroup) setFolderLinkedLocally(id, true, { noRequest: true });
-  if (plan.link.length) void addFoldersToRaindrop(plan.link);
+  if (plan.link.length) void addFoldersToRaindrop(plan.link, plan.origins);
   for (const id of plan.unlink) setFolderLinkedLocally(id, false);
   if (plan.unlink.length) void deleteFoldersFromRaindrop(plan.unlink, plan.origins);
   // Group changes that did not move a row in the browser still need an Undo.
@@ -2185,7 +2180,7 @@ async function finishDrag(e:DragEvent) {
   const targetId = target?.dataset.folderId! || target?.dataset.itemId!;
   if (!targetId || !mode) { await returnDraggedItem(); return; }
   // Raindrop: dropping into the synced group (or a synced folder) uploads; dropping
-  // a synced folder into the other group stops syncing it. Big uploads ask first.
+  // a synced folder into the other group stops syncing it (after a question).
   // Settle first: the native dragend that follows must not return the rows meanwhile.
   beginDragSettlement(session);
   const raindropPlan = await planRaindropDrop(ids, target!, mode, folderId);

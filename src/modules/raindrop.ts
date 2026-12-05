@@ -252,7 +252,7 @@ export async function countLinks(id: string): Promise<number> {
   return walk(node);
 }
 
-/** Uploading more than 50 bookmarks at once waits for a yes. Returns false when dismissed. */
+/** "Sync" in the menu: more than 50 bookmarks wait for a yes. Drops do not ask. Returns false when dismissed. */
 export async function confirmUpload(count: number): Promise<boolean> {
   if (count <= LARGE_DELETION_LIMIT) return true;
   // Every Raindrop question shows the Raindrop logo, so it is clear at a
@@ -276,12 +276,17 @@ export async function addFolderToRaindrop(folderId: string) {
 }
 
 /** Starts syncing top-level folders (after confirmUpload). One toast for all. */
-export async function addFoldersToRaindrop(folderIds: string[]) {
+export async function addFoldersToRaindrop(folderIds: string[], origins?: Map<string, { parentId: string; index: number }>) {
   let failed: string | undefined | null = null;
   for (const folderId of folderIds) {
     const reply = await send({ type: 'raindrop:link', folderId });
+    if (!reply.ok) {
+      failed = reply.error;
+      // After a drag the folder goes back to where it was among the local folders.
+      const origin = origins?.get(folderId);
+      if (origin) await moveBack(folderId, origin);
+    }
     settleGroupChanges([folderId], reply.ok);
-    if (!reply.ok) failed = reply.error;
   }
   if (failed !== null) groupChangeFailedToast('Could not start syncing', failed);
   else showNotification(folderIds.length === 1 ? 'Folder started syncing' : 'Folders started syncing');

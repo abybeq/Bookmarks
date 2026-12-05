@@ -160,15 +160,28 @@ async function drag(sourceId, targetId, where) {
   await page.waitForTimeout(900);
 }
 
-// Big local folder into the synced group: asks first; Cancel leaves everything as is.
+// Big local folder into the synced group: no question, it moves up at once.
+// Undo then takes it back to the local group and its old spot.
+const rootIdsNow = () => page.evaluate(async () => (await chrome.bookmarks.getChildren('2')).map(n => n.id));
+const orderBeforeUpload = await rootIdsNow();
+await page.evaluate(id => {
+  window.__seenInSynced = false;
+  const look = () => { if (document.querySelector(`.list-section[data-section="synced"] .list-item[data-item-id="${id}"]`)) window.__seenInSynced = true; };
+  window.__uploadWatcher = new MutationObserver(look);
+  window.__uploadWatcher.observe(document.body, { childList: true, subtree: true, attributes: true });
+}, seeded.big);
 await drag(seeded.big, seeded.unsorted, 'after');
-const askedUpload = await page.$eval('#choice-modal-overlay', el => el.classList.contains('active') ? document.getElementById('choice-modal-title').textContent : null).catch(() => null);
-check('uploading 60 bookmarks asks first', askedUpload === 'Upload 60 bookmarks to Raindrop?', askedUpload);
-await shot('9-upload-question');
-check('upload question has one button', !(await page.isVisible('#choice-keep-btn')));
-await page.keyboard.press('Escape');
+check('uploading 60 bookmarks by dragging does not ask', !(await page.$('#choice-modal-overlay.active')));
+check('the big folder moves to the synced group at once', await page.evaluate(() => { window.__uploadWatcher.disconnect(); return window.__seenInSynced; }));
+check('and starts syncing', (await section('synced')).includes(seeded.big) && (await savedRoots()).includes(seeded.big) && /Folder started syncing/.test(await lastToast()),
+  { synced: await section('synced'), roots: await savedRoots(), toast: await lastToast() });
+await page.evaluate(() => document.activeElement?.blur());
+await page.keyboard.press('Meta+z');
 await page.waitForTimeout(900);
-check('Escape keeps the folder local', (await section('folders')).includes(seeded.big) && !(await savedRoots()).includes(seeded.big), await section('folders'));
+check('Undo takes it back to the local group', (await section('folders')).includes(seeded.big) && !(await savedRoots()).includes(seeded.big),
+  { folders: await section('folders'), roots: await savedRoots(), toast: await lastToast() });
+check('in its old spot', JSON.stringify(await rootIdsNow()) === JSON.stringify(orderBeforeUpload), { before: orderBeforeUpload, after: await rootIdsNow() });
+await page.waitForTimeout(3600); // let the toast fade before the next step
 
 // Small local folder dropped after Unsorted: linked without a question. Meanwhile
 // a sync run that started earlier keeps writing the old groups (simulated here);
