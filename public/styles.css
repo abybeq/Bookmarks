@@ -298,9 +298,9 @@ body.is-dragging * {
   flex-direction: column;
   width: 160px;
   background-color: var(--bg-primary);
-  border-radius: 24px;
+  border-radius: 20px;
   box-shadow: var(--shadow-menu-dialog);
-  padding: 8px;
+  padding: 4px;
   opacity: 0;
   visibility: hidden;
   transform: scale(0.95);
@@ -374,8 +374,10 @@ body.is-dragging * {
   z-index: 1;
   height: 1px;
   background-color: var(--border-color);
-  margin: 8px -8px;
-  width: calc(100% + 16px);
+  /* 4px above and below; the sides cancel the menu's 4px padding so the
+     line runs from edge to edge. */
+  margin: 4px -4px;
+  width: calc(100% + 8px);
 }
 
 .folder-icon-menu {
