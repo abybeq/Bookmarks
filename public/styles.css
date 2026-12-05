@@ -271,6 +271,7 @@ body.theme-picker-open .more-bar {
 
 .breadcrumb-edit-input {
   box-sizing: border-box;
+  field-sizing: content;
   flex-shrink: 0;
   min-width: calc(1ch + 0.9rem);
   max-width: 100%;
@@ -880,7 +881,10 @@ body.is-dragging * {
   contain-intrinsic-block-size: auto 40px;
 }
 
-.inline-folder-item {
+/* A row being edited keeps its background under the pointer and keyboard
+   focus too: .list-item:hover and .keyboard-focused clear row backgrounds. */
+.list-item:is(.inline-folder-item, .inline-bookmark-item),
+.list-item:is(.inline-folder-item, .inline-bookmark-item):is(:hover, .keyboard-focused) {
   background-color: var(--bg-secondary);
 }
 
@@ -908,7 +912,6 @@ body.is-dragging * {
 }
 
 .inline-bookmark-item {
-  background-color: var(--bg-secondary);
   cursor: default;
 }
 
