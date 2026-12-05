@@ -170,7 +170,7 @@ export async function confirmRaindropDeletion(folderIds: string[]): Promise<bool
   const bookmarks = `${links} bookmark${links === 1 ? '' : 's'}`;
   const text = links === 0
     ? (one ? 'It stays here and is removed from Raindrop.' : 'They stay here and are removed from Raindrop.')
-    : (one ? `It stays here. In Raindrop, its ${bookmarks} move to Trash.` : `They stay here. In Raindrop, their ${bookmarks} move to Trash.`);
+    : `${one ? 'It stays' : 'They stay'} here. In Raindrop, ${one ? 'its' : 'their'} ${bookmarks} ${links === 1 ? 'moves' : 'move'} to Trash.`;
   const icon = one ? getFolderIconName(folderIds[0]) : 'folder';
   await prepareFolderIcons([icon]);
   const answer = await askChoice({
