@@ -317,7 +317,7 @@ try {
     let requests=0; const pattern=`chrome-extension://${report.extensionId}/folder-icon-catalog.json`;
     await page.route(pattern,route=>{requests++;return requests===1?route.fulfill({status:503,body:'controlled catalog unavailable'}):route.continue();});
     await row(f.a).click({button:'right'}); await page.locator('#context-change-icon').click();
-    await poll(async()=>page.locator('.paste-notification').allTextContents().then(texts=>texts.some(t=>t.includes('Could not load folder icons'))),'visible catalog error');
+    await poll(async()=>page.locator('.paste-notification').allTextContents().then(texts=>texts.some(t=>t.includes('Could not load icons'))),'visible catalog error');
     assert.equal(await page.locator('#folder-icon-menu.active').count(),0); await icons(f.a); assert.equal(await page.locator('.folder-icon-option').count(),1402); assert.equal(requests,2); obs.requests=requests;
   });
 } finally {
