@@ -74,7 +74,7 @@ await shot('8-groups');
 const unsortedMenu = await menuItems(seeded.unsorted);
 check('Unsorted menu has no Rename, Change icon, Delete or Remove', !unsortedMenu.some(t => /Rename|Change icon|Delete|Remove/.test(t)), unsortedMenu);
 const linkedMenu = await menuItems(seeded.linked);
-check('synced folder menu has Delete from Raindrop', linkedMenu.includes('Delete from Raindrop'), linkedMenu);
+check('synced folder menu has Stop syncing', linkedMenu.includes('Stop syncing'), linkedMenu);
 const localMenu = await menuItems(seeded.local);
 check('local folder menu has Add to Raindrop', localMenu.includes('Add to Raindrop'), localMenu);
 
@@ -122,8 +122,8 @@ const question = () => page.$eval('#choice-modal-overlay', el => el.classList.co
   ? { title: document.getElementById('choice-modal-title').textContent, text: document.getElementById('choice-modal-description').textContent } : null).catch(() => null);
 await drag(seeded.linked, seeded.big, 'before');
 const askedDelete = await question();
-check('moving a synced folder down asks before deleting', askedDelete?.title === 'Delete Design from Raindrop?' &&
-  askedDelete.text === 'The folder stays in your browser. Its 3 bookmarks will go to Raindrop Trash.', askedDelete);
+check('moving a synced folder down asks before deleting', askedDelete?.title === 'Stop syncing Design?' &&
+  askedDelete.text === 'It stays here. In Raindrop, its 3 bookmarks move to Trash.', askedDelete);
 await shot('11-delete-question');
 check('delete question has one button', !(await page.isVisible('#choice-keep-btn')));
 await page.mouse.click(40, 40); // outside the dialog

@@ -18,7 +18,7 @@ let onChange: (() => void) | null = null;
 
 export function getRaindropStatus() { return status; }
 export function isRaindropConnected() { return status.connected; }
-/** Linked top-level folder: sits in the synced group and has "Delete from Raindrop". */
+/** Linked top-level folder: sits in the synced group and has "Stop syncing". */
 export function isRaindropFolder(id: string) { return status.connected && status.linkedFolderIds.includes(id); }
 export function isRaindropUnsorted(id: string) { return status.connected && status.unsortedFolderId === id; }
 /** Unsorted and read-only collections: cannot be dragged, renamed or deleted. */
@@ -164,15 +164,21 @@ export async function confirmRaindropDeletion(folderIds: string[]): Promise<bool
   const titles = await Promise.all(folderIds.map(async id => (await chrome.bookmarks.get(id).catch(() => []))[0]?.title ?? ''));
   const links = (await Promise.all(folderIds.map(countLinks))).reduce((sum, count) => sum + count, 0);
   const one = folderIds.length === 1;
-  // "Its 3 bookmarks" / "Their 12 bookmarks"; nothing about Trash when empty.
-  const trash = links === 0 ? '' : ` ${one ? 'Its' : 'Their'} ${links} bookmark${links === 1 ? '' : 's'} will go to Raindrop Trash.`;
-  const icon = one ? getFolderIconName(folderIds[0]) : 'trash-can';
+  // Calm wording: the folder is not lost, it only stops syncing. The text
+  // still says what happens in Raindrop, and that bookmarks can be restored
+  // from Trash there.
+  const bookmarks = `${links} bookmark${links === 1 ? '' : 's'}`;
+  const text = links === 0
+    ? (one ? 'It stays here and is removed from Raindrop.' : 'They stay here and are removed from Raindrop.')
+    : (one ? `It stays here. In Raindrop, its ${bookmarks} move to Trash.` : `They stay here. In Raindrop, their ${bookmarks} move to Trash.`);
+  const icon = one ? getFolderIconName(folderIds[0]) : 'folder';
   await prepareFolderIcons([icon]);
   const answer = await askChoice({
     icon: getFolderIconSvg(icon),
-    title: one ? `Delete ${toastName(titles[0])} from Raindrop?` : `Delete ${folderIds.length} folders from Raindrop?`,
-    text: `${one ? 'The folder stays' : 'The folders stay'} in your browser.${trash}`,
-    danger: 'Delete'
+    title: one ? `Stop syncing ${toastName(titles[0])}?` : `Stop syncing ${folderIds.length} folders?`,
+    text,
+    danger: 'Stop syncing',
+    calm: true
   });
   return answer === 'danger';
 }
@@ -184,10 +190,10 @@ export async function deleteFoldersFromRaindrop(folderIds: string[]) {
     const reply = await send({ type: 'raindrop:unlink', folderId });
     if (!reply.ok) failed = reply.error;
   }
-  if (failed !== null) errorToast(failed, 'Could not delete in Raindrop'); else showNotification('Deleted from Raindrop');
+  if (failed !== null) errorToast(failed, 'Could not stop syncing'); else showNotification(folderIds.length === 1 ? 'Folder stopped syncing' : 'Folders stopped syncing');
 }
 
-/** "Delete from Raindrop" in a synced folder's menu. */
+/** "Stop syncing" in a synced folder's menu. */
 export async function removeFolderFromRaindrop(folderId: string) {
   if (!await confirmRaindropDeletion([folderId])) return;
   setFolderLinkedLocally(folderId, false);

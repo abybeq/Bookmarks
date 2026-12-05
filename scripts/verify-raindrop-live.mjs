@@ -185,7 +185,7 @@ try {
   await page.mouse.up();
   await sleep(500);
   const asked = await page.$eval('#choice-modal-title', el => el.closest('.active') ? el.textContent : null).catch(() => null);
-  check('dragging down asks before deleting', asked === 'Delete Dragged in from Raindrop?', asked);
+  check('dragging down asks before deleting', asked === 'Stop syncing Dragged in?', asked);
   await page.click('#choice-danger-btn').catch(() => {});
   await sleep(3000);
   check('dragged-down folder deleted in Raindrop', !(await call('GET', '/collections')).items.some(item => item._id === draggedCollection?._id));
