@@ -1947,3 +1947,11 @@ body.theme-picker-open .container {
 #choice-modal-overlay {
   z-index: 10001;
 }
+
+/* The Raindrop logo keeps its own colours (other dialog icons are greyed by
+   the blend mode) and is drawn a little smaller so it weighs like them. */
+.delete-modal-icon svg.raindrop-logo {
+  width: 40px;
+  height: 40px;
+  mix-blend-mode: normal;
+}
