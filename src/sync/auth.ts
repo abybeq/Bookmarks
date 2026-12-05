@@ -40,7 +40,13 @@ async function post(path: string, body: Record<string, string>): Promise<TokenRe
 export async function signIn(): Promise<AuthTokens> {
   const redirect = chrome.identity.getRedirectURL();
   const url = `${AUTH_SERVER}/start?redirect=${encodeURIComponent(redirect)}`;
-  const result = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
+  const result = await chrome.identity.launchWebAuthFlow({ url, interactive: true }).catch((error: unknown) => {
+    const text = error instanceof Error ? error.message : String(error);
+    // The browser allows one sign-in window per extension at a time.
+    if (/only one web auth flow/i.test(text)) throw new Error('A Raindrop sign-in window is already open. Finish or close it.');
+    if (/did not approve/i.test(text)) throw new Error('Sign-in was cancelled');
+    throw error;
+  });
   if (!result) throw new Error('Sign-in was cancelled');
   const params = new URL(result).searchParams;
   const error = params.get('error');

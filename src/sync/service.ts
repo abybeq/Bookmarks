@@ -16,7 +16,7 @@ import { reconcile, unlinkFolder, renameLocalIds, keepInsteadOfDeleting, RemoteN
 import { RaindropApi, RaindropAuthError } from './raindropApi';
 import { renewTokens, signIn } from './auth';
 import {
-  DISCONNECTED, loadAuth, loadState, loadStatus, saveAuth, saveState, saveStatus, type SyncStatus
+  DISCONNECTED, loadAuth, loadState, loadStatus, saveAuth, saveState, saveStatus, type AuthTokens, type SyncStatus
 } from './store';
 import type { BookmarksPort, SyncState } from './types';
 import { UNSORTED_ID } from './types';
@@ -153,10 +153,16 @@ function schedulePush() {
   pushTimer = setTimeout(() => { pushTimer = null; void enqueue(() => run('push')); }, PUSH_DELAY_MS);
 }
 
+let signingIn: Promise<AuthTokens> | null = null;
+
 async function handle(message: RaindropMessage): Promise<RaindropReply> {
   switch (message.type) {
     case 'raindrop:connect': {
-      const tokens = await signIn();
+      // A second click while the sign-in window is open waits for that window
+      // instead of asking the browser for another one (it allows only one).
+      if (signingIn) { await signingIn; return { ok: true }; }
+      signingIn = signIn();
+      const tokens = await signingIn.finally(() => { signingIn = null; });
       await saveAuth(tokens);
       await saveState(null);
       connected = true;
