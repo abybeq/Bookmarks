@@ -135,7 +135,7 @@ export async function countLinks(id: string): Promise<number> {
   return walk(node);
 }
 
-/** Uploading more than 50 bookmarks at once waits for a yes. Returns false on "Cancel". */
+/** Uploading more than 50 bookmarks at once waits for a yes. Returns false when dismissed. */
 export async function confirmUpload(count: number): Promise<boolean> {
   if (count <= LARGE_DELETION_LIMIT) return true;
   await prepareFolderIcons(['inbox']);
@@ -143,7 +143,6 @@ export async function confirmUpload(count: number): Promise<boolean> {
     icon: getFolderIconSvg('inbox'),
     title: `Upload ${count} bookmarks to Raindrop?`,
     text: 'They will be added to your Raindrop collections.',
-    keep: 'Cancel',
     danger: 'Upload',
     calm: true
   });
@@ -173,7 +172,6 @@ export async function confirmRaindropDeletion(folderIds: string[]): Promise<bool
     icon: getFolderIconSvg(icon),
     title: one ? `Delete ${toastName(titles[0])} from Raindrop?` : `Delete ${folderIds.length} folders from Raindrop?`,
     text: `${one ? 'The folder stays' : 'The folders stay'} in your browser.${trash}`,
-    keep: 'Cancel',
     danger: 'Delete'
   });
   return answer === 'danger';
@@ -215,7 +213,11 @@ async function askAboutLargeDeletion() {
 
 let settleChoice: ((answer: 'keep' | 'danger' | null) => void) | null = null;
 
-function askChoice(options: { icon: string; title: string; text: string; keep: string; danger: string; calm?: boolean }): Promise<'keep' | 'danger' | null> {
+/**
+ * Question dialog. Without `keep` it has one button, like the delete dialog:
+ * clicking outside or Escape cancels.
+ */
+function askChoice(options: { icon: string; title: string; text: string; keep?: string; danger: string; calm?: boolean }): Promise<'keep' | 'danger' | null> {
   settleChoice?.(null);
   const overlay = required('choice-modal-overlay');
   required('choice-modal-icon').innerHTML = options.icon;
@@ -223,14 +225,16 @@ function askChoice(options: { icon: string; title: string; text: string; keep: s
   required('choice-modal-description').textContent = options.text;
   const keep = required<HTMLButtonElement>('choice-keep-btn');
   const danger = required<HTMLButtonElement>('choice-danger-btn');
-  keep.textContent = options.keep;
+  keep.textContent = options.keep ?? '';
+  keep.hidden = !options.keep;
   danger.textContent = options.danger;
   // A calm question (like uploading) shows its second answer without the red text.
   danger.classList.toggle('btn-danger', !options.calm);
   danger.classList.toggle('btn-neutral', Boolean(options.calm));
   const returnFocus = document.activeElement as HTMLElement | null;
   overlay.classList.add('active');
-  setTimeout(() => keep.focus(), 50);
+  // Same as the delete dialog: with one button, Enter confirms.
+  setTimeout(() => (options.keep ? keep : danger).focus(), 50);
   return new Promise(resolve => {
     const finish = (answer: 'keep' | 'danger' | null) => {
       overlay.classList.remove('active');
@@ -251,10 +255,10 @@ function askChoice(options: { icon: string; title: string; text: string; keep: s
       if (event.key === 'Escape') { event.preventDefault(); finish(null); }
       else if (event.key === 'Tab' || event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        (document.activeElement === keep ? danger : keep).focus();
+        if (options.keep) (document.activeElement === keep ? danger : keep).focus();
       } else if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        finish(document.activeElement === danger ? 'danger' : 'keep');
+        finish(document.activeElement === danger || !options.keep ? 'danger' : 'keep');
       }
     };
     settleChoice = finish;

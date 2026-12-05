@@ -107,9 +107,10 @@ await drag(seeded.big, seeded.unsorted, 'after');
 const askedUpload = await page.$eval('#choice-modal-overlay', el => el.classList.contains('active') ? document.getElementById('choice-modal-title').textContent : null).catch(() => null);
 check('uploading 60 bookmarks asks first', askedUpload === 'Upload 60 bookmarks to Raindrop?', askedUpload);
 await shot('9-upload-question');
-await page.click('#choice-keep-btn').catch(() => {});
+check('upload question has one button', !(await page.isVisible('#choice-keep-btn')));
+await page.keyboard.press('Escape');
 await page.waitForTimeout(900);
-check('Cancel keeps the folder local', (await section('folders')).includes(seeded.big) && !(await savedRoots()).includes(seeded.big), await section('folders'));
+check('Escape keeps the folder local', (await section('folders')).includes(seeded.big) && !(await savedRoots()).includes(seeded.big), await section('folders'));
 
 // Small local folder dropped after Unsorted: linked without a question.
 await drag(seeded.local, seeded.unsorted, 'after');
@@ -124,9 +125,10 @@ const askedDelete = await question();
 check('moving a synced folder down asks before deleting', askedDelete?.title === 'Delete Design from Raindrop?' &&
   askedDelete.text === 'The folder stays in your browser. Its 3 bookmarks will go to Raindrop Trash.', askedDelete);
 await shot('11-delete-question');
-await page.click('#choice-keep-btn').catch(() => {});
+check('delete question has one button', !(await page.isVisible('#choice-keep-btn')));
+await page.mouse.click(40, 40); // outside the dialog
 await page.waitForTimeout(900);
-check('Cancel keeps the folder synced', (await section('synced')).includes(seeded.linked) && (await savedRoots()).includes(seeded.linked), await section('synced'));
+check('clicking outside keeps the folder synced', (await section('synced')).includes(seeded.linked) && (await savedRoots()).includes(seeded.linked), await section('synced'));
 await drag(seeded.linked, seeded.big, 'before');
 await page.click('#choice-danger-btn').catch(() => {});
 await page.waitForTimeout(900);
