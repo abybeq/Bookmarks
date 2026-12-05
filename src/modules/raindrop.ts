@@ -23,7 +23,15 @@ export function isRaindropUnsorted(id: string) { return status.unsortedFolderId 
 
 async function send(message: RaindropMessage): Promise<RaindropReply> {
   try { return await chrome.runtime.sendMessage(message) as RaindropReply; }
-  catch (error) { return { ok: false, error: error instanceof Error ? error.message : String(error) }; }
+  catch (error) {
+    const text = error instanceof Error ? error.message : String(error);
+    // No listener: the files on disk were updated, but the browser still runs the
+    // old background script (or this tab belongs to an earlier load). A reload fixes it.
+    if (/Receiving end does not exist|context invalidated/i.test(text)) {
+      return { ok: false, error: 'Reload the extension in chrome://extensions, then reopen this tab' };
+    }
+    return { ok: false, error: text };
+  }
 }
 
 // ---------- Status line next to "N bookmarks" ----------
