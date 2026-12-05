@@ -110,7 +110,8 @@ export function getRaindropStatusView(): RaindropStatusView | null {
   if (!status.connected) return null;
   switch (status.phase) {
     // The time itself is the Sync now button; while it runs it reads "Syncing…".
-    case 'syncing': return { text: '', button: { label: 'Syncing…', action: 'sync', disabled: true }, attention: false };
+    // A running sync (also the first one after signing in) stays visible without hovering.
+    case 'syncing': return { text: '', button: { label: 'Syncing…', action: 'sync', disabled: true }, attention: true };
     case 'signin': return { text: '', button: { label: 'Sign in to Raindrop', action: 'connect' }, attention: true };
     case 'confirm': return { text: 'Sync paused', title: 'Sync wants to delete many bookmarks',
       button: { label: 'Review', action: 'confirm' }, attention: true };

@@ -77,8 +77,11 @@ await page.evaluate(async () => {
   await chrome.storage.local.set({ raindropStatus: { ...raindropStatus, phase: 'syncing' } });
 });
 await page.waitForTimeout(300);
-const syncingView = await page.$eval('.breadcrumb-sync-button', el => ({ text: el.textContent, disabled: el.disabled }));
-check('while syncing the same button reads "Syncing…"', syncingView.text === 'Syncing…' && syncingView.disabled, syncingView);
+await page.mouse.move(10, 600);
+await page.waitForTimeout(200);
+const syncingView = await page.$eval('.breadcrumb-sync-button', el => ({ text: el.textContent, disabled: el.disabled,
+  opacity: getComputedStyle(el.closest('.breadcrumb-sync')).opacity }));
+check('while syncing the same button reads "Syncing…" and stays visible without hover', syncingView.text === 'Syncing…' && syncingView.disabled && syncingView.opacity === '1', syncingView);
 await page.evaluate(async () => {
   const { raindropStatus } = await chrome.storage.local.get('raindropStatus');
   await chrome.storage.local.set({ raindropStatus: { ...raindropStatus, phase: 'idle' } });
