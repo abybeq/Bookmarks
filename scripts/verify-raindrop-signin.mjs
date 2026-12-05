@@ -33,7 +33,7 @@ try {
   });
   result.folders = await page.evaluate(async () => (await chrome.bookmarks.getChildren('2')).map(node => node.title));
   await page.reload();
-  await page.waitForSelector('.breadcrumb-sync-status', { timeout: 10000 }).catch(() => {});
+  await page.waitForSelector('.breadcrumb-sync', { timeout: 10000 }).catch(() => {});
   await page.screenshot({ path: 'output/raindrop/signin-root.png' });
   result.ok = Boolean(current?.connected && current.phase === 'idle' && result.tokens?.access);
 } finally {

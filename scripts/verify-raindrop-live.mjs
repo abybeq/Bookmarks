@@ -134,7 +134,7 @@ try {
 
   // 9. Screenshot of the page
   await page.reload();
-  await page.waitForSelector('.list-item[data-raindrop]');
+  await page.waitForSelector('.list-section[data-section="synced"]');
   await page.screenshot({ path: 'output/raindrop/live-root.png' });
 
   // 10. Remove from Raindrop, keep the collection
@@ -149,7 +149,31 @@ try {
   await send({ type: 'raindrop:sync', reason: 'manual' });
   check('folder deleted after Raindrop deletion', !findLocal(await tree(), name('Design')));
 
-  // 12. A second sync writes nothing new
+  // 12. Dragging a local folder into the synced group uploads it
+  const dragged = await page.evaluate(async () => {
+    const folder = await chrome.bookmarks.create({ parentId: '2', title: 'Dragged in' });
+    await chrome.bookmarks.create({ parentId: folder.id, title: 'Dragged link', url: 'https://live.example/dragged' });
+    return folder.id;
+  });
+  await page.reload();
+  await page.waitForSelector('.list-section[data-section="synced"]');
+  const source = await (await page.$(`.list-item[data-item-id="${dragged}"]`)).boundingBox();
+  const unsortedRow = await (await page.$('.list-section[data-section="synced"] .list-item[data-pinned]')).boundingBox();
+  await page.mouse.move(source.x + 60, source.y + source.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(source.x + 64, source.y + source.height / 2 + 6, { steps: 4 });
+  await page.mouse.move(unsortedRow.x + 60, unsortedRow.y + unsortedRow.height - 3, { steps: 12 });
+  await sleep(200);
+  await page.mouse.up();
+  await sleep(3000);
+  const draggedCollection = (await call('GET', '/collections')).items.find(item => item.title === 'Dragged in');
+  if (draggedCollection) createdCollections.push(draggedCollection._id);
+  check('dragged folder became a collection', draggedCollection);
+  check('dragged folder link uploaded', draggedCollection && (await titles(draggedCollection._id)).includes('Dragged link'));
+  check('dragged folder shown in the synced group', (await page.$$eval('.list-section[data-section="synced"] .list-item', rows => rows.map(r => r.dataset.itemId))).includes(dragged));
+  await page.screenshot({ path: 'output/raindrop/live-dragged.png' });
+
+  // 13. A second sync writes nothing new
   const snapshot = JSON.stringify(await tree());
   await send({ type: 'raindrop:sync', reason: 'manual' });
   check('second sync is stable', snapshot === JSON.stringify(await tree()));

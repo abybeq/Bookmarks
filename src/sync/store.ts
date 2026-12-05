@@ -29,10 +29,12 @@ export interface SyncStatus {
   error?: string;
   /** Set while sync waits for a yes to a large deletion. */
   pendingDeletion?: { inBrowser: number; inRaindrop: number };
-  /** Linked top-level folders. The page shows a cloud next to them. */
+  /** Linked top-level folders. The page shows them in their own group at the top. */
   linkedFolderIds: string[];
-  /** The browser folder mirroring Raindrop's Unsorted. It cannot be removed from Raindrop. */
+  /** The browser folder mirroring Raindrop's Unsorted: pinned first, cannot be moved, renamed or deleted. */
   unsortedFolderId?: string;
+  /** Folders of shared collections this account can only read: pinned like Unsorted. */
+  readOnlyFolderIds?: string[];
 }
 
 export const DISCONNECTED: SyncStatus = { connected: false, phase: 'idle', linkedFolderIds: [] };

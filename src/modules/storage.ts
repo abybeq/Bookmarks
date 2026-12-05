@@ -22,7 +22,13 @@ export async function loadFolderIcons() {
   try { folderIcons = validateFolderIcons((await chrome.storage.local.get(FOLDER_ICONS_STORAGE_KEY))[FOLDER_ICONS_STORAGE_KEY]); }
   catch (error) { console.error('Error loading folder icons:', error); folderIcons = {}; }
 }
-export function getFolderIconName(folderId: string) { return folderIcons[String(folderId)] || DEFAULT_FOLDER_ICON; }
+// Raindrop's Unsorted folder always shows the inbox icon (set from raindrop.ts).
+let fixedIcon: { folderId: string; icon: string } | null = null;
+export function setFixedFolderIcon(folderId: string | undefined, icon: string) { fixedIcon = folderId ? { folderId, icon } : null; }
+export function getFolderIconName(folderId: string) {
+  if (fixedIcon && fixedIcon.folderId === String(folderId)) return fixedIcon.icon;
+  return folderIcons[String(folderId)] || DEFAULT_FOLDER_ICON;
+}
 export async function setFolderIconName(folderId: string, iconName: string): Promise<boolean> {
   if (!/^\d+$/.test(folderId) || !isKnownFolderIcon(iconName)) return false;
   try {

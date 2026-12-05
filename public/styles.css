@@ -1889,50 +1889,45 @@ body.theme-picker-open .container {
   mix-blend-mode: normal;
 }
 
-/* Raindrop sync. A linked top-level folder gets a small grey cloud right
-   after its name. The cloud is the row's ::after, placed between title and
-   count with flex order, so the row markup stays the same. */
-.list-item[data-raindrop] .list-item-title {
-  flex: 0 1 auto;
+/* Raindrop status at the right end of the "N bookmarks" row. Hidden until the
+   row is hovered or focused; problems that need the person stay visible. */
+.breadcrumb.breadcrumb-has-sync {
+  align-self: stretch;
 }
 
-.list-item[data-raindrop]::after {
-  content: '';
-  order: 1;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin-left: 6px;
-  background-color: var(--text-secondary);
-  opacity: 0.6;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.25 13a3.25 3.25 0 0 1-.55-6.45 4.5 4.5 0 0 1 8.7.55A3 3 0 0 1 12 13z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.25 13a3.25 3.25 0 0 1-.55-6.45 4.5 4.5 0 0 1 8.7.55A3 3 0 0 1 12 13z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.list-item[data-raindrop] .list-item-meta {
-  order: 2;
+.breadcrumb-sync {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin-left: auto;
-  padding-left: 1rem;
-}
-
-/* Quiet sync status after "N bookmarks" */
-.breadcrumb-sync-status {
-  color: var(--text-secondary);
   white-space: nowrap;
   flex-shrink: 0;
-  padding: 0.25rem 0;
-  /* Sits right after "N bookmarks", whose pill padding would leave a gap */
-  margin-left: -0.3rem;
+  color: var(--text-secondary);
+  opacity: 0;
 }
 
-.breadcrumb-sync-status::before {
-  content: '· ';
+.breadcrumb:hover .breadcrumb-sync,
+.breadcrumb-sync:focus-within,
+.breadcrumb-sync[data-attention] {
+  opacity: 1;
 }
 
-.breadcrumb-sync-status[data-action] {
+@media (hover: none) {
+  .breadcrumb-sync { opacity: 1; }
+}
+
+.breadcrumb-sync-button {
+  font: inherit;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
-.breadcrumb-sync-status[data-action]:hover {
+.breadcrumb-sync-button:hover,
+.breadcrumb-sync-button:focus-visible {
+  background-color: var(--bg-secondary);
   color: var(--text-primary);
 }

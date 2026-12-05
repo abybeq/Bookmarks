@@ -65,6 +65,7 @@ async function updateStatus(changes: Partial<SyncStatus>, state?: SyncState) {
   if (state) {
     status.linkedFolderIds = [...state.roots];
     status.unsortedFolderId = Object.values(state.collections).find(entry => entry.remoteId === UNSORTED_ID)?.localId;
+    status.readOnlyFolderIds = Object.values(state.collections).filter(entry => entry.readOnly).map(entry => entry.localId);
   }
   await saveStatus(status);
   return status;

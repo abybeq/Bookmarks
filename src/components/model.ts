@@ -6,8 +6,8 @@ export interface ListRow {
   url?: string;
   meta: string;
   html?: string;
-  /** Linked to Raindrop: the row shows a small cloud after the title. */
-  synced?: boolean;
+  /** Stays in place: cannot be dragged (Raindrop's Unsorted, read-only collections). */
+  pinned?: boolean;
 }
 export interface ListSection { id: string; rows: ListRow[] }
 export interface SearchRowData {

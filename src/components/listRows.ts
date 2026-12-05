@@ -18,8 +18,9 @@ function markup(row: ListRow): string {
   const tag = row.type === 'link' ? 'a' : 'div';
   const href = row.type === 'link' && row.url !== undefined ? ` href="${escapeHtml(row.url)}"` : '';
   const metaClass = row.type === 'folder' ? 'list-item-meta' : 'list-item-url';
-  const synced = row.synced ? ' data-raindrop=""' : '';
-  return `<${tag} class="list-item draggable" draggable="true"${href}${synced} data-item-id="${escapeHtml(row.id)}" data-type="${row.type}"><div class="list-item-icon">${row.icon}</div><span class="list-item-title">${escapeHtml(row.title)}</span><span class="${metaClass}">${escapeHtml(row.meta)}</span></${tag}>`;
+  // A pinned row keeps the draggable class (it is still a drop target) but cannot be picked up.
+  const drag = row.pinned ? 'draggable="false" data-pinned=""' : 'draggable="true"';
+  return `<${tag} class="list-item draggable" ${drag}${href} data-item-id="${escapeHtml(row.id)}" data-type="${row.type}"><div class="list-item-icon">${row.icon}</div><span class="list-item-title">${escapeHtml(row.title)}</span><span class="${metaClass}">${escapeHtml(row.meta)}</span></${tag}>`;
 }
 
 function updateRow(mounted: MountedRow, row: ListRow): void {
@@ -34,8 +35,11 @@ function updateRow(mounted: MountedRow, row: ListRow): void {
     if (row.url === undefined) mounted.node.removeAttribute('href');
     else mounted.node.setAttribute('href', row.url);
   }
-  if (Boolean(row.synced) !== Boolean(previous.synced)) mounted.node.toggleAttribute('data-raindrop', Boolean(row.synced));
-  if (row.title !== previous.title || row.meta !== previous.meta || row.icon !== previous.icon || row.url !== previous.url || Boolean(row.synced) !== Boolean(previous.synced)) {
+  if (Boolean(row.pinned) !== Boolean(previous.pinned)) {
+    mounted.node.toggleAttribute('data-pinned', Boolean(row.pinned));
+    mounted.node.setAttribute('draggable', row.pinned ? 'false' : 'true');
+  }
+  if (row.title !== previous.title || row.meta !== previous.meta || row.icon !== previous.icon || row.url !== previous.url || Boolean(row.pinned) !== Boolean(previous.pinned)) {
     mounted.previous = { ...row };
   }
 }

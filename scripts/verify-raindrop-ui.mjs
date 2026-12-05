@@ -1,8 +1,11 @@
-// Visual check of the Raindrop sync UI with a faked "connected" status.
-// No network: the background has no token, so it never calls Raindrop.
+// Visual and behaviour check of the Raindrop sync UI with a faked "connected"
+// status. No network: the background has no token, so it never calls Raindrop.
+// Link and unlink requests still reach the background, which records them in
+// its saved state; that is what the drag checks look at.
 // Run: BB_HEADLESS=1 node scripts/verify-raindrop-ui.mjs
-import { launch } from './helium.mjs';
+import { launch, save } from './helium.mjs';
 import { rm } from 'node:fs/promises';
+
 const profile = 'output/raindrop/ui-profile';
 await rm(profile, { recursive: true, force: true });
 const { context, ids } = await launch(profile, ['.output/chrome-mv3']);
@@ -13,69 +16,137 @@ const seeded = await page.evaluate(async () => {
   for (const n of await chrome.bookmarks.getChildren('2')) await chrome.bookmarks.removeTree(n.id);
   const local = await chrome.bookmarks.create({ parentId: '2', title: 'Design' });
   await chrome.bookmarks.create({ parentId: local.id, title: 'Figma', url: 'https://figma.com/' });
-  const unsorted = await chrome.bookmarks.create({ parentId: '2', title: 'Unsorted' });
+  const big = await chrome.bookmarks.create({ parentId: '2', title: 'Big local folder' });
+  for (let i = 0; i < 60; i++) await chrome.bookmarks.create({ parentId: big.id, title: `Big ${i}`, url: `https://big.test/${i}` });
   const linked = await chrome.bookmarks.create({ parentId: '2', title: 'Design' });
-  const longOne = await chrome.bookmarks.create({ parentId: '2', title: 'A very long collection name that should still show its cloud icon at the end' });
+  const unsorted = await chrome.bookmarks.create({ parentId: '2', title: 'Unsorted' });
   for (let i = 0; i < 3; i++) await chrome.bookmarks.create({ parentId: linked.id, title: `Link ${i}`, url: `https://example.test/${i}` });
-  await chrome.storage.local.set({ raindropStatus: { connected: true, phase: 'idle', lastSyncAt: Date.now(), linkedFolderIds: [unsorted.id, linked.id, longOne.id], unsortedFolderId: unsorted.id } });
-  return { local: local.id, linked: linked.id, unsorted: unsorted.id };
+  await chrome.bookmarks.create({ parentId: '2', title: 'Loose link', url: 'https://loose.test/' });
+  // A saved sync state that matches the faked status, so the background keeps
+  // the status consistent when it handles link and unlink requests.
+  const entry = (localId, remoteId, title) => ({ localId, remoteId, localTitle: title, remoteTitle: title, localParent: '2', remoteParent: null,
+    readOnly: false, childOrder: [], linkOrder: [] });
+  await chrome.storage.local.set({
+    raindropState: { version: 1, roots: [unsorted.id, linked.id], ignored: [], raindrops: {},
+      collections: { [unsorted.id]: entry(unsorted.id, -1, 'Unsorted'), [linked.id]: entry(linked.id, 111, 'Design') } },
+    raindropStatus: { connected: true, phase: 'idle', lastSyncAt: Date.now() - 2 * 60_000,
+      linkedFolderIds: [unsorted.id, linked.id], unsortedFolderId: unsorted.id, readOnlyFolderIds: [] }
+  });
+  return { local: local.id, big: big.id, linked: linked.id, unsorted: unsorted.id };
 });
 await page.reload();
-await page.waitForSelector('.list-item[data-raindrop]');
+await page.waitForSelector('.list-section[data-section="synced"]');
+await page.waitForTimeout(300);
 const shot = name => page.screenshot({ path: `output/raindrop/${name}.png` });
-const report = {};
-report.cloudRows = await page.$$eval('.list-item[data-raindrop] .list-item-title', rows => rows.map(r => r.textContent));
-report.status = await page.textContent('.breadcrumb-sync-status');
-await shot('1-root');
-// Context menu on the linked folder
-await page.click(`.list-item[data-item-id="${seeded.linked}"]`, { button: 'right' });
-report.linkedMenu = await page.$$eval('#context-menu .context-menu-item', items => items.filter(i => i.style.display !== 'none').map(i => i.textContent));
-await shot('2-linked-menu');
+const results = [];
+const check = (label, ok, detail) => { results.push({ label, ok: Boolean(ok), detail }); console.log(ok ? '✓' : '✗', label, ok ? '' : JSON.stringify(detail)); };
+const section = name => page.$$eval(`.list-section[data-section="${name}"] .list-item`, rows => rows.map(r => r.dataset.itemId));
+const menuItems = async rowId => {
+  await page.click(`.list-item[data-item-id="${rowId}"]`, { button: 'right' });
+  const items = await page.$$eval('#context-menu .context-menu-item', all => all.filter(i => i.style.display !== 'none').map(i => i.textContent));
+  await page.keyboard.press('Escape');
+  return items;
+};
+const lastToast = () => page.evaluate(() => [...document.querySelectorAll('.notification, [class*="notification"]')].map(n => n.textContent.trim()).filter(Boolean).at(-1) ?? '');
+const savedRoots = () => page.evaluate(async () => (await chrome.storage.local.get('raindropState')).raindropState?.roots ?? []);
+
+// ---------- Groups ----------
+const synced = await section('synced');
+check('synced group on top with Unsorted first', JSON.stringify(synced) === JSON.stringify([seeded.unsorted, seeded.linked]), synced);
+check('local folders in their own group', JSON.stringify(await section('folders')) === JSON.stringify([seeded.local, seeded.big]), await section('folders'));
+check('Unsorted is first in the browser too', (await page.evaluate(async () => (await chrome.bookmarks.getChildren('2'))[0].id)) === seeded.unsorted);
+check('no cloud marks', !(await page.$('[data-raindrop]')));
+check('Unsorted cannot be picked up', (await page.getAttribute(`.list-item[data-item-id="${seeded.unsorted}"]`, 'draggable')) === 'false');
+check('Unsorted shows the inbox icon', (await page.innerHTML(`.list-item[data-item-id="${seeded.unsorted}"] .list-item-icon`)) !== (await page.innerHTML(`.list-item[data-item-id="${seeded.linked}"] .list-item-icon`)));
+
+// ---------- Status on hover ----------
+check('status hidden without hover', (await page.$eval('.breadcrumb-sync', el => getComputedStyle(el).opacity)) === '0');
+await page.mouse.move(10, 10);
+await page.hover('.breadcrumb');
+await page.waitForTimeout(150);
+const hoverText = await page.$eval('.breadcrumb-sync', el => ({ opacity: getComputedStyle(el).opacity, text: el.textContent }));
+check('hover shows "Synced 2m ago" and Sync now', hoverText.opacity === '1' && hoverText.text === 'Synced 2m agoSync now', hoverText);
+await shot('7-hover-status');
+await page.mouse.move(10, 600);
+await shot('8-groups');
+
+// ---------- Menus ----------
+const unsortedMenu = await menuItems(seeded.unsorted);
+check('Unsorted menu has no Rename, Change icon, Delete or Remove', !unsortedMenu.some(t => /Rename|Change icon|Delete|Remove/.test(t)), unsortedMenu);
+const linkedMenu = await menuItems(seeded.linked);
+check('synced folder menu has Remove from Raindrop', linkedMenu.includes('Remove from Raindrop'), linkedMenu);
+const localMenu = await menuItems(seeded.local);
+check('local folder menu has Add to Raindrop', localMenu.includes('Add to Raindrop'), localMenu);
+
+// ---------- Delete key on Unsorted ----------
+await page.click(`.list-item[data-item-id="${seeded.unsorted}"]`, { modifiers: ['Meta'] });
+await page.keyboard.press('Backspace');
+await page.waitForTimeout(300);
+check('Unsorted is not offered for deletion', !(await page.$('#delete-modal-overlay.active, .modal-overlay.active')), await lastToast());
 await page.keyboard.press('Escape');
-await page.click(`.list-item[data-item-id="${seeded.local}"]`, { button: 'right' });
-report.localMenu = await page.$$eval('#context-menu .context-menu-item', items => items.filter(i => i.style.display !== 'none').map(i => i.textContent));
-await page.keyboard.press('Escape');
-await page.click(`.list-item[data-item-id="${seeded.unsorted}"]`, { button: 'right' });
-report.unsortedMenu = await page.$$eval('#context-menu .context-menu-item', items => items.filter(i => i.style.display !== 'none').map(i => i.textContent));
-await page.keyboard.press('Escape');
-// Remove dialog
-await page.click(`.list-item[data-item-id="${seeded.linked}"]`, { button: 'right' });
-await page.click('#context-raindrop-remove');
-await page.waitForSelector('#choice-modal-overlay.active');
-report.dialog = await page.$$eval('#choice-modal-overlay .modal-title, #choice-modal-overlay .modal-text, #choice-modal-overlay button', els => els.map(e => e.textContent));
-await shot('3-remove-dialog');
-await page.keyboard.press('Escape');
-report.dialogClosed = !(await page.$('#choice-modal-overlay.active'));
-// More → Raindrop menu
-await page.click('#more-toggle');
-await page.waitForTimeout(250);
-await shot('4-more-bar');
-await page.click('#more-raindrop');
-await page.waitForSelector('#raindrop-menu.active');
-report.raindropMenu = await page.$$eval('#raindrop-menu .context-menu-item', items => items.map(i => i.textContent));
-await shot('5-raindrop-menu');
-await page.keyboard.press('Escape');
-// Other statuses
-for (const phase of ['syncing', 'error', 'signin', 'confirm']) {
+await page.evaluate(() => document.activeElement?.blur());
+
+// ---------- Drag between groups ----------
+async function drag(sourceId, targetId, where) {
+  const source = await page.$(`.list-item[data-item-id="${sourceId}"]`);
+  const target = await page.$(`.list-item[data-item-id="${targetId}"]`);
+  const s = await source.boundingBox(), t = await target.boundingBox();
+  const y = where === 'before' ? t.y + 3 : where === 'after' ? t.y + t.height - 3 : t.y + t.height / 2;
+  await page.mouse.move(s.x + 60, s.y + s.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(s.x + 64, s.y + s.height / 2 + 6, { steps: 4 });
+  await page.mouse.move(t.x + 60, y, { steps: 12 });
+  await page.waitForTimeout(where === 'inside' ? 500 : 200);
+  await page.mouse.move(t.x + 61, y, { steps: 2 });
+  await page.mouse.up();
+  await page.waitForTimeout(900);
+}
+
+// Big local folder into the synced group: asks first; Cancel leaves everything as is.
+await drag(seeded.big, seeded.unsorted, 'after');
+const askedUpload = await page.$eval('#choice-modal-overlay', el => el.classList.contains('active') ? document.getElementById('choice-modal-title').textContent : null).catch(() => null);
+check('uploading 60 bookmarks asks first', askedUpload === 'Upload 60 bookmarks to Raindrop?', askedUpload);
+await shot('9-upload-question');
+await page.click('#choice-keep-btn').catch(() => {});
+await page.waitForTimeout(900);
+check('Cancel keeps the folder local', (await section('folders')).includes(seeded.big) && !(await savedRoots()).includes(seeded.big), await section('folders'));
+
+// Small local folder dropped after Unsorted: linked without a question.
+await drag(seeded.local, seeded.unsorted, 'after');
+check('small folder linked without a question', !(await page.$('#choice-modal-overlay.active')));
+check('link request reached the background', (await savedRoots()).includes(seeded.local), { roots: await savedRoots(), synced: await section('synced'), folders: await section('folders'), toast: await lastToast(), order: await page.evaluate(async () => (await chrome.bookmarks.getChildren('2')).map(n => n.title)) });
+
+// Synced folder dropped into the local group: sync stops, Raindrop keeps the collection.
+await drag(seeded.linked, seeded.big, 'before');
+const toast = await lastToast();
+check('unlink notice shown', /no longer synced/.test(toast), toast);
+
+// Nothing goes above Unsorted, and folders cannot go inside it.
+await drag(seeded.local, seeded.unsorted, 'inside');
+const insideUnsorted = await page.evaluate(id => chrome.bookmarks.getChildren(id), seeded.unsorted);
+check('folder not moved into Unsorted', insideUnsorted.length === 0, insideUnsorted.map(n => n.title));
+check('Unsorted still first', (await section('synced'))[0] === seeded.unsorted, await section('synced'));
+
+// ---------- Statuses that need attention stay visible ----------
+for (const [phase, expected] of [['error', 'Sync failedSync now'], ['signin', 'Sign in to Raindrop'], ['confirm', 'Sync pausedReview']]) {
   await page.evaluate(async phase => {
     const { raindropStatus } = await chrome.storage.local.get('raindropStatus');
     await chrome.storage.local.set({ raindropStatus: { ...raindropStatus, phase, error: 'Network down', pendingDeletion: { inBrowser: 73, inRaindrop: 0 } } });
   }, phase);
   await page.waitForTimeout(300);
-  report[`status-${phase}`] = await page.textContent('.breadcrumb-sync-status');
-  if (phase === 'confirm') {
-    report.confirmDialogOpen = Boolean(await page.$('#choice-modal-overlay.active'));
-    report.confirmDialog = await page.$$eval('#choice-modal-overlay .modal-title, #choice-modal-overlay .modal-text, #choice-modal-overlay button', els => els.map(e => e.textContent));
-    await shot('6-confirm-dialog');
-    await page.keyboard.press('Escape');
-  }
+  if (phase === 'confirm') { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+  const view = await page.$eval('.breadcrumb-sync', el => ({ opacity: getComputedStyle(el).opacity, text: el.textContent }));
+  check(`${phase} visible without hover`, view.opacity === '1' && view.text === expected, view);
 }
-// Disconnected: no clouds, no status
+await shot('10-error-status');
+
+// ---------- Disconnected: one folder group, no status ----------
 await page.evaluate(() => chrome.storage.local.set({ raindropStatus: { connected: false, phase: 'idle', linkedFolderIds: [] } }));
-await page.waitForTimeout(300);
-report.disconnectedClouds = await page.$$eval('.list-item[data-raindrop]', rows => rows.length);
-report.disconnectedStatus = await page.$('.breadcrumb-sync-status') !== null;
-await page.click(`.list-item[data-item-id="${seeded.local}"]`, { button: 'right' });
-report.disconnectedMenu = await page.$$eval('#context-menu .context-menu-item', items => items.filter(i => i.style.display !== 'none').map(i => i.textContent));
-console.log(JSON.stringify(report, null, 2));
+await page.waitForTimeout(400);
+check('disconnected: no synced group', !(await page.$('.list-section[data-section="synced"]')));
+check('disconnected: no status', !(await page.$('.breadcrumb-sync')));
+
+await save('output/raindrop/ui-report.json', results);
+console.log(`${results.filter(r => r.ok).length}/${results.length} checks passed`);
 await context.close();
+process.exit(results.every(r => r.ok) ? 0 : 1);

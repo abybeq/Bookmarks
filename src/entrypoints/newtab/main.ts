@@ -57,7 +57,7 @@ import {
 // Import import/export
 import { initImportExport, setImportExportCallbacks } from '../../modules/importExport';
 import { initMoreMenu } from '../../modules/moreMenu';
-import { initRaindrop, handleRaindropStatusClick } from '../../modules/raindrop';
+import { initRaindrop, handleRaindropStatusClick, refreshRaindropStatusTime } from '../../modules/raindrop';
 
 // ============================================
 // DOM ELEMENTS
@@ -416,12 +416,14 @@ function initEventDelegation() {
   }, true);
 
   // Breadcrumb delegation
+  breadcrumb.addEventListener('pointerenter', () => refreshRaindropStatusTime(breadcrumb));
   breadcrumb.addEventListener('click', (e) => {
-    const syncStatus = closest(e.target, '.breadcrumb-sync-status');
-    if (syncStatus) {
-      handleRaindropStatusClick(syncStatus.dataset.action);
+    const syncButton = closest(e.target, '.breadcrumb-sync-button');
+    if (syncButton) {
+      handleRaindropStatusClick(syncButton.dataset.action);
       return;
     }
+    if (closest(e.target, '.breadcrumb-sync')) return;
     const breadcrumbItem = closest(e.target, '.breadcrumb-item');
     if (breadcrumbItem) {
       const folderId = breadcrumbItem.dataset.folderId!;

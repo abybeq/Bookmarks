@@ -26,7 +26,8 @@ import {
 } from './state';
 import { escapeHtml, showNotification, getFolderIconSvg, getIconSvg, folderIconOptions, loadFolderIconCatalog } from './utils';
 import { deleteHistoryUrl } from './search';
-import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, addFolderToRaindrop, removeFolderFromRaindrop } from './raindrop';
+import { isRaindropConnected, isRaindropFolder, isRaindropUnsorted, isPinnedFolder, addFolderToRaindrop, removeFolderFromRaindrop,
+  stopSyncingFolder, confirmUpload, countLinks } from './raindrop';
 import { getIconOptionScrollDelta, searchFolderIcons } from './icon-search';
 import {
   getFaviconUrl, copyLinkToClipboard, getBookmarks, getBookmarkById,
@@ -195,6 +196,8 @@ export function startInlineFolderCreate() {
 }
 
 export function startInlineFolderRename(folderId:string) {
+  // Raindrop's Unsorted and read-only collections keep their names.
+  if (isPinnedFolder(folderId)) return;
   getBookmarkById(folderId).then(folder => {
     if (!folder) return;
     enterInlineFolderRename(folder);
@@ -258,6 +261,7 @@ function setDeleteModalContent({ title, bookmarkCount, iconName }: {title:string
 }
 
 export async function openDeleteModal(itemId:string) {
+  if (isPinnedFolder(itemId)) { showNotification('This Raindrop folder cannot be deleted'); return; }
   const item = await getBookmarkById(itemId);
   if (!item) return;
 
@@ -283,7 +287,10 @@ export async function openDeleteModal(itemId:string) {
 }
 
 export async function openDeleteModalMultiple(itemIds:string[]) {
-  if (!itemIds || itemIds.length === 0) return;
+  // Unsorted and read-only Raindrop folders are skipped, never deleted.
+  itemIds = (itemIds ?? []).filter(id => !isPinnedFolder(id));
+  if (itemIds.length === 0) return;
+  if (itemIds.length === 1) return openDeleteModal(itemIds[0]);
 
   const items = (await Promise.all(itemIds.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
   if (items.length === 0) return;
@@ -715,9 +722,11 @@ export async function showContextMenu(x:number, y:number, itemId:string, anchorE
     showInFolderBtn.style.display = 'none';
     exportBtn.style.display = 'none';
     editBtn.textContent = 'Rename';
-    editBtn.style.display = isSearchMode ? 'none' : 'flex';
-    changeIconBtn.style.display = isSearchMode ? 'none' : 'flex';
-    deleteBtn.style.display = 'flex';
+    // Unsorted (and read-only collections) stay as Raindrop has them.
+    const pinned = isPinnedFolder(itemId);
+    editBtn.style.display = isSearchMode || pinned ? 'none' : 'flex';
+    changeIconBtn.style.display = isSearchMode || pinned ? 'none' : 'flex';
+    deleteBtn.style.display = pinned ? 'none' : 'flex';
   } else {
     openAllBtn.style.display = 'none';
     createFolderBtn.style.display = 'none';
@@ -1207,16 +1216,19 @@ export function setItemSelection(itemIds:string[]) {
 }
 
 export function reorderSelectedForKeyboard(items:chrome.bookmarks.BookmarkTreeNode[], selectedIds:string[], direction:number) {
-  const selected = new Set(selectedIds);
+  // Pinned folders never move; synced folders reorder only among themselves.
+  const selected = new Set(selectedIds.filter(id => !isPinnedFolder(id)));
   const reordered = [...items];
-  const itemTypes = ['folder', 'link'];
+  const itemTypes = ['synced', 'folder', 'link'];
+  const typeOf = (item:chrome.bookmarks.BookmarkTreeNode) =>
+    item.url ? 'link' : isPinnedFolder(item.id) ? 'pinned' : isRaindropFolder(item.id) ? 'synced' : 'folder';
 
   for (const type of itemTypes) {
     const positions:number[] = [];
     const typedItems:chrome.bookmarks.BookmarkTreeNode[] = [];
 
     reordered.forEach((item, index) => {
-      const itemType = item.url ? 'link' : 'folder';
+      const itemType = typeOf(item);
       if (itemType === type) {
         positions.push(index);
         typedItems.push(item);
@@ -1771,6 +1783,11 @@ async function returnDraggedItem() {
   const session = dragSession;
   if (!session || session.settling) return;
   beginDragSettlement(session);
+  await landBack(session);
+}
+
+/** Flies the dragged rows back to where they started (the session is already settling). */
+async function landBack(session:DragSession) {
   // Restore layout under the preview, without showing a second copy of the item.
   session.slot.remove();
   session.sources.forEach(row => {
@@ -1905,7 +1922,9 @@ export function handleDragStart(this:HTMLElement, e:DragEvent) {
   const rows = [...itemsGrid.querySelectorAll<HTMLElement>('.list-item.draggable')];
   const id = this.dataset.itemId!;
   const retainSelection = hasSelection(id);
-  const ids = hasSelection(id) && getSelectionSize() > 1 ? getSelectedIdsArray() : [id];
+  // Pinned rows (Raindrop's Unsorted) never move, even inside a multi-row drag.
+  const ids = (hasSelection(id) && getSelectionSize() > 1 ? getSelectedIdsArray() : [id]).filter(item => !isPinnedFolder(item));
+  if (!ids.length) { e.preventDefault(); return; }
   const sources = rows.filter(row => ids.includes(row.dataset.itemId!));
   const types = new Set(sources.map(row => row.dataset.type));
   if (!hasSelection(id)) clearSelection();
@@ -2026,16 +2045,59 @@ function updateDrag(e:DragEvent) {
     const y = e.clientY - rect.top;
     // Retain the active center target slightly beyond its entry boundaries.
     const edge = session.nesting ? 5 : 10;
-    if (row.dataset.type === 'folder' &&
+    // Raindrop's Unsorted stays first and holds links only: folders cannot go
+    // inside it, and nothing can be dropped above it.
+    const pinned = row.hasAttribute('data-pinned');
+    if (row.dataset.type === 'folder' && !(pinned && draggedItemType === 'folder') &&
         (draggedItemType === 'link' || y > edge && y < rect.height - edge)) {
       selectFolderTarget(row);
     } else if (row.dataset.type === draggedItemType) {
-      const position = y < rect.height / 2 ? 'before' : 'after';
+      const position = pinned || y >= rect.height / 2 ? 'after' : 'before';
       if (session.target !== row || session.mode !== position) requestDropIndicator(row, position);
     } else clearDragTarget();
   } else clearDragTarget();
 }
 
+
+/**
+ * What a drop means for Raindrop sync, decided before anything moves.
+ * Returns null when the drop should not happen (cancelled upload, or folders into Unsorted).
+ */
+async function planRaindropDrop(ids:string[], target:HTMLElement, mode:string, folderId:string) {
+  const plan = { link: [] as string[], unlink: [] as string[], unlinkedByMove: false };
+  if (!isRaindropConnected() || folderId !== ROOT_FOLDER_ID || target.classList.contains('breadcrumb-item')) return plan;
+  const items = (await Promise.all(ids.map(getBookmarkById))).filter((item): item is chrome.bookmarks.BookmarkTreeNode => item !== null);
+  let upload = 0;
+  if (mode === 'inside') {
+    const targetId = target.dataset.itemId!;
+    if (isRaindropUnsorted(targetId) && items.some(item => !item.url)) {
+      showNotification('Unsorted holds bookmarks only');
+      return null;
+    }
+    if (isRaindropFolder(targetId)) {
+      // Local items dropped into a synced folder get uploaded.
+      for (const item of items) if (!isRaindropFolder(item.id)) upload += item.url ? 1 : await countLinks(item.id);
+    } else {
+      // A synced folder dropped into a local folder stops syncing; sync itself unlinks it.
+      plan.unlinkedByMove = items.some(item => isRaindropFolder(item.id));
+    }
+  } else {
+    const group = target.closest<HTMLElement>('.list-section')?.dataset.section;
+    for (const item of items) {
+      if (item.url) continue;
+      if (group === 'synced' && !isRaindropFolder(item.id)) { plan.link.push(item.id); upload += await countLinks(item.id); }
+      else if (group === 'folders' && isRaindropFolder(item.id)) plan.unlink.push(item.id);
+    }
+  }
+  if (upload && !await confirmUpload(upload)) return null;
+  return plan;
+}
+
+function applyRaindropPlan(plan:{ link:string[]; unlink:string[]; unlinkedByMove:boolean }) {
+  for (const id of plan.link) void addFolderToRaindrop(id, { confirmed: true });
+  for (const id of plan.unlink) void stopSyncingFolder(id);
+  if (plan.unlinkedByMove) showNotification('Folder is no longer synced. Raindrop keeps the collection');
+}
 
 async function finishDrag(e:DragEvent) {
   if (!dragSession) return;
@@ -2046,7 +2108,12 @@ async function finishDrag(e:DragEvent) {
   const { ids, target, mode, folderId } = session;
   const targetId = target?.dataset.folderId! || target?.dataset.itemId!;
   if (!targetId || !mode) { await returnDraggedItem(); return; }
+  // Raindrop: dropping into the synced group (or a synced folder) uploads; dropping
+  // a synced folder into the other group stops syncing it. Big uploads ask first.
+  // Settle first: the native dragend that follows must not return the rows meanwhile.
   beginDragSettlement(session);
+  const raindropPlan = await planRaindropDrop(ids, target!, mode, folderId);
+  if (!raindropPlan) { await landBack(session); return; }
   const landing = animateDragLanding(session,
     (mode === 'inside' ? target : session.slot).getBoundingClientRect(), mode === 'inside');
   let didMove = false;
@@ -2072,7 +2139,12 @@ async function finishDrag(e:DragEvent) {
       const index = remaining.findIndex(item => item.id === targetId);
       if (index < 0 || moving.length !== ids.length) return;
       remaining.splice(index + (mode === 'after' ? 1 : 0), 0, ...moving);
-      if (remaining.every((item, i) => item.id === bookmarks[i].id)) return;
+      if (remaining.every((item, i) => item.id === bookmarks[i].id)) {
+        // The groups are drawn from one browser list, so a folder can change group
+        // without changing its place in the browser. Sync still has to follow.
+        applyRaindropPlan(raindropPlan);
+        return;
+      }
       await saveMoveForUndo(bookmarks.map(item => item.id));
       const order = bookmarks.map(item => item.id);
       // Move from later to earlier indices, avoiding Chrome's forward-index adjustment.
@@ -2092,6 +2164,7 @@ async function finishDrag(e:DragEvent) {
     // Reordering selected rows should keep them selected. Moving them into a
     // folder removes them from this list, so there is nothing here to retain.
     if (mode === 'inside' || !session.retainSelection) clearSelection();
+    if (didMove) applyRaindropPlan(raindropPlan);
   } catch (error) {
     console.error('Error moving bookmarks:', error);
     showNotification('Could not move all items. Please try again.');

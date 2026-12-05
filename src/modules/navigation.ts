@@ -11,7 +11,7 @@ import {
   inlineBookmarkParentId
 } from './state';
 import { escapeHtml, showNotification } from './utils';
-import { getRaindropStatusText } from './raindrop';
+import { getRaindropStatusView, isPinnedFolder } from './raindrop';
 import {
   getBookmarkById, getBookmarks, updateBookmark, getTotalBookmarkCount, saveEditForUndo
 } from './storage';
@@ -105,14 +105,19 @@ export async function renderBreadcrumb() {
   breadcrumb.style.display = '';
   const isAtRoot = path.length === 1;
 
+  breadcrumb.classList.toggle('breadcrumb-has-sync', isAtRoot && Boolean(getRaindropStatusView()));
   breadcrumb.innerHTML = path.map((item, index) => {
     const isLast = index === path.length - 1;
 
     if (isLast) {
       const nonInteractiveClass = isAtRoot ? ' breadcrumb-non-interactive' : '';
-      // At the root, a quiet Raindrop sync status follows "N bookmarks".
-      const sync = isAtRoot ? getRaindropStatusText() : null;
-      const syncHtml = sync ? `<span class="breadcrumb-sync-status"${sync.action ? ` data-action="${sync.action}" role="button" tabindex="-1"` : ''}${sync.title ? ` title="${escapeHtml(sync.title)}"` : ''}>${escapeHtml(sync.text)}</span>` : '';
+      // At the root, the Raindrop status sits at the right end of the row
+      // (shown on hover, or always when something needs attention).
+      const sync = isAtRoot ? getRaindropStatusView() : null;
+      const syncHtml = sync ? `<span class="breadcrumb-sync"${sync.attention ? ' data-attention=""' : ''}>`
+        + (sync.text ? `<span class="breadcrumb-sync-text"${sync.title ? ` title="${escapeHtml(sync.title)}"` : ''}>${escapeHtml(sync.text)}</span>` : '')
+        + (sync.button ? `<button type="button" class="breadcrumb-sync-button" data-action="${sync.button.action}">${escapeHtml(sync.button.label)}</button>` : '')
+        + '</span>' : '';
       return `<span class="breadcrumb-current${nonInteractiveClass}" data-folder-id="${item.id}">${escapeHtml(item.title)}</span>${syncHtml}`;
     }
 
@@ -126,7 +131,7 @@ export async function renderBreadcrumb() {
 // Start inline editing of folder name in breadcrumb
 export function startInlineFolderEdit(element: HTMLElement, renderItems: RenderCallback) {
   const folderId = element.dataset.folderId;
-  if (!folderId || folderId === ROOT_FOLDER_ID) return;
+  if (!folderId || folderId === ROOT_FOLDER_ID || isPinnedFolder(folderId)) return;
 
   getFolderById(folderId).then(folder => {
     if (!folder || !element.isConnected || folderId !== currentFolderId) return;

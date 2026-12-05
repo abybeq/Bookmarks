@@ -8,18 +8,28 @@
 // ============================================
 import { required } from '../dom';
 import { STATUS_KEY, DISCONNECTED, type SyncStatus } from '../sync/store';
+import { LARGE_DELETION_LIMIT } from '../sync/types';
 import type { RaindropMessage, RaindropReply } from '../sync/messages';
 import { showNotification, getFolderIconSvg, prepareFolderIcons } from './utils';
-import { getFolderIconName } from './storage';
+import { getFolderIconName, setFixedFolderIcon } from './storage';
 
 let status: SyncStatus = DISCONNECTED;
 let onChange: (() => void) | null = null;
 
 export function getRaindropStatus() { return status; }
 export function isRaindropConnected() { return status.connected; }
-/** Linked top-level folder: shows a cloud and the "Remove from Raindrop" action. */
+/** Linked top-level folder: sits in the synced group and has "Remove from Raindrop". */
 export function isRaindropFolder(id: string) { return status.connected && status.linkedFolderIds.includes(id); }
-export function isRaindropUnsorted(id: string) { return status.unsortedFolderId === id; }
+export function isRaindropUnsorted(id: string) { return status.connected && status.unsortedFolderId === id; }
+/** Unsorted and read-only collections: cannot be dragged, renamed or deleted. */
+export function isPinnedFolder(id: string) {
+  return status.connected && (status.unsortedFolderId === id || Boolean(status.readOnlyFolderIds?.includes(id)));
+}
+
+function applyStatus(next: SyncStatus) {
+  status = next;
+  setFixedFolderIcon(status.connected ? status.unsortedFolderId : undefined, 'inbox');
+}
 
 async function send(message: RaindropMessage): Promise<RaindropReply> {
   try { return await chrome.runtime.sendMessage(message) as RaindropReply; }
@@ -34,20 +44,48 @@ async function send(message: RaindropMessage): Promise<RaindropReply> {
   }
 }
 
-// ---------- Status line next to "N bookmarks" ----------
+// ---------- Status at the right end of the "N bookmarks" row ----------
+// Normally hidden: hovering the row shows "Synced 2m ago" and a Sync now button.
+// Problems that need the person (failed sync, sign-in, paused sync) stay visible.
 
-/** Short quiet text for the breadcrumb, or null when there is nothing to say. */
-export function getRaindropStatusText(): { text: string; title?: string; action?: 'sync' | 'connect' | 'confirm' } | null {
+export interface RaindropStatusView {
+  text: string;
+  /** Button label and what it does; no button while a sync runs. */
+  button?: { label: string; action: 'sync' | 'connect' | 'confirm' };
+  title?: string;
+  /** Shown without hovering. */
+  attention: boolean;
+}
+
+/** "just now", "2m ago", "3h ago", "2d ago". */
+export function timeAgo(timestamp: number, now = Date.now()) {
+  const minutes = Math.floor(Math.max(0, now - timestamp) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
+}
+
+export function getRaindropStatusView(): RaindropStatusView | null {
   if (!status.connected) return null;
   switch (status.phase) {
-    case 'syncing': return { text: 'Syncing…' };
-    case 'signin': return { text: 'Sign in to Raindrop', action: 'connect' };
-    case 'confirm': return { text: 'Sync paused', title: 'Sync wants to delete many bookmarks', action: 'confirm' };
-    case 'error': return { text: 'Sync failed', title: status.error, action: 'sync' };
-    default: return status.lastSyncAt
-      ? { text: 'Synced', title: `Last synced ${new Date(status.lastSyncAt).toLocaleString()}` }
-      : null;
+    case 'syncing': return { text: 'Syncing…', attention: false };
+    case 'signin': return { text: '', button: { label: 'Sign in to Raindrop', action: 'connect' }, attention: true };
+    case 'confirm': return { text: 'Sync paused', title: 'Sync wants to delete many bookmarks',
+      button: { label: 'Review', action: 'confirm' }, attention: true };
+    case 'error': return { text: 'Sync failed', title: status.error, button: { label: 'Sync now', action: 'sync' }, attention: true };
+    default: return {
+      text: status.lastSyncAt ? `Synced ${timeAgo(status.lastSyncAt)}` : '',
+      title: status.lastSyncAt ? new Date(status.lastSyncAt).toLocaleString() : undefined,
+      button: { label: 'Sync now', action: 'sync' }, attention: false
+    };
   }
+}
+
+/** Keeps "2m ago" current: called when the pointer enters the row. */
+export function refreshRaindropStatusTime(element: HTMLElement | null) {
+  const text = element?.querySelector('.breadcrumb-sync-text');
+  if (text && status.phase === 'idle' && status.lastSyncAt) text.textContent = `Synced ${timeAgo(status.lastSyncAt)}`;
 }
 
 export function handleRaindropStatusClick(action: string | undefined) {
@@ -74,9 +112,39 @@ async function disconnect() {
   showNotification(reply.ok ? 'Disconnected from Raindrop' : reply.error || 'Could not disconnect');
 }
 
-export async function addFolderToRaindrop(folderId: string) {
+/** Links (not folders) inside a bookmark folder, all levels down. */
+export async function countLinks(id: string): Promise<number> {
+  const [node] = await chrome.bookmarks.getSubTree(id).catch(() => []);
+  const walk = (item?: chrome.bookmarks.BookmarkTreeNode): number =>
+    !item ? 0 : item.url ? 1 : (item.children ?? []).reduce((sum, child) => sum + walk(child), 0);
+  return walk(node);
+}
+
+/** Uploading more than 50 bookmarks at once waits for a yes. Returns false on "Cancel". */
+export async function confirmUpload(count: number): Promise<boolean> {
+  if (count <= LARGE_DELETION_LIMIT) return true;
+  await prepareFolderIcons(['inbox']);
+  const answer = await askChoice({
+    icon: getFolderIconSvg('inbox'),
+    title: `Upload ${count} bookmarks to Raindrop?`,
+    text: 'They will be added to your Raindrop collections.',
+    keep: 'Cancel',
+    danger: 'Upload',
+    calm: true
+  });
+  return answer === 'danger';
+}
+
+export async function addFolderToRaindrop(folderId: string, { confirmed = false } = {}) {
+  if (!confirmed && !await confirmUpload(await countLinks(folderId))) return;
   const reply = await send({ type: 'raindrop:link', folderId });
   if (!reply.ok) showNotification(reply.error || 'Could not add to Raindrop');
+}
+
+/** Stops syncing a top-level folder; Raindrop keeps the collection. Used by drag and drop. */
+export async function stopSyncingFolder(folderId: string) {
+  const reply = await send({ type: 'raindrop:unlink', folderId, deleteInRaindrop: false });
+  showNotification(reply.ok ? 'Folder is no longer synced. Raindrop keeps the collection' : reply.error || 'Could not remove from Raindrop');
 }
 
 export async function removeFolderFromRaindrop(folderId: string, title: string) {
@@ -112,7 +180,7 @@ async function askAboutLargeDeletion() {
 
 let settleChoice: ((answer: 'keep' | 'danger' | null) => void) | null = null;
 
-function askChoice(options: { icon: string; title: string; text: string; keep: string; danger: string }): Promise<'keep' | 'danger' | null> {
+function askChoice(options: { icon: string; title: string; text: string; keep: string; danger: string; calm?: boolean }): Promise<'keep' | 'danger' | null> {
   settleChoice?.(null);
   const overlay = required('choice-modal-overlay');
   required('choice-modal-icon').innerHTML = options.icon;
@@ -122,6 +190,9 @@ function askChoice(options: { icon: string; title: string; text: string; keep: s
   const danger = required<HTMLButtonElement>('choice-danger-btn');
   keep.textContent = options.keep;
   danger.textContent = options.danger;
+  // A calm question (like uploading) shows its second answer without the red text.
+  danger.classList.toggle('btn-danger', !options.calm);
+  danger.classList.toggle('btn-neutral', Boolean(options.calm));
   const returnFocus = document.activeElement as HTMLElement | null;
   overlay.classList.add('active');
   setTimeout(() => keep.focus(), 50);
@@ -173,13 +244,13 @@ export function initRaindrop(refresh: () => void) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes[STATUS_KEY]) return;
     const previous = status;
-    status = (changes[STATUS_KEY].newValue as SyncStatus | undefined) ?? DISCONNECTED;
+    applyStatus((changes[STATUS_KEY].newValue as SyncStatus | undefined) ?? DISCONNECTED);
     onChange?.();
     if (status.phase === 'confirm' && previous.phase !== 'confirm' && document.visibilityState === 'visible') void askAboutLargeDeletion();
   });
 
   void chrome.storage.local.get(STATUS_KEY).then(result => {
-    status = (result[STATUS_KEY] as SyncStatus | undefined) ?? DISCONNECTED;
+    applyStatus((result[STATUS_KEY] as SyncStatus | undefined) ?? DISCONNECTED);
     if (!status.connected) return;
     onChange?.();
     // Opening a tab is one of the moments to check Raindrop for news.

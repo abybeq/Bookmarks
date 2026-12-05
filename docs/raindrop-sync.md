@@ -4,18 +4,22 @@ Optional two-way sync with [Raindrop.io](https://raindrop.io). Product decisions
 
 ## Model
 
-Raindrop is the main copy. Each Raindrop root collection is a top-level folder in the extension's root (the browser's "Other bookmarks"), marked with a small grey cloud. Linked folders are ordinary browser bookmark folders, so the rest of the UI works on them unchanged.
+Raindrop is the main copy. Each Raindrop root collection is a top-level folder in the extension's root (the browser's "Other bookmarks"). At the root, synced folders form their own group above the other folders, with Unsorted first; there is no label and no per-row mark. Linked folders are ordinary browser bookmark folders, so the rest of the UI works on them unchanged.
 
 - Connecting adds every root collection as its own folder, plus Unsorted. Nothing is merged; a local folder with the same name stays separate.
-- Only top-level folders can be linked, with everything inside. Folder menu: **Add to Raindrop** (local top-level folder) and **Remove from Raindrop** (linked folder, with "Keep in Raindrop" or "Delete in Raindrop"). The folder stays in the browser either way. Unsorted cannot be removed.
-- A collection deleted in Raindrop deletes its browser folder. A bookmark deleted in the browser goes to Raindrop's Trash. Trash is not shown.
+- Only top-level folders sync, with everything inside.
+- Dragging a folder from the local group into the synced group (or using **Add to Raindrop**) uploads it. Dragging a synced folder into the local group stops syncing it and Raindrop keeps the collection; a notice says so. **Remove from Raindrop** in the folder menu also offers "Delete in Raindrop".
+- Uploading more than 50 bookmarks at once (by drag or Add to Raindrop) asks first.
+- Unsorted is pinned first with the inbox icon. It cannot be dragged, renamed, re-iconed or deleted, and folders cannot be dropped into it (Raindrop's Unsorted holds bookmarks only). Read-only shared collections are pinned the same way, and browser edits inside them are reverted.
+- A collection deleted in Raindrop deletes its browser folder. A bookmark or folder deleted in the browser goes to Raindrop's Trash. Trash is not shown.
 - Bookmarks directly in the root are never synced.
 - When both sides changed the same field of the same item, Raindrop wins. Different fields merge.
 - Raindrop keeps links and subcollections as two separate lists. Each list's order syncs; how folders and links are mixed inside a browser folder stays in the browser.
 - Tags, notes, covers and highlights are not shown and are never overwritten: updates send only title, link, collection and order.
-- Read-only shared collections mirror Raindrop; browser edits inside them are reverted.
 
-Moves follow from the model: a bookmark or subfolder moved out of linked folders goes to Raindrop's Trash; moved in, it is uploaded; between linked folders, it moves in Raindrop. A linked top-level folder moved into a local folder is unlinked and Raindrop keeps the collection. A subfolder dragged to the root becomes a root collection.
+Moves follow from the model: a bookmark or subfolder moved out of linked folders goes to Raindrop's Trash (in this UI that only happens through the breadcrumb or the browser's own bookmark manager); moved in, it is uploaded; between linked folders, it moves in Raindrop. A linked top-level folder moved into a local folder is unlinked and Raindrop keeps the collection. A subfolder dragged to the root becomes a root collection.
+
+Status: hovering the "N bookmarks" row shows "Synced 2m ago" and **Sync now** at its right end. "Sync failed", "Sign in to Raindrop" and "Sync paused" stay visible without hovering.
 
 ## When it runs
 
@@ -23,7 +27,7 @@ Moves follow from the model: a bookmark or subfolder moved out of linked folders
 | --- | --- | --- |
 | Every 5 minutes (`chrome.alarms`) | full | Downloads the account, syncs both ways |
 | New tab opened (at most once a minute) | full | Same |
-| More → Raindrop → Sync now, or a click on "Sync failed" | full | Same |
+| More → Raindrop → Sync now, or **Sync now** on the "N bookmarks" row | full | Same |
 | Any browser bookmark event | push, 0.8 s after the last event | No download; sends browser edits only |
 
 If one run would delete more than 50 bookmarks on either side, nothing is written and the page asks "Delete N bookmarks?". **Delete** runs the sync with the deletions. **Keep** forgets the links of the missing items, so the next sync restores them on the side where they were deleted.
@@ -39,7 +43,8 @@ If one run would delete more than 50 bookmarks on either side, nothing is writte
 | `src/sync/service.ts` | Background: one job queue, alarms, bookmark events, messages from the page |
 | `src/sync/messages.ts` | Message types shared by page and background |
 | `src/sync/store.ts` | `raindropAuth`, `raindropState`, `raindropStatus` in `chrome.storage.local` |
-| `src/modules/raindrop.ts` | Page: More bar button, Raindrop menu, folder actions, two-answer dialog, status text |
+| `src/modules/raindrop.ts` | Page: More bar button, Raindrop menu, folder actions, two-answer dialog, status, pinned folders |
+| `src/modules/render.ts`, `src/modules/interactions.ts` | The synced group at the root; drag between groups links or unlinks (`planRaindropDrop`) |
 | `worker/` | Cloudflare Worker that keeps the Raindrop client secret |
 | `tests/sync-engine.test.ts` | 22 scenarios against in-memory chrome.bookmarks and Raindrop |
 | `scripts/probe-raindrop-api.mjs`, `scripts/verify-raindrop-live.mjs` | API probe and end-to-end run in Helium against a test account (token in `output/raindrop-test-token.txt`); `scripts/verify-raindrop-signin.mjs` checks the real sign-in |
